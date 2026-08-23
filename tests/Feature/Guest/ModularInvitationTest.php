@@ -133,4 +133,48 @@ class ModularInvitationTest extends TestCase
         $response->assertOk();
         $response->assertSee('updateCountdown');
     }
+
+    public function test_quote_section_is_rendered_when_enabled(): void
+    {
+        $template = Template::factory()->create(['slug' => 'serenity-blossom']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'cover_title' => 'The Engagement Ceremony',
+            'greeting_badge' => 'Pemberkatan Pernikahan',
+            'quote_content' => 'Kasih itu tidak berkesudahan.',
+            'quote_source' => '1 Korintus 13:8',
+            'sections_config' => [
+                'quote' => ['allowed' => true, 'enabled' => true, 'title' => 'Ayat Suci Pernikahan'],
+            ],
+        ]);
+
+        $response = $this->get(route('invite.show', $couple));
+
+        $response->assertOk();
+        $response->assertSee('The Engagement Ceremony');
+        $response->assertSee('Pemberkatan Pernikahan');
+        $response->assertSee('Kasih itu tidak berkesudahan.');
+        $response->assertSee('1 Korintus 13:8');
+    }
+
+    public function test_quote_section_is_hidden_when_disabled(): void
+    {
+        $template = Template::factory()->create(['slug' => 'serenity-blossom']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'quote_content' => 'Kutipan rahasia yang dinonaktifkan.',
+            'sections_config' => [
+                'quote' => ['allowed' => true, 'enabled' => false, 'title' => 'Ayat Suci'],
+            ],
+        ]);
+
+        $response = $this->get(route('invite.show', $couple));
+
+        $response->assertOk();
+        $response->assertDontSee('Kutipan rahasia yang dinonaktifkan.');
+    }
 }

@@ -1,17 +1,20 @@
 {{-- ─── QUOTE / AYAT SUCI ─────────────────────────────────── --}}
+@if($couple->hasSection('quote'))
 <section id="quote" class="relative py-20 px-6 text-center overflow-hidden bg-[#526f84] text-white">
     <div class="relative z-10 max-w-xl mx-auto">
         
-        {{-- Bismillah in Authentic Arabic Calligraphy --}}
-        <p class="font-arabic text-3xl sm:text-4xl text-[#f5e6a3] mb-4 leading-loose drop-shadow-md">
-            بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم
+        @if(!empty($couple->quote_arabic_text))
+        {{-- Arabic Calligraphy / Sacred Scripture --}}
+        <p class="font-arabic text-2xl sm:text-3xl text-[#f5e6a3] mb-4 leading-loose drop-shadow-md" dir="rtl">
+            {{ $couple->quote_arabic_text }}
         </p>
+        @endif
         
         <p class="text-xs uppercase tracking-[0.25em] text-[#f5e6a3]/90 font-medium font-content mb-6">
-            Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan
+            {{ $couple->getSectionTitle('quote', 'Ayat & Kutipan Suci') }}
         </p>
 
-        {{-- Quran Verse Luxury Card --}}
+        {{-- Quran Verse / Scripture Luxury Card --}}
         <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#354a59]/90 to-[#253643]/95 border-2 border-[#d4af37]/40 backdrop-blur-sm shadow-2xl relative">
             
             {{-- Corner Ornaments --}}
@@ -36,12 +39,15 @@
             </div>
 
             <p class="font-content text-sm sm:text-base italic leading-relaxed text-[#fbf7f4] mb-5">
-                "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir."
+                "{{ $couple->quote_content_text }}"
             </p>
             
+            @if(!empty($couple->quote_source_text))
             <div class="inline-block px-4 py-1 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f5e6a3] font-serif-royal font-bold text-xs uppercase tracking-widest">
-                — QS. Ar-Rum: 21 —
+                — {{ $couple->quote_source_text }} —
             </div>
+            @endif
         </div>
     </div>
 </section>
+@endif

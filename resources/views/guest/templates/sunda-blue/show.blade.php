@@ -379,7 +379,9 @@
             @include('guest.templates.sunda-blue._hero', ['couple' => $couple, 'guestName' => $guestName])
 
             {{-- 2. Quran Verse Quote --}}
+            @if($couple->hasSection('quote'))
             @include('guest.templates.sunda-blue._quote', ['couple' => $couple])
+            @endif
 
             {{-- 3. Bride & Groom Profiles --}}
             @include('guest.templates.sunda-blue._profile', ['couple' => $couple])

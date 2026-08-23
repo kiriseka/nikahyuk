@@ -62,10 +62,10 @@
                 </svg>
             </div>
             <p class="text-[11px] uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold">
-                Walimatul 'Ursy
+                {{ $couple->greeting_badge_text }}
             </p>
             <p class="text-xs uppercase tracking-[0.25em] text-white/80 font-content font-medium mt-1">
-                The Wedding Of
+                {{ $couple->cover_title_text }}
             </p>
         </div>
 

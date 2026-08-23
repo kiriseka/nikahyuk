@@ -32,7 +32,8 @@
         <p class="font-invitation text-2xl italic mb-8" style="color: #e94560;">{{ $guestName }}</p>
         @endif
 
-        <p class="text-xs tracking-[0.4em] uppercase mb-6 opacity-50 text-gray-400">You are invited to celebrate</p>
+        <p class="text-xs tracking-[0.4em] uppercase mb-2 opacity-50 text-gray-400">{{ $couple->greeting_badge_text }}</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-6 opacity-70 font-semibold" style="color: #e94560;">{{ $couple->cover_title_text }}</p>
 
         {{-- Couple Photo Frame --}}
         @if($couple->couple_photo_url)
@@ -68,12 +69,6 @@
         @if($couple->venue_name)
         <p class="mt-4 text-sm opacity-50 text-gray-400">{{ $couple->venue_name }}</p>
         @endif
-
-        <div class="mt-16 flex flex-col items-center gap-2 opacity-40 animate-bounce">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
-            </svg>
-        </div>
     </div>
 </section>
 

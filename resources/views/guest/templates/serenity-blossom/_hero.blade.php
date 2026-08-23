@@ -9,7 +9,7 @@
         {{-- Section Subtitle --}}
         <div data-aos="fade-down" data-aos-duration="1000">
             <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-pink-100/80 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#537a99] shadow-2xs mb-4">
-                🌸 Walimatul 'Ursy 🌸
+                🌸 {{ $couple->greeting_badge_text }} 🌸
             </span>
         </div>
 

@@ -5,6 +5,11 @@
 {{-- ─── HERO ──────────────────────────────────────────────── --}}
 @include('guest.templates.elegant._hero', ['couple' => $couple, 'guestName' => $guestName])
 
+{{-- ─── QUOTE ─────────────────────────────────────────────── --}}
+@if($couple->hasSection('quote'))
+@include('guest.templates.elegant._quote', ['couple' => $couple])
+@endif
+
 {{-- ─── COUNTDOWN ─────────────────────────────────────────── --}}
 @include('guest.templates.common._countdown', ['couple' => $couple])
 

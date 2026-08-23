@@ -525,6 +525,152 @@
         </div>
     </div>
 
+    {{-- 4. Cover & Greeting Customization --}}
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Label Cover &amp; Salam Pembuka Acara</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Sesuaikan judul jenis acara (Pernikahan, Lamaran/Pertunangan, Syukuran) dan teks salam pada cover serta beranda.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                ✨ Teks Fleksibel
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Label Subtitle Cover</label>
+                <input type="text"
+                       name="cover_title"
+                       value="{{ old('cover_title', $couple->cover_title) }}"
+                       placeholder="Default: The Wedding Of (Contoh: The Engagement Of, Acara Lamaran)"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                <p class="text-[11px] text-stone-400 mt-1">Teks judul di atas nama pengantin pada layar cover pembuka.</p>
+                @error('cover_title')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Badge Salam / Pembuka Hero</label>
+                <input type="text"
+                       name="greeting_badge"
+                       value="{{ old('greeting_badge', $couple->greeting_badge) }}"
+                       placeholder="Default: The Wedding Of (Contoh: Walimatul 'Ursy, Holy Matrimony, Om Swastyastu)"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                <p class="text-[11px] text-stone-400 mt-1">Badge teks di bagian atas halaman utama setelah cover dibuka.</p>
+                @error('greeting_badge')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
+    {{-- 5. Quotes & Holy Scripture Section --}}
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs"
+         x-data="{
+             setPreset(arabic, content, source) {
+                 this.$refs.arabicInput.value = arabic;
+                 this.$refs.contentInput.value = content;
+                 this.$refs.sourceInput.value = source;
+             }
+         }">
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Kutipan, Ayat Suci, &amp; Untaian Doa</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Tampilkan ayat suci agama, petikan kitab suci, atau kata-kata mutiara romantis yang bermakna bagi Anda.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                🕊️ Ayat &amp; Doa
+            </span>
+        </div>
+
+        {{-- Quick Preset Buttons --}}
+        <div class="mb-4">
+            <label class="block text-[11px] font-semibold text-stone-600 mb-2">Pilihan Cepat Template Kutipan:</label>
+            <div class="flex flex-wrap gap-2">
+                <button type="button"
+                        @click='setPreset(\"وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ\", \"Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir.\", \"QS. Ar-Rum: 21\")'
+                        class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>🕌</span>
+                    <span>Islam (Ar-Rum 21)</span>
+                </button>
+
+                <button type="button"
+                        @click='setPreset(\"\", \"Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. Ia tidak melakukan yang tidak sopan dan tidak mencari keuntungan diri sendiri. Ia tidak pemarah dan tidak menyimpan kesalahan orang lain.\", \"1 Korintus 13:4-7\")'
+                        class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>✝️</span>
+                    <span>Kristen (1 Korintus 13)</span>
+                </button>
+
+                <button type="button"
+                        @click='setPreset(\"\", \"Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.\", \"Matius 19:6\")'
+                        class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>⛪</span>
+                    <span>Katolik (Matius 19:6)</span>
+                </button>
+
+                <button type="button"
+                        @click='setPreset(\"इहैव स्तं मा वि यौष्टं विश्वमायुर्व्यश्नुतम् । क्रीळन्तौ पुत्रैर्नप्तृभिर्मोदमानौ स्वे गृहे ॥\", \"Tinggallah di sini bersama-sama, janganlah pernah berpisah; nikmatilah sepanjang hayat, bermain bersama anak dan cucu, bersukacitalah di rumahmu sendiri.\", \"Rg Veda X.85.42\")'
+                        class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>🕉️</span>
+                    <span>Hindu (Rg Veda)</span>
+                </button>
+
+                <button type="button"
+                        @click='setPreset(\"\", \"Aku mencintaimu bukan karena siapa dirimu, melainkan karena siapa aku saat bersamamu. Cinta sejati adalah dua jiwa yang bersatu dalam satu tujuan, saling menguatkan di setiap langkah perjalanan kehidupan.\", \"Kutipan Mutiara Cinta\")'
+                        class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>🌸</span>
+                    <span>Universal / Romantis</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Teks Bahasa Asli / Arab / Sansekerta (Opsional)</label>
+                <textarea name="quote_arabic"
+                          x-ref="arabicInput"
+                          rows="2"
+                          dir="rtl"
+                          placeholder="وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا..."
+                          class="w-full text-sm font-serif bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">{{ old('quote_arabic', $couple->quote_arabic) }}</textarea>
+                @error('quote_arabic')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Isi Kutipan / Terjemahan Ayat</label>
+                <textarea name="quote_content"
+                          x-ref="contentInput"
+                          rows="3"
+                          placeholder="Tuliskan terjemahan ayat suci atau kutipan cinta..."
+                          class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">{{ old('quote_content', $couple->quote_content) }}</textarea>
+                @error('quote_content')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Sumber / Rujukan Kutipan</label>
+                <input type="text"
+                       name="quote_source"
+                       x-ref="sourceInput"
+                       value="{{ old('quote_source', $couple->quote_source) }}"
+                       placeholder="Contoh: QS. Ar-Rum: 21 / 1 Korintus 13:4-7 / Kahlil Gibran"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                @error('quote_source')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
     {{-- 4. Modular Sections Configuration --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
         <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -541,6 +687,10 @@
 
         @php
             $sectionMeta = [
+                'quote' => [
+                    'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+                    'desc' => 'Ayat suci, petikan kitab suci, atau ungkapan doa restu.',
+                ],
                 'story' => [
                     'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
                     'desc' => 'Tampilkan kisah cinta dan perjalanan menuju pernikahan.',

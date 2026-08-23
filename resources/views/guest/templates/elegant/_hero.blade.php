@@ -26,13 +26,13 @@
         </p>
         @endif
 
-        {{-- Bismillah / Opening --}}
-        <p class="font-sans text-xs tracking-[0.25em] uppercase mb-8 opacity-60" style="color: var(--c-accent);">
-            Bismillahirrahmanirrahim
+        {{-- Opening Badge --}}
+        <p class="font-sans text-xs tracking-[0.25em] uppercase mb-4 opacity-70" style="color: var(--c-accent);">
+            {{ $couple->greeting_badge_text }}
         </p>
 
         <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-70" style="color: var(--c-accent);">
-            We joyfully invite you to the wedding of
+            {{ $couple->cover_title_text }}
         </p>
 
         {{-- Couple Picture Arch Frame --}}

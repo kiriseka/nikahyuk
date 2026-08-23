@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Storage;
     'user_id',
     'template_id',
     'slug',
+    'cover_title',
+    'greeting_badge',
     'bride_name',
     'bride_nickname',
     'bride_parents',
@@ -33,6 +35,9 @@ use Illuminate\Support\Facades\Storage;
     'venue_lat',
     'venue_lng',
     'story',
+    'quote_arabic',
+    'quote_content',
+    'quote_source',
     'sections_config',
     'whatsapp_template',
     'music_url',
@@ -112,6 +117,7 @@ class Couple extends Model
     public static function defaultSections(): array
     {
         return [
+            'quote' => ['allowed' => true, 'enabled' => true, 'title' => 'Ayat & Kutipan Suci'],
             'story' => ['allowed' => true, 'enabled' => true, 'title' => 'Cerita Cinta'],
             'countdown' => ['allowed' => true, 'enabled' => true, 'title' => 'Hitung Mundur'],
             'events' => ['allowed' => true, 'enabled' => true, 'title' => 'Rangkaian Acara'],
@@ -276,6 +282,58 @@ class Couple extends Model
         }
 
         return ['lat' => null, 'lng' => null];
+    }
+
+    /**
+     * Get the resolved cover subtitle / event label.
+     */
+    public function getCoverTitleTextAttribute(): string
+    {
+        return ! empty($this->cover_title) ? $this->cover_title : 'The Wedding Of';
+    }
+
+    /**
+     * Get the resolved hero / greeting badge.
+     */
+    public function getGreetingBadgeTextAttribute(): string
+    {
+        return ! empty($this->greeting_badge) ? $this->greeting_badge : 'The Wedding Of';
+    }
+
+    /**
+     * Get the resolved Arabic or original scripture text for the quote.
+     */
+    public function getQuoteArabicTextAttribute(): ?string
+    {
+        if ($this->quote_arabic !== null) {
+            return $this->quote_arabic;
+        }
+
+        return 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ';
+    }
+
+    /**
+     * Get the resolved quote translation / content.
+     */
+    public function getQuoteContentTextAttribute(): string
+    {
+        if (! empty($this->quote_content)) {
+            return $this->quote_content;
+        }
+
+        return 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir.';
+    }
+
+    /**
+     * Get the resolved quote source reference.
+     */
+    public function getQuoteSourceTextAttribute(): string
+    {
+        if (! empty($this->quote_source)) {
+            return $this->quote_source;
+        }
+
+        return 'QS. Ar-Rum: 21';
     }
 
     /**

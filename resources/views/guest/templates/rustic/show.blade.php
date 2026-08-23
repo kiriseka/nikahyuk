@@ -27,11 +27,11 @@
         <p class="font-invitation text-2xl italic mb-8" style="color: var(--c-primary);">{{ $guestName }}</p>
         @endif
 
-        <p class="text-xs tracking-[0.25em] uppercase mb-8 opacity-50" style="color: var(--c-accent);">
-            ~ Bismillahirrahmanirrahim ~
+        <p class="text-xs tracking-[0.25em] uppercase mb-3 opacity-70 font-semibold" style="color: var(--c-primary);">
+            ~ {{ $couple->greeting_badge_text }} ~
         </p>
 
-        <p class="text-sm mb-4 opacity-60" style="color: var(--c-accent);">Dengan segenap cinta, kami mengundang Anda di hari bahagia</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-4 opacity-60 font-semibold" style="color: var(--c-accent);">{{ $couple->cover_title_text }}</p>
 
         {{-- Couple Photo Frame --}}
         @if($couple->couple_photo_url)
@@ -64,12 +64,6 @@
         @if($couple->venue_name)
         <p class="text-sm opacity-60" style="color: var(--c-accent);">{{ $couple->venue_name }}</p>
         @endif
-
-        <div class="mt-16 flex flex-col items-center gap-1 opacity-40 animate-bounce">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--c-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
-            </svg>
-        </div>
     </div>
 </section>
 

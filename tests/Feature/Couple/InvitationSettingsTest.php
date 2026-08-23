@@ -382,4 +382,41 @@ class InvitationSettingsTest extends TestCase
         $this->assertEquals(106.823000, $couple->venue_lng);
         $this->assertSame($mapsUrl, $couple->maps_url);
     }
+
+    public function test_couple_can_customize_event_titles_and_quotes(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'cover_title' => 'The Engagement Of',
+            'greeting_badge' => 'Holy Matrimony',
+            'quote_arabic' => 'وَمِنْ آيَاتِهِ',
+            'quote_content' => 'Kasih itu sabar dan murah hati.',
+            'quote_source' => '1 Korintus 13:4',
+            'sections' => [
+                'quote' => '1',
+                'story' => '1',
+            ],
+            'section_titles' => [
+                'quote' => 'Untaian Firman Suci',
+            ],
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertSame('The Engagement Of', $couple->cover_title);
+        $this->assertSame('The Engagement Of', $couple->cover_title_text);
+        $this->assertSame('Holy Matrimony', $couple->greeting_badge);
+        $this->assertSame('Holy Matrimony', $couple->greeting_badge_text);
+        $this->assertSame('Kasih itu sabar dan murah hati.', $couple->quote_content);
+        $this->assertSame('1 Korintus 13:4', $couple->quote_source);
+        $this->assertTrue($couple->hasSection('quote'));
+        $this->assertSame('Untaian Firman Suci', $couple->getSectionTitle('quote'));
+    }
 }

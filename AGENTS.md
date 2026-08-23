@@ -197,10 +197,17 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
      - Use `{{ $couple->couple_photo_url }}` for opening cover screens, hero banners, and couple portraits.
    - **Event & Venue Details**:
      - Wedding Date: `{{ $couple->wedding_date?->translatedFormat(...) }}`
+     - Cover Title / Subtitle: `{{ $couple->cover_title_text }}` (Default: "The Wedding Of", customizable to "The Engagement Of", "Acara Lamaran", etc.)
+     - Hero Greeting Badge: `{{ $couple->greeting_badge_text }}` (Default: "The Wedding Of", customizable to "Walimatul 'Ursy", "Holy Matrimony", "Om Swastyastu", etc.)
      - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->maps_url }}` (Google Maps link), `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
+   - **Quotes & Holy Scripture**:
+     - Arabic/Original: `{{ $couple->quote_arabic_text }}`
+     - Content/Translation: `{{ $couple->quote_content_text }}`
+     - Source: `{{ $couple->quote_source_text }}`
 
 2. **Modular Section Architecture (Enable/Disable & Custom Titles)**:
    - Every modular section MUST check `$couple->hasSection('section_key')`:
+     - `quote`: `@if($couple->hasSection('quote'))`
      - `story`: `@if($couple->hasSection('story') && !empty($couple->story))`
      - `countdown`: `@if($couple->hasSection('countdown'))`
      - `events`: `@if($couple->hasSection('events') && $couple->events->isNotEmpty())`
@@ -213,7 +220,7 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
    - Custom Section Titles: Always resolve titles dynamically using `$couple->getSectionTitle('section_key', 'Default Section Title')`.
 
 3. **Subviews & Structure**:
-   - Organize complex sections into clean modular subviews: `_profile.blade.php`, `_hero.blade.php`, `_story.blade.php`, `_timeline.blade.php`, `_map.blade.php`, `_gallery.blade.php`, `_gift.blade.php`, `_rsvp.blade.php`, `_guestbook.blade.php`.
+   - Organize complex sections into clean modular subviews: `_cover.blade.php`, `_hero.blade.php`, `_quote.blade.php`, `_profile.blade.php`, `_countdown.blade.php`, `_events.blade.php`, `_story.blade.php`, `_timeline.blade.php`, `_map.blade.php`, `_gallery.blade.php`, `_gift.blade.php`, `_rsvp.blade.php`, `_guestbook.blade.php`.
    - Embed Livewire components for interactive forms:
      `@livewire('guest.rsvp-form', ['couple' => $couple, 'guestName' => $guestName])`
      `@livewire('guest.guestbook-form', ['couple' => $couple, 'guestName' => $guestName])`

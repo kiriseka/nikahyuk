@@ -165,7 +165,9 @@
         @include('guest.templates.serenity-blossom._hero', ['couple' => $couple])
 
         {{-- 3. Holy Verse / Quote Section --}}
-        @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
+        @if($couple->hasSection('quote'))
+            @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
+        @endif
 
         {{-- 4. Bride & Groom Profile Section --}}
         @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])

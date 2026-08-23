@@ -29,10 +29,10 @@
         </div>
 
         <p class="text-xs uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold mb-1">
-            Walimatul 'Ursy
+            {{ $couple->greeting_badge_text }}
         </p>
         <h2 class="text-sm uppercase tracking-[0.25em] text-white/90 font-content font-bold mb-6">
-            The Wedding Of
+            {{ $couple->cover_title_text }}
         </h2>
 
         {{-- Arched Couple Photo Frame --}}

@@ -51,8 +51,13 @@ class InvitationSettingsController extends Controller
             'couple_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:10240'],
             'remove_couple_photo' => ['nullable', 'boolean'],
 
+            'cover_title' => ['nullable', 'string', 'max:100'],
+            'greeting_badge' => ['nullable', 'string', 'max:100'],
             'wedding_date' => ['nullable', 'date'],
             'story' => ['nullable', 'string', 'max:5000'],
+            'quote_arabic' => ['nullable', 'string', 'max:2000'],
+            'quote_content' => ['nullable', 'string', 'max:3000'],
+            'quote_source' => ['nullable', 'string', 'max:100'],
             'music_mode' => ['nullable', 'string', 'in:library,custom,none'],
             'music_track_id' => ['nullable', 'exists:music_tracks,id'],
             'music_file' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac', 'max:5120'], // 5MB upload cap to conserve server storage
@@ -178,6 +183,9 @@ class InvitationSettingsController extends Controller
         }
 
         $couple->update([
+            'cover_title' => $validated['cover_title'] ?? null,
+            'greeting_badge' => $validated['greeting_badge'] ?? null,
+
             'bride_name' => $validated['bride_name'],
             'bride_nickname' => $validated['bride_nickname'] ?? null,
             'bride_parents' => $validated['bride_parents'] ?? null,
@@ -194,6 +202,9 @@ class InvitationSettingsController extends Controller
 
             'wedding_date' => $validated['wedding_date'] ?? null,
             'story' => $storyAllowed ? ($validated['story'] ?? null) : $couple->story,
+            'quote_arabic' => $validated['quote_arabic'] ?? null,
+            'quote_content' => $validated['quote_content'] ?? null,
+            'quote_source' => $validated['quote_source'] ?? null,
             'music_file' => $musicAllowed ? $musicFilePath : $couple->music_file,
             'music_track_id' => $musicAllowed ? $musicTrackId : $couple->music_track_id,
             'venue_name' => $validated['venue_name'] ?? null,

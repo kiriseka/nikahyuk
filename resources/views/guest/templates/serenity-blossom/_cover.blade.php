@@ -43,7 +43,7 @@
 
         {{-- Subtitle --}}
         <p class="text-[11px] uppercase tracking-[0.35em] text-[#537a99] font-medium mb-1">
-            The Wedding Of
+            {{ $couple->cover_title_text }}
         </p>
 
         {{-- Couple Names in Elegant Script --}}
