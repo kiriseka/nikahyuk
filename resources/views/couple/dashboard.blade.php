@@ -216,17 +216,17 @@
                 </div>
             </a>
 
-            {{-- Tema --}}
-            <a href="{{ route('couple.theme.edit', $couple) }}"
+            {{-- Undangan Publik --}}
+            <a href="{{ route('invite.show', $couple) }}" target="_blank"
                class="p-4 rounded-xl border border-stone-200/70 hover:border-stone-400 hover:bg-stone-50/50 transition-all flex items-start gap-3 group">
-                <div class="p-2.5 rounded-xl bg-stone-100 text-stone-700 group-hover:bg-stone-900 group-hover:text-white transition-colors shrink-0">
+                <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700 group-hover:bg-stone-900 group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-xs font-semibold text-stone-800 group-hover:text-stone-900">Ganti Desain Tema</h3>
-                    <p class="text-[11px] text-stone-400 mt-0.5">Pilih Elegant, Modern, atau Rustic.</p>
+                    <h3 class="text-xs font-semibold text-stone-800 group-hover:text-stone-900">Lihat Undangan Tamu</h3>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Tema: <span class="font-medium text-amber-700">{{ $couple->template?->name ?? 'Default' }}</span></p>
                 </div>
             </a>
         </div>
