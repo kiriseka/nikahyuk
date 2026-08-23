@@ -199,25 +199,26 @@
 </section>
 @endif
 
-@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
 <section class="py-20 px-6" style="background-color: #f0e9dc;">
     <div class="max-w-2xl mx-auto text-center">
         <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('location', 'Lokasi') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-6"></div>
+        @if($couple->venue_name)
         <h3 class="font-invitation text-2xl mb-1" style="color: var(--c-primary);">{{ $couple->venue_name }}</h3>
+        @endif
+        @if($couple->venue_address)
         <p class="text-sm opacity-60 mb-8" style="color: var(--c-accent);">{{ $couple->venue_address }}</p>
+        @endif
+
         @if($couple->venue_lat && $couple->venue_lng)
         <div id="venue-map" class="w-full h-64 rounded-sm overflow-hidden mb-6"></div>
-        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
+        @endif
+
+        @if($couple->maps_url)
+        <a href="{{ $couple->maps_url }}"
            target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-sm text-white"
-           style="background-color: var(--c-primary);">
-            📍 Petunjuk Arah
-        </a>
-        @else
-        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($couple->venue_name . ' ' . $couple->venue_address) }}"
-           target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-sm text-white"
+           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-sm text-white transition-opacity hover:opacity-90"
            style="background-color: var(--c-primary);">
             📍 Petunjuk Arah
         </a>

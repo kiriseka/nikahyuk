@@ -197,14 +197,14 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
      - Use `{{ $couple->couple_photo_url }}` for opening cover screens, hero banners, and couple portraits.
    - **Event & Venue Details**:
      - Wedding Date: `{{ $couple->wedding_date?->translatedFormat(...) }}`
-     - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
+     - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->maps_url }}` (Google Maps link), `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
 
 2. **Modular Section Architecture (Enable/Disable & Custom Titles)**:
    - Every modular section MUST check `$couple->hasSection('section_key')`:
      - `story`: `@if($couple->hasSection('story') && !empty($couple->story))`
      - `countdown`: `@if($couple->hasSection('countdown'))`
      - `events`: `@if($couple->hasSection('events') && $couple->events->isNotEmpty())`
-     - `location`: `@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))`
+     - `location`: `@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))`
      - `gallery`: `@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())`
      - `gift`: `@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())`
      - `rsvp`: `@if($couple->hasSection('rsvp'))`

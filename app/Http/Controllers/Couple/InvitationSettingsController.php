@@ -59,6 +59,7 @@ class InvitationSettingsController extends Controller
             'remove_music' => ['nullable', 'boolean'],
             'venue_name' => ['nullable', 'string', 'max:255'],
             'venue_address' => ['nullable', 'string', 'max:1000'],
+            'venue_maps_url' => ['nullable', 'string', 'max:2000'],
             'venue_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'venue_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'sections' => ['nullable', 'array'],
@@ -164,6 +165,18 @@ class InvitationSettingsController extends Controller
             }
         }
 
+        $mapsUrl = $validated['venue_maps_url'] ?? null;
+        $venueLat = $validated['venue_lat'] ?? null;
+        $venueLng = $validated['venue_lng'] ?? null;
+
+        if (! empty($mapsUrl) && ($venueLat === null || $venueLng === null)) {
+            $coords = Couple::extractCoordinatesFromMapsUrl($mapsUrl);
+            if ($coords['lat'] !== null && $coords['lng'] !== null) {
+                $venueLat = $coords['lat'];
+                $venueLng = $coords['lng'];
+            }
+        }
+
         $couple->update([
             'bride_name' => $validated['bride_name'],
             'bride_nickname' => $validated['bride_nickname'] ?? null,
@@ -185,8 +198,9 @@ class InvitationSettingsController extends Controller
             'music_track_id' => $musicAllowed ? $musicTrackId : $couple->music_track_id,
             'venue_name' => $validated['venue_name'] ?? null,
             'venue_address' => $validated['venue_address'] ?? null,
-            'venue_lat' => $validated['venue_lat'] ?? null,
-            'venue_lng' => $validated['venue_lng'] ?? null,
+            'venue_maps_url' => $mapsUrl,
+            'venue_lat' => $venueLat,
+            'venue_lng' => $venueLng,
             'sections_config' => $newSectionsConfig,
         ]);
 

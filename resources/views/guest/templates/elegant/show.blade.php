@@ -22,7 +22,7 @@
 @endif
 
 {{-- ─── LOCATION MAP ──────────────────────────────────────── --}}
-@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
 @include('guest.templates.elegant._map', ['couple' => $couple])
 @endif
 

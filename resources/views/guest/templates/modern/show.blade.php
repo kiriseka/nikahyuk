@@ -201,22 +201,23 @@
 </section>
 @endif
 
-@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
 <section class="py-20 px-6" style="background-color: #16213e;">
     <div class="max-w-2xl mx-auto text-center">
         <p class="text-xs tracking-[0.3em] uppercase mb-8 opacity-40 text-gray-400">{{ $couple->getSectionTitle('location', 'Lokasi') }}</p>
+        @if($couple->venue_name)
         <h3 class="font-invitation text-2xl text-white mb-2">{{ $couple->venue_name }}</h3>
+        @endif
+        @if($couple->venue_address)
         <p class="text-sm opacity-50 text-gray-400 mb-8">{{ $couple->venue_address }}</p>
+        @endif
+
         @if($couple->venue_lat && $couple->venue_lng)
         <div id="venue-map" class="w-full h-64 rounded-lg overflow-hidden mb-6 opacity-90"></div>
-        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
-           target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-full text-white transition-opacity hover:opacity-80"
-           style="background-color: #e94560;">
-            📍 Buka di Google Maps
-        </a>
-        @else
-        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($couple->venue_name . ' ' . $couple->venue_address) }}"
+        @endif
+
+        @if($couple->maps_url)
+        <a href="{{ $couple->maps_url }}"
            target="_blank" rel="noopener"
            class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-full text-white transition-opacity hover:opacity-80"
            style="background-color: #e94560;">

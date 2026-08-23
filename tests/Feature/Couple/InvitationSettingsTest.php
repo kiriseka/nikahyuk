@@ -354,4 +354,32 @@ class InvitationSettingsTest extends TestCase
         $this->assertNull($couple->music_file);
         Storage::disk('public')->assertMissing($filePath);
     }
+
+    public function test_couple_can_save_google_maps_link_and_extract_coordinates(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'venue_lat' => null,
+            'venue_lng' => null,
+        ]);
+
+        $mapsUrl = 'https://www.google.com/maps/place/Hotel+Indonesia/@-6.195000,106.823000,17z';
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'venue_name' => 'Hotel Indonesia Kempinski',
+            'venue_address' => 'Jl. M.H. Thamrin No. 1, Jakarta',
+            'venue_maps_url' => $mapsUrl,
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertSame($mapsUrl, $couple->venue_maps_url);
+        $this->assertEquals(-6.195000, $couple->venue_lat);
+        $this->assertEquals(106.823000, $couple->venue_lng);
+        $this->assertSame($mapsUrl, $couple->maps_url);
+    }
 }

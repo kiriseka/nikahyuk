@@ -1,20 +1,26 @@
 <section class="py-20 px-6">
     <div class="max-w-2xl mx-auto text-center">
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-60" style="color: var(--c-accent);">Lokasi</p>
+        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('location', 'Lokasi Acara') }}</p>
         <div class="h-px w-12 mx-auto mb-6" style="background-color: var(--c-primary);"></div>
 
+        @if($couple->venue_name)
         <h3 class="font-invitation text-2xl mb-1" style="color: var(--c-charcoal, #333);">
             {{ $couple->venue_name }}
         </h3>
+        @endif
+
         @if($couple->venue_address)
         <p class="font-sans text-sm opacity-60 mb-8" style="color: var(--c-accent);">{{ $couple->venue_address }}</p>
         @endif
 
-        {{-- Leaflet map --}}
+        {{-- Leaflet map (if coordinates exist) --}}
+        @if($couple->venue_lat && $couple->venue_lng)
         <div id="venue-map" class="w-full h-72 rounded-sm overflow-hidden shadow-md mb-6"></div>
+        @endif
 
         {{-- Navigation button --}}
-        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
+        @if($couple->maps_url)
+        <a href="{{ $couple->maps_url }}"
            target="_blank" rel="noopener"
            class="inline-flex items-center gap-2 font-sans text-sm px-6 py-3 rounded-full transition-opacity hover:opacity-80"
            style="background-color: var(--c-primary); color: white;">
@@ -24,9 +30,11 @@
             </svg>
             Buka di Google Maps
         </a>
+        @endif
     </div>
 </section>
 
+@if($couple->venue_lat && $couple->venue_lng)
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -48,8 +56,9 @@
 
         L.marker([lat, lng], { icon: icon })
             .addTo(map)
-            .bindPopup('<b>{{ addslashes($couple->venue_name) }}</b><br>{{ addslashes($couple->venue_address ?? '') }}')
+            .bindPopup('<b>{{ addslashes($couple->venue_name ?? "Lokasi Acara") }}</b><br>{{ addslashes($couple->venue_address ?? "") }}')
             .openPopup();
     });
 </script>
 @endpush
+@endif

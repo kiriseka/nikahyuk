@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Storage;
     'wedding_date',
     'venue_name',
     'venue_address',
+    'venue_maps_url',
     'venue_lat',
     'venue_lng',
     'story',
@@ -224,6 +225,57 @@ class Couple extends Model
         ];
 
         return strtr($text, $replacements);
+    }
+
+    /**
+     * Get the resolved Google Maps directions or search URL.
+     */
+    public function getMapsUrlAttribute(): ?string
+    {
+        if (! empty($this->venue_maps_url)) {
+            return $this->venue_maps_url;
+        }
+
+        if ($this->venue_lat && $this->venue_lng) {
+            return "https://www.google.com/maps/dir/?api=1&destination={$this->venue_lat},{$this->venue_lng}";
+        }
+
+        if ($this->venue_name || $this->venue_address) {
+            $query = trim(($this->venue_name ?? '').' '.($this->venue_address ?? ''));
+
+            return 'https://www.google.com/maps/search/?api=1&query='.urlencode($query);
+        }
+
+        return null;
+    }
+
+    /**
+     * Parse and extract latitude and longitude from a Google Maps URL if present.
+     *
+     * @return array{lat: ?float, lng: ?float}
+     */
+    public static function extractCoordinatesFromMapsUrl(?string $url): array
+    {
+        if (empty($url)) {
+            return ['lat' => null, 'lng' => null];
+        }
+
+        // Pattern 1: @-6.2088,106.8456
+        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+            return ['lat' => (float) $matches[1], 'lng' => (float) $matches[2]];
+        }
+
+        // Pattern 2: q=-6.2088,106.8456 or ll=-6.2088,106.8456 or destination=-6.2088,106.8456
+        if (preg_match('/(?:q|ll|destination|place|loc|near)=(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/i', $url, $matches)) {
+            return ['lat' => (float) $matches[1], 'lng' => (float) $matches[2]];
+        }
+
+        // Pattern 3: raw coordinates pasted e.g. "-6.2088, 106.8456"
+        if (preg_match('/^(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)$/', trim($url), $matches)) {
+            return ['lat' => (float) $matches[1], 'lng' => (float) $matches[2]];
+        }
+
+        return ['lat' => null, 'lng' => null];
     }
 
     /**

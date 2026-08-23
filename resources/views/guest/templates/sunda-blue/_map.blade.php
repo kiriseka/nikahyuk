@@ -41,18 +41,10 @@
 
             @if($couple->venue_lat && $couple->venue_lng)
             <div id="venue-map-sunda" class="w-full h-64 rounded-2xl overflow-hidden border-2 border-[#526f84]/30 shadow-inner mb-6 z-0"></div>
+            @endif
 
-            <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
-               target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-md">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#f5e6a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                <span>Buka di Google Maps</span>
-            </a>
-            @else
-            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($couple->venue_name . ' ' . $couple->venue_address) }}"
+            @if($couple->maps_url)
+            <a href="{{ $couple->maps_url }}"
                target="_blank" rel="noopener"
                class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-md">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#f5e6a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">

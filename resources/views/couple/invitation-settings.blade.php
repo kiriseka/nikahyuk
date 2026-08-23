@@ -494,26 +494,31 @@
                 @enderror
             </div>
 
-            <div>
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Latitude (Koordinat GPS)</label>
-                <input type="number" step="any"
-                       name="venue_lat"
-                       value="{{ old('venue_lat', $couple->venue_lat) }}"
-                       placeholder="-6.219500"
-                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                @error('venue_lat')
-                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Longitude (Koordinat GPS)</label>
-                <input type="number" step="any"
-                       name="venue_lng"
-                       value="{{ old('venue_lng', $couple->venue_lng) }}"
-                       placeholder="106.800000"
-                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                @error('venue_lng')
+            <div class="md:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-semibold text-stone-700">Link Google Maps (Petunjuk Arah)</label>
+                    <span class="text-[11px] text-stone-400">Contoh: https://maps.app.goo.gl/...</span>
+                </div>
+                <div class="relative">
+                    <input type="url"
+                           name="venue_maps_url"
+                           id="venue_maps_url"
+                           value="{{ old('venue_maps_url', $couple->venue_maps_url) }}"
+                           placeholder="Tempel / paste link Google Maps di sini (https://maps.app.goo.gl/...)"
+                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none transition-colors pr-24 font-sans">
+                    
+                    @if($couple->maps_url)
+                    <a href="{{ $couple->maps_url }}" target="_blank" rel="noopener"
+                       class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg text-[11px] font-medium transition-colors flex items-center gap-1">
+                        <span>Tes Link ↗</span>
+                    </a>
+                    @endif
+                </div>
+                <p class="text-[11px] text-stone-400 mt-1.5 flex items-center gap-1">
+                    <span>💡</span>
+                    <span><strong>Cara dapat link:</strong> Buka Google Maps di HP / browser &gt; Cari lokasi acara &gt; Klik tombol <strong>"Bagikan" / "Share"</strong> &gt; Salin tautan dan tempel di sini.</span>
+                </p>
+                @error('venue_maps_url')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                 @enderror
             </div>
