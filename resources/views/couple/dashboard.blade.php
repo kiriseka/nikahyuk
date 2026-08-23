@@ -160,12 +160,23 @@
                         <span>WA</span>
                     </a>
                 </div>
+
+                <div class="pt-2">
+                    <button type="button"
+                            @click="$dispatch('open-custom-link-modal')"
+                            class="w-full py-2.5 px-3 bg-amber-50 hover:bg-amber-100 border border-amber-300/80 text-amber-900 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        <span>✨ Buat Link Khusus Nama Tamu (Instan)</span>
+                    </button>
+                </div>
             </div>
         </div>
 
         <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/70 text-xs text-stone-500">
             <p class="font-semibold text-stone-700 mb-1">💡 Tips Personalisasi:</p>
-            <p class="text-[11px]">Gunakan menu <strong>Daftar Tamu</strong> untuk membuat link khusus bertuliskan nama masing-masing tamu.</p>
+            <p class="text-[11px]">Anda dapat membuat link bertuliskan nama tamu secara langsung dengan tombol di atas atau melalui menu <strong>Daftar Tamu</strong>.</p>
         </div>
     </div>
 
@@ -233,5 +244,8 @@
     </div>
 
 </div>
+
+{{-- Custom Link Generator Modal --}}
+@include('couple.partials.custom-link-modal')
 
 @endsection

@@ -36,17 +36,25 @@ class EventController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'start_time' => ['required', 'date'],
-            'end_time' => ['nullable', 'date', 'after:start_time'],
+            'end_time' => ['nullable', 'date', 'after_or_equal:start_time'],
             'location' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+        ], [
+            'title.required' => 'Nama acara wajib diisi.',
+            'start_time.required' => 'Waktu mulai acara wajib diisi.',
+            'start_time.date' => 'Format waktu mulai tidak valid.',
+            'end_time.date' => 'Format waktu selesai tidak valid.',
+            'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
+
+        $validated['sort_order'] = $validated['sort_order'] ?? (($couple->events()->max('sort_order') ?? 0) + 1);
 
         $couple->events()->create($validated);
 
         return redirect()->route('couple.events.index', $couple)
-            ->with('success', 'Acara berhasil ditambahkan.');
+            ->with('success', 'Acara "'.$validated['title'].'" berhasil ditambahkan.');
     }
 
     /**
@@ -68,17 +76,23 @@ class EventController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:2000'],
             'start_time' => ['required', 'date'],
-            'end_time' => ['nullable', 'date', 'after:start_time'],
+            'end_time' => ['nullable', 'date', 'after_or_equal:start_time'],
             'location' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+        ], [
+            'title.required' => 'Nama acara wajib diisi.',
+            'start_time.required' => 'Waktu mulai acara wajib diisi.',
+            'start_time.date' => 'Format waktu mulai tidak valid.',
+            'end_time.date' => 'Format waktu selesai tidak valid.',
+            'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
 
         $event->update($validated);
 
         return redirect()->route('couple.events.index', $couple)
-            ->with('success', 'Acara berhasil diperbarui.');
+            ->with('success', 'Acara "'.$validated['title'].'" berhasil diperbarui.');
     }
 
     /**
@@ -88,9 +102,10 @@ class EventController extends Controller
     {
         abort_unless($event->couple_id === $couple->id, 404);
 
+        $title = $event->title;
         $event->delete();
 
         return redirect()->route('couple.events.index', $couple)
-            ->with('success', 'Acara berhasil dihapus.');
+            ->with('success', 'Acara "'.$title.'" berhasil dihapus.');
     }
 }

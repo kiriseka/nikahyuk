@@ -198,13 +198,13 @@ class Couple extends Model
     /**
      * Render the WhatsApp message with placeholders substituted.
      */
-    public function renderWhatsappMessage(?Guest $guest = null, ?string $template = null): string
+    public function renderWhatsappMessage(?Guest $guest = null, ?string $template = null, ?string $customGuestName = null): string
     {
         $text = $template ?? ($this->whatsapp_template ?: self::getDefaultWhatsappTemplate());
 
-        $guestName = $guest ? $guest->name : 'Bapak/Ibu/Saudara/i';
-        $inviteUrl = $guest
-            ? route('invite.show', ['couple' => $this->slug, 'to' => $guest->name])
+        $guestName = $guest ? $guest->name : ($customGuestName ?: 'Bapak/Ibu/Saudara/i');
+        $inviteUrl = ($guest || $customGuestName)
+            ? route('invite.show', ['couple' => $this->slug, 'to' => $guestName])
             : route('invite.show', ['couple' => $this->slug]);
 
         $formattedDate = $this->wedding_date ? $this->wedding_date->translatedFormat('l, d F Y') : '-';

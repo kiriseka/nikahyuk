@@ -16,6 +16,16 @@
 
     {{-- Action Buttons --}}
     <div class="flex flex-wrap items-center gap-2">
+        <button type="button"
+                @click="$dispatch('open-custom-link-modal')"
+                class="px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                title="Buat link undangan bertuliskan nama tamu secara instan tanpa menambah ke database tamu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+            <span>+ Buat Link Custom</span>
+        </button>
+
         <a href="{{ route('couple.guests.create', $couple) }}"
            class="flex-1 sm:flex-none justify-center px-4 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -294,6 +304,11 @@
             Mulai tambahkan tamu undangan atau impor dari file Excel untuk membagikan link undangan digital Anda.
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button type="button"
+                    @click="$dispatch('open-custom-link-modal')"
+                    class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer">
+                ✨ Buat Link Custom (Instan)
+            </button>
             <a href="{{ route('couple.guests.create', $couple) }}"
                class="w-full sm:w-auto px-5 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors">
                 + Tambah Tamu
@@ -305,5 +320,8 @@
         </div>
     </div>
 @endif
+
+{{-- Custom Link Generator Modal --}}
+@include('couple.partials.custom-link-modal')
 
 @endsection
