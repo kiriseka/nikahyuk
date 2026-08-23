@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="my-10" data-aos="fade-up">
+<section id="quote" class="relative" data-aos="fade-up">
     <div class="cc-card p-6 sm:p-8 text-center relative overflow-hidden">
         <h2 class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-4">
             {{ $couple->getSectionTitle('quote', 'Kutipan Penuh Cinta') }}

@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="my-10" data-aos="fade-up">
+<section id="quote" class="relative" data-aos="fade-up">
     <div class="ev-card p-6 sm:p-8 text-center relative overflow-hidden">
         <h2 class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold mb-4">
             {{ $couple->getSectionTitle('quote', 'The Scripture / Sacred Verse') }}

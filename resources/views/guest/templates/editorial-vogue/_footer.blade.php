@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE FOOTER ────────────────────────── --}}
-<footer class="mt-16 text-center text-xs text-[#a1a1aa] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#a1a1aa] space-y-3" data-aos="fade-up">
     <div class="w-16 h-px bg-[#e2d9cc]/40 mx-auto"></div>
     <p class="font-editorial text-2xl text-[#f4f4f5] tracking-wide">Thank You</p>
     <p class="text-xs font-cinzel text-[#e2d9cc] uppercase tracking-[0.3em]">

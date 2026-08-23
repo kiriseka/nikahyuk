@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON BRIDE & GROOM PROFILE ────────────────────────── --}}
-<section id="profile" class="my-12 text-center" data-aos="fade-up">
+<section id="profile" class="relative text-center" data-aos="fade-up">
     {{-- Section Header --}}
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Pasangan Bahagia</p>

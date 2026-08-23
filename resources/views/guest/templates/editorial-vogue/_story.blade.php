@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE STORY SECTION ────────────────────────── --}}
-<section id="story" class="my-12 text-center" data-aos="fade-up">
+<section id="story" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold mb-1">Our Journey</p>
         <h2 class="font-editorial text-3xl sm:text-4xl text-[#f4f4f5] tracking-wide">

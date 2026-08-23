@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON GIFT SECTION ────────────────────────── --}}
-<section id="gift" class="my-12 text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
+<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Tanda Kasih</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">

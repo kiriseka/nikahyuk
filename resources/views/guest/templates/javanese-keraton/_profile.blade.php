@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON BRIDE & GROOM PROFILE ────────────────────────── --}}
-<section id="profile" class="my-12 text-center" data-aos="fade-up">
+<section id="profile" class="relative text-center" data-aos="fade-up">
     {{-- Section Header --}}
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#e5c158] font-cinzel font-semibold mb-1">Mempelai Pernikahan</p>

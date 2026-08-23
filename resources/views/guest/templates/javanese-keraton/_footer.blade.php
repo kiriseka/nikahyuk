@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON FOOTER ────────────────────────── --}}
-<footer class="mt-16 text-center text-xs text-[#c4b59d] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#c4b59d] space-y-3" data-aos="fade-up">
     <div class="w-16 h-0.5 bg-[#e5c158]/40 mx-auto"></div>
     <p class="font-royal text-lg text-[#faf6f0]">Matur Nuwun</p>
     <p class="text-xs font-cinzel text-[#e5c158] uppercase tracking-widest">

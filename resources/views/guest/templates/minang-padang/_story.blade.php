@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG STORY SECTION ────────────────────────── --}}
-<section id="story" class="my-12 text-center" data-aos="fade-up">
+<section id="story" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Kisah Kasih</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

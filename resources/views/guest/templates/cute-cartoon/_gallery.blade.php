@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="my-12 text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Galeri Foto Gemas</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

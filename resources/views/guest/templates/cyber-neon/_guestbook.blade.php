@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON GUESTBOOK SECTION ────────────────────────── --}}
-<section id="guestbook" class="my-12 text-center" data-aos="fade-up">
+<section id="guestbook" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Pesan &amp; Doa</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">

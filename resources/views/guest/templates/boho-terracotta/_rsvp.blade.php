@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="my-12 text-center" data-aos="fade-up">
+<section id="rsvp" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#c2410c] font-boho font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-boho text-2xl sm:text-3xl text-[#291a15]">

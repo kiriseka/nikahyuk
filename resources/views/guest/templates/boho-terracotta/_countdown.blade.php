@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA COUNTDOWN SECTION ────────────────────────── --}}
-<section id="countdown" class="my-10" data-aos="fade-up" x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->format('Y-m-d') }}')">
+<section id="countdown" class="relative" data-aos="fade-up" x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->format('Y-m-d') }}')">
     <div class="bt-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         <p class="text-xs uppercase tracking-[0.3em] text-[#c2410c] font-boho font-semibold mb-1">
             {{ $couple->getSectionTitle('countdown', 'Hitung Mundur') }}

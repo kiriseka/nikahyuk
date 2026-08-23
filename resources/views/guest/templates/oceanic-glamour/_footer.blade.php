@@ -1,5 +1,5 @@
 {{-- ─── OCEANIC GLAMOUR FOOTER ────────────────────────── --}}
-<footer class="mt-16 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up">
     <div class="w-16 h-0.5 bg-[#fef08a]/40 mx-auto"></div>
     <p class="font-ocean text-lg text-[#f8fafc]">Terima Kasih</p>
     <p class="text-xs font-ocean text-[#38bdf8] uppercase tracking-widest">

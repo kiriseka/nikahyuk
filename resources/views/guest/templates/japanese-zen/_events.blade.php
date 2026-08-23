@@ -1,5 +1,5 @@
 {{-- ─── JAPANESE ZEN EVENTS SECTION ────────────────────────── --}}
-<section id="events" class="my-12 text-center" data-aos="fade-up">
+<section id="events" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#db7093] font-zen font-semibold mb-1">Jadwal Acara</p>
         <h2 class="font-zen text-2xl sm:text-3xl text-[#1e293b]">

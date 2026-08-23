@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON STORY SECTION ────────────────────────── --}}
-<section id="story" class="my-12 text-center" data-aos="fade-up">
+<section id="story" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Cerita Lucu Kita</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

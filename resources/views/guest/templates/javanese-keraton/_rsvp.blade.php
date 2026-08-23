@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="my-12 text-center" data-aos="fade-up">
+<section id="rsvp" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#e5c158] font-cinzel font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-royal text-2xl sm:text-3xl text-[#faf6f0]">

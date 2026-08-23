@@ -1,5 +1,5 @@
 {{-- ─── EMERALD BOTANICAL RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="my-12 text-center" data-aos="fade-up">
+<section id="rsvp" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-serif font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-serif text-2xl sm:text-3xl text-[#f8fafc]">

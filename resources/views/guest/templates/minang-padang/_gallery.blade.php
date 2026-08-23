@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="my-12 text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Kenangan Indah</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

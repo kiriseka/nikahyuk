@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON GUESTBOOK SECTION ────────────────────────── --}}
-<section id="guestbook" class="my-12 text-center" data-aos="fade-up">
+<section id="guestbook" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Pesan Manis</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

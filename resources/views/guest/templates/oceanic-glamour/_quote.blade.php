@@ -1,5 +1,5 @@
 {{-- ─── OCEANIC GLAMOUR QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="my-10" data-aos="fade-up">
+<section id="quote" class="relative" data-aos="fade-up">
     <div class="og-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         <h2 class="text-xs uppercase tracking-[0.3em] text-[#38bdf8] font-ocean font-bold mb-4">
             {{ $couple->getSectionTitle('quote', 'Ayat & Kutipan Suci') }}

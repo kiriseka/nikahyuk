@@ -1,5 +1,5 @@
 {{-- ─── JAPANESE ZEN STORY SECTION ────────────────────────── --}}
-<section id="story" class="my-12 text-center" data-aos="fade-up">
+<section id="story" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#db7093] font-zen font-semibold mb-1">Kisah Kami</p>
         <h2 class="font-zen text-2xl sm:text-3xl text-[#1e293b]">

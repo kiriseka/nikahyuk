@@ -1,5 +1,5 @@
 {{-- ─── JAPANESE ZEN GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="my-12 text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#db7093] font-zen font-semibold mb-1">Momen Bahagia</p>
         <h2 class="font-zen text-2xl sm:text-3xl text-[#1e293b]">

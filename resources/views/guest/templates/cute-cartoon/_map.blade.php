@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON MAP SECTION ────────────────────────── --}}
-<section id="location" class="my-12 text-center" data-aos="fade-up">
+<section id="location" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Peta Lokasi</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

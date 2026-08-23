@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON MAP SECTION ────────────────────────── --}}
-<section id="location" class="my-12 text-center" data-aos="fade-up">
+<section id="location" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Koordinat &amp; Lokasi</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">

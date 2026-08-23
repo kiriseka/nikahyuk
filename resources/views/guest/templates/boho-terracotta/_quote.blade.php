@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="my-10" data-aos="fade-up">
+<section id="quote" class="relative" data-aos="fade-up">
     <div class="bt-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         <h2 class="text-xs uppercase tracking-[0.3em] text-[#c2410c] font-boho font-semibold mb-4">
             {{ $couple->getSectionTitle('quote', 'Ayat & Ungkapan Kasih') }}

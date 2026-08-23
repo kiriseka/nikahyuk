@@ -1,5 +1,5 @@
-{{-- ─── JAVANESE KERATON LOCATION & MAP SECTION ────────────────────────── --}}
-<section id="location" class="my-12 text-center" data-aos="fade-up">
+{{-- ─── JAVANESE KERATON MAP SECTION ────────────────────────── --}}
+<section id="location" class="relative text-center" data-aos="fade-up">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#e5c158] font-cinzel font-semibold mb-1">Denah &amp; Lokasi</p>
         <h2 class="font-royal text-2xl sm:text-3xl text-[#faf6f0]">

@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE GIFT SECTION ────────────────────────── --}}
-<section id="gift" class="my-12 text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
+<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold mb-1">Gifts &amp; Registry</p>
         <h2 class="font-editorial text-3xl sm:text-4xl text-[#f4f4f5] tracking-wide">

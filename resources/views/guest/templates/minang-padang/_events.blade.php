@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG EVENTS SECTION ────────────────────────── --}}
-<section id="events" class="my-12 text-center" data-aos="fade-up">
+<section id="events" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Rangkaian Acara</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

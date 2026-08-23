@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG GIFT SECTION ────────────────────────── --}}
-<section id="gift" class="my-12 text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
+<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Tanda Kasih</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

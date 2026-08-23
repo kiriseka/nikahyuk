@@ -1,5 +1,5 @@
 {{-- ─── EMERALD BOTANICAL GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="my-12 text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-serif font-semibold mb-1">Momen Indah</p>
         <h2 class="font-serif text-2xl sm:text-3xl text-[#f8fafc]">

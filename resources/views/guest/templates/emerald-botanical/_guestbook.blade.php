@@ -1,5 +1,5 @@
 {{-- ─── EMERALD BOTANICAL GUESTBOOK SECTION ────────────────────────── --}}
-<section id="guestbook" class="my-12 text-center" data-aos="fade-up">
+<section id="guestbook" class="relative text-center" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-serif font-semibold mb-1">Untaian Doa</p>
         <h2 class="font-serif text-2xl sm:text-3xl text-[#f8fafc]">

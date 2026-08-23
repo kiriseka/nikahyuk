@@ -1,5 +1,5 @@
 {{-- ─── EMERALD BOTANICAL BRIDE & GROOM PROFILE ────────────────────────── --}}
-<section id="profile" class="my-12 text-center" data-aos="fade-up">
+<section id="profile" class="relative text-center" data-aos="fade-up">
     {{-- Section Header --}}
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-serif font-semibold mb-1">Mempelai Indah</p>

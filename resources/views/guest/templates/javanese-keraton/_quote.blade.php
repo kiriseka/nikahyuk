@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="my-10" data-aos="fade-up">
+<section id="quote" class="relative" data-aos="fade-up">
     <div class="jk-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
         {{-- Corner Ornaments --}}
         <div class="absolute top-2 left-2 w-6 h-6 border-t border-l border-[#e5c158]/50"></div>

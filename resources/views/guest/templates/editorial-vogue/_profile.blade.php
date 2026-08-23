@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE BRIDE & GROOM PROFILE ────────────────────────── --}}
-<section id="profile" class="my-12 text-center" data-aos="fade-up">
+<section id="profile" class="relative text-center" data-aos="fade-up">
     {{-- Section Header --}}
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold mb-1">The Couple</p>

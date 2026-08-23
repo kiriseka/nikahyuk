@@ -1,5 +1,5 @@
 {{-- ─── CELESTIAL STARLIGHT FOOTER ────────────────────────── --}}
-<footer class="mt-16 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up">
     <div class="w-16 h-0.5 bg-[#fde047]/40 mx-auto"></div>
     <p class="font-celestial text-lg text-[#f1f5f9]">Terima Kasih</p>
     <p class="text-xs font-celestial text-[#fde047] uppercase tracking-widest">

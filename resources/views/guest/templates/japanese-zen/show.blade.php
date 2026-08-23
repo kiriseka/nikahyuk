@@ -100,7 +100,7 @@
     @include('guest.templates.japanese-zen._cover', ['couple' => $couple, 'guestName' => $guestName])
 
     {{-- Main Invitation Content (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 pb-28">
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">
         
         {{-- 2. Hero Section --}}
         @include('guest.templates.japanese-zen._hero', ['couple' => $couple])
