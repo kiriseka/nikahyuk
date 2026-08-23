@@ -260,18 +260,48 @@ document.addEventListener('DOMContentLoaded', function() {
         <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('gift', 'Hadiah / Angpao') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-8"></div>
         <p class="font-invitation text-base italic mb-8 opacity-70" style="color: var(--c-accent);">
-            Hadiah terbesar bagi kami adalah doa dan kehadiran Anda.
+            Hadiah terbesar bagi kami adalah doa dan kehadiran Anda. Jika ingin memberikan tanda kasih, dapat melalui pilihan berikut.
         </p>
         <div class="space-y-4">
             @foreach($couple->giftAccounts as $account)
-            <div class="border p-5 text-left rounded-sm" style="border-color: #7c6043; border-style: dashed;">
-                <p class="text-xs uppercase opacity-60 mb-1" style="color: var(--c-accent);">{{ $account->bank_name }}</p>
-                <p class="font-invitation text-xl" style="color: var(--c-primary);">{{ $account->account_number }}</p>
-                <p class="text-sm opacity-70 mt-0.5" style="color: var(--c-accent);">a.n. {{ $account->account_name }}</p>
-                <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓'; setTimeout(() => this.textContent = 'Salin', 2000); })"
-                        class="mt-3 text-xs border px-4 py-1.5 rounded-full" style="border-color: var(--c-primary); color: var(--c-primary);">
-                    Salin
-                </button>
+            <div class="border p-5 text-left rounded-sm" style="border-color: #7c6043; border-style: dashed; background-color: rgba(255, 255, 255, 0.45);">
+                @if($account->isQris())
+                <div class="text-center space-y-3">
+                    <p class="text-xs uppercase opacity-70 mb-1" style="color: var(--c-accent);">📱 {{ $account->bank_name }}</p>
+                    @if($account->account_name)
+                    <p class="text-xs opacity-60" style="color: var(--c-accent);">a.n. {{ $account->account_name }}</p>
+                    @endif
+                    @if($account->qr_code_url)
+                    <div class="flex justify-center my-2">
+                        <img src="{{ $account->qr_code_url }}" alt="QRIS {{ $account->bank_name }}" class="w-40 h-40 object-contain rounded border p-1 bg-white" style="border-color: #7c6043;">
+                    </div>
+                    <a href="{{ $account->qr_code_url }}" download="QRIS-{{ Str::slug($account->bank_name) }}" target="_blank"
+                       class="inline-block text-xs border px-4 py-1.5 rounded-full transition-colors cursor-pointer"
+                       style="border-color: var(--c-primary); color: var(--c-primary);">Unduh QRIS ↗</a>
+                    @endif
+                </div>
+                @elseif($account->isAddress())
+                <div>
+                    <p class="text-xs uppercase opacity-70 mb-1" style="color: var(--c-accent);">📦 {{ $account->bank_name }}</p>
+                    <p class="font-invitation text-lg font-semibold" style="color: var(--c-primary);">{{ $account->account_name }}</p>
+                    @if($account->phone_number)
+                    <p class="text-xs opacity-70 mt-0.5" style="color: var(--c-accent);">📞 {{ $account->phone_number }}</p>
+                    @endif
+                    <p class="text-xs opacity-80 mt-2 pt-2 border-t leading-relaxed" style="border-color: #7c6043; border-opacity: 0.2; color: #444;">📍 {{ $account->address }}</p>
+                    <button onclick="navigator.clipboard.writeText('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Alamat', 2000); })"
+                            class="mt-3 text-xs border px-4 py-1.5 rounded-full transition-colors cursor-pointer"
+                            style="border-color: var(--c-primary); color: var(--c-primary);">Salin Alamat</button>
+                </div>
+                @else
+                <div>
+                    <p class="text-xs uppercase opacity-60 mb-1" style="color: var(--c-accent);">💳 {{ $account->bank_name }}</p>
+                    <p class="font-invitation text-xl" style="color: var(--c-primary);">{{ $account->account_number }}</p>
+                    <p class="text-sm opacity-70 mt-0.5" style="color: var(--c-accent);">a.n. {{ $account->account_name }}</p>
+                    <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓'; setTimeout(() => this.textContent = 'Salin', 2000); })"
+                            class="mt-3 text-xs border px-4 py-1.5 rounded-full transition-colors cursor-pointer"
+                            style="border-color: var(--c-primary); color: var(--c-primary);">Salin</button>
+                </div>
+                @endif
             </div>
             @endforeach
         </div>

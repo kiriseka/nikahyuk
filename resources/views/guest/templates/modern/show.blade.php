@@ -261,13 +261,44 @@ document.addEventListener('DOMContentLoaded', function() {
         <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('gift', 'Gift / Angpao') }}</p>
         <div class="space-y-4">
             @foreach($couple->giftAccounts as $account)
-            <div class="border rounded-lg p-5 text-left" style="border-color: #e94560; border-opacity: 0.3;">
-                <p class="text-xs uppercase opacity-50 text-gray-400 mb-1">{{ $account->bank_name }}</p>
-                <p class="font-invitation text-xl text-white">{{ $account->account_number }}</p>
-                <p class="text-sm opacity-60 text-gray-400 mt-1">a.n. {{ $account->account_name }}</p>
-                <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000); })"
-                        class="mt-3 text-xs px-4 py-1.5 rounded-full border transition-colors"
-                        style="border-color: #e94560; color: #e94560;">Copy</button>
+            <div class="border rounded-lg p-5 text-left" style="border-color: #e94560; border-opacity: 0.3; background-color: rgba(22, 33, 62, 0.6);">
+                @if($account->isQris())
+                <div class="text-center space-y-3">
+                    <p class="text-xs uppercase opacity-70 text-gray-300">📱 {{ $account->bank_name }}</p>
+                    @if($account->account_name)
+                    <p class="text-xs opacity-50 text-gray-400">a.n. {{ $account->account_name }}</p>
+                    @endif
+                    @if($account->qr_code_url)
+                    <div class="flex justify-center my-2">
+                        <img src="{{ $account->qr_code_url }}" alt="QRIS {{ $account->bank_name }}" class="w-40 h-40 object-contain rounded p-1 bg-white">
+                    </div>
+                    <a href="{{ $account->qr_code_url }}" download="QRIS-{{ Str::slug($account->bank_name) }}" target="_blank"
+                       class="inline-block text-xs px-4 py-1.5 rounded-full border transition-colors cursor-pointer"
+                       style="border-color: #e94560; color: #e94560;">Unduh QRIS ↗</a>
+                    @endif
+                </div>
+                @elseif($account->isAddress())
+                <div>
+                    <p class="text-xs uppercase opacity-70 text-gray-300 mb-1">📦 {{ $account->bank_name }}</p>
+                    <p class="font-invitation text-lg text-white font-semibold">{{ $account->account_name }}</p>
+                    @if($account->phone_number)
+                    <p class="text-xs opacity-50 text-gray-400 mt-0.5">📞 {{ $account->phone_number }}</p>
+                    @endif
+                    <p class="text-xs text-gray-300 mt-2 pt-2 border-t border-gray-700 leading-relaxed">📍 {{ $account->address }}</p>
+                    <button onclick="navigator.clipboard.writeText('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}').then(() => { this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy Alamat', 2000); })"
+                            class="mt-3 text-xs px-4 py-1.5 rounded-full border transition-colors cursor-pointer"
+                            style="border-color: #e94560; color: #e94560;">Copy Alamat</button>
+                </div>
+                @else
+                <div>
+                    <p class="text-xs uppercase opacity-50 text-gray-400 mb-1">💳 {{ $account->bank_name }}</p>
+                    <p class="font-invitation text-xl text-white">{{ $account->account_number }}</p>
+                    <p class="text-sm opacity-60 text-gray-400 mt-1">a.n. {{ $account->account_name }}</p>
+                    <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Copied'; setTimeout(() => this.textContent = 'Copy', 2000); })"
+                            class="mt-3 text-xs px-4 py-1.5 rounded-full border transition-colors cursor-pointer"
+                            style="border-color: #e94560; color: #e94560;">Copy</button>
+                </div>
+                @endif
             </div>
             @endforeach
         </div>

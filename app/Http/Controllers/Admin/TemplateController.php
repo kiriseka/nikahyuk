@@ -215,14 +215,17 @@ class TemplateController extends Controller
 
         $giftAccounts = collect([
             new GiftAccount([
+                'type' => 'bank_transfer',
                 'bank_name' => 'BCA',
                 'account_number' => '8801234567',
                 'account_name' => 'Dimas Pratama',
             ]),
             new GiftAccount([
-                'bank_name' => 'Mandiri',
-                'account_number' => '1230009876543',
-                'account_name' => 'Adinda Putri',
+                'type' => 'address',
+                'bank_name' => 'Alamat Pengiriman Kado',
+                'account_name' => 'Adinda & Dimas',
+                'phone_number' => '081234567890',
+                'address' => 'Jl. Boulevard Raya Blok A No. 12, Kebayoran Baru, Jakarta Selatan 12180',
             ]),
         ]);
         $demoCouple->setRelation('giftAccounts', $giftAccounts);

@@ -6,16 +6,16 @@
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
         <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
-            Rekening & Hadiah Digital
+            Rekening &amp; Hadiah Digital
         </h1>
-        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Informasi nomor rekening bank atau dompet digital (e-wallet) untuk mempermudah tamu mengirim tanda kasih.</p>
+        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Kelola informasi rekening bank, QRIS, dan alamat pengiriman kado fisik untuk mempermudah tamu mengirim tanda kasih.</p>
     </div>
     <a href="{{ route('couple.gift-accounts.create', $couple) }}"
        class="w-full sm:w-auto px-4 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center justify-center gap-1.5 shadow-xs">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
         </svg>
-        <span>+ Tambah Rekening</span>
+        <span>+ Tambah Pilihan Hadiah</span>
     </a>
 </div>
 
@@ -23,34 +23,89 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     @foreach($accounts as $account)
     <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
-        <div class="flex items-start gap-4">
-            @if($account->qr_code_url)
-            <img src="{{ $account->qr_code_url }}" alt="QR {{ $account->bank_name }}"
-                 class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl border border-stone-200 p-1 bg-white shrink-0">
+        
+        {{-- Card Header & Body --}}
+        <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">{{ $account->type_icon }}</span>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-700">
+                        {{ $account->type_label }}
+                    </span>
+                </div>
+                <span class="text-xs font-semibold text-stone-900">{{ $account->bank_name }}</span>
+            </div>
+
+            {{-- 1. QRIS Display --}}
+            @if($account->isQris())
+            <div class="flex items-center gap-4 bg-stone-50 p-3.5 rounded-xl border border-stone-100">
+                @if($account->qr_code_url)
+                <img src="{{ $account->qr_code_url }}" alt="QRIS {{ $account->bank_name }}"
+                     class="w-20 h-20 sm:w-24 sm:h-24 object-contain rounded-xl border border-stone-200 p-1 bg-white shrink-0 shadow-2xs">
+                @endif
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-stone-800">{{ $account->bank_name }}</p>
+                    @if($account->account_name)
+                    <p class="text-[11px] text-stone-500 mt-0.5">a.n. {{ $account->account_name }}</p>
+                    @endif
+                    <p class="text-[11px] text-emerald-600 mt-2 font-medium">✓ Siap di-scan oleh tamu</p>
+                </div>
+            </div>
+
+            {{-- 2. Physical Gift Address Display --}}
+            @elseif($account->isAddress())
+            <div class="bg-stone-50 p-3.5 rounded-xl border border-stone-100 space-y-1.5">
+                <p class="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                    <span>Penerima:</span>
+                    <span>{{ $account->account_name }}</span>
+                </p>
+                @if($account->phone_number)
+                <p class="text-[11px] text-stone-500 font-mono">
+                    📞 {{ $account->phone_number }}
+                </p>
+                @endif
+                <p class="text-xs text-stone-600 leading-relaxed pt-1 border-t border-stone-200/60 break-words">
+                    📍 {{ $account->address }}
+                </p>
+            </div>
+
+            {{-- 3. Bank Transfer Display --}}
             @else
-            <div class="w-12 h-12 rounded-xl bg-stone-100 text-stone-500 flex items-center justify-center font-bold text-sm shrink-0">
-                💳
+            <div class="flex items-start gap-3.5 bg-stone-50 p-3.5 rounded-xl border border-stone-100">
+                @if($account->qr_code_url)
+                <img src="{{ $account->qr_code_url }}" alt="QR {{ $account->bank_name }}"
+                     class="w-14 h-14 object-contain rounded-lg border border-stone-200 p-1 bg-white shrink-0 shadow-2xs">
+                @endif
+                <div class="min-w-0 flex-1">
+                    <p class="font-mono text-base font-bold text-stone-900 tracking-wide select-all">
+                        {{ $account->account_number }}
+                    </p>
+                    <p class="text-xs text-stone-500 mt-0.5 truncate">
+                        a.n. <strong class="text-stone-800 font-medium">{{ $account->account_name }}</strong>
+                    </p>
+                </div>
             </div>
             @endif
-
-            <div class="min-w-0 flex-1">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-600 mb-1">
-                    {{ $account->bank_name }}
-                </span>
-                <p class="font-mono text-base sm:text-lg font-bold text-stone-900 truncate">
-                    {{ $account->account_number }}
-                </p>
-                <p class="text-xs text-stone-500 mt-0.5 truncate">
-                    a.n. {{ $account->account_name }}
-                </p>
-            </div>
         </div>
 
+        {{-- Card Footer & Actions --}}
         <div class="flex items-center justify-between pt-3 border-t border-stone-100">
-            <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Nomor', 2000); })"
-                    class="text-xs font-medium px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">
-                Salin Nomor
+            @if($account->isAddress())
+            <button onclick="navigator.clipboard.writeText('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}').then(() => { this.textContent = '✓ Alamat Disalin'; setTimeout(() => this.textContent = 'Salin Alamat', 2000); })"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer">
+                Salin Alamat
             </button>
+            @elseif($account->isQris())
+            <a href="{{ $account->qr_code_url }}" target="_blank"
+               class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors">
+                Buka Gambar QRIS ↗
+            </a>
+            @else
+            <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Nomor', 2000); })"
+                    class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer">
+                Salin Nomor Rekening
+            </button>
+            @endif
 
             <div class="flex items-center gap-3">
                 <a href="{{ route('couple.gift-accounts.edit', [$couple, $account]) }}"
@@ -58,10 +113,10 @@
                     Edit
                 </a>
                 <form method="POST" action="{{ route('couple.gift-accounts.destroy', [$couple, $account]) }}"
-                      onsubmit="return confirm('Hapus rekening {{ addslashes($account->bank_name) }}?')">
+                      onsubmit="return confirm('Hapus {{ addslashes($account->bank_name) }}?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="text-xs font-medium text-red-500 hover:text-red-700">
+                    <button type="submit" class="text-xs font-medium text-red-500 hover:text-red-700 cursor-pointer">
                         Hapus
                     </button>
                 </form>
@@ -75,13 +130,13 @@
     <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3 text-xl">
         🎁
     </div>
-    <h3 class="text-base font-semibold text-stone-800">Belum Ada Rekening Ditambahkan</h3>
+    <h3 class="text-base font-semibold text-stone-800">Belum Ada Rekening atau Hadiah</h3>
     <p class="text-xs text-stone-400 max-w-sm mx-auto mt-1 mb-6">
-        Tambahkan rekening bank atau e-wallet (BCA, Mandiri, BRI, QRIS, GoPay, OVO) untuk menerima tanda kasih dari tamu undangan.
+        Tambahkan rekening bank (BCA, Mandiri), QRIS gambar, atau alamat pengiriman kado fisik agar tamu dapat mengirimkan tanda kasih.
     </p>
     <a href="{{ route('couple.gift-accounts.create', $couple) }}"
-       class="inline-block px-5 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors">
-        + Tambah Rekening Pertama
+       class="inline-block px-5 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors shadow-xs">
+        + Tambah Pilihan Hadiah
     </a>
 </div>
 @endif
