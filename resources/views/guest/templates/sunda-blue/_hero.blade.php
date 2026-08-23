@@ -1,34 +1,43 @@
 {{-- ─── HERO HEADER ────────────────────────────────────────── --}}
-<section id="hero" class="relative py-16 px-6 text-center overflow-hidden bg-[#637f94] text-white">
+<section id="hero" class="relative py-16 px-6 text-center overflow-hidden bg-gradient-to-b from-[#354a59] via-[#526f84] to-[#354a59] text-white">
+    
     {{-- Floral Grass Divider at Bottom --}}
-    <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-10 opacity-70 bg-repeat-x bg-bottom"
+    <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-10 opacity-75 bg-repeat-x bg-bottom"
          style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/7E9r8DQIacHcVcxCCs2Lo3/62f3197fb320a270fa750e0238505cd1/rmputblu.png'); background-size: contain;"></div>
 
     {{-- Megamendung Clouds Sways --}}
-    <div class="absolute top-8 -left-10 w-36 pointer-events-none z-0 opacity-60 animation-tree-left">
+    <div class="absolute top-8 -left-10 w-40 pointer-events-none z-0 opacity-65 animation-megamendung-left">
         <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#414e53" opacity="0.6"/>
-            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f2e8e8" opacity="0.5"/>
+            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.6"/>
+            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f5e6a3" opacity="0.4"/>
         </svg>
     </div>
-    <div class="absolute top-12 -right-10 w-36 pointer-events-none z-0 opacity-60 animation-tree-right transform scale-x-[-1]">
+    <div class="absolute top-12 -right-10 w-40 pointer-events-none z-0 opacity-65 animation-megamendung-right transform scale-x-[-1]">
         <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#414e53" opacity="0.6"/>
-            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f2e8e8" opacity="0.5"/>
+            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.6"/>
+            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f5e6a3" opacity="0.4"/>
         </svg>
     </div>
 
     <div class="relative z-10 max-w-lg mx-auto">
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f2e8e8]/90 font-medium font-content mb-3">
+        {{-- Siger Sunda Crest --}}
+        <div class="flex justify-center mb-3">
+            <svg class="w-14 h-7 text-[#f5e6a3]" viewBox="0 0 100 45" fill="currentColor">
+                <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.95"/>
+                <circle cx="50" cy="10" r="3" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <p class="text-xs uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold mb-1">
             Walimatul 'Ursy
         </p>
-        <h2 class="text-sm uppercase tracking-[0.2em] text-[#f2e8e8] font-bold font-content mb-6">
+        <h2 class="text-sm uppercase tracking-[0.25em] text-white/90 font-content font-bold mb-6">
             The Wedding Of
         </h2>
 
         {{-- Arched Couple Photo Frame --}}
         <div class="relative mx-auto w-56 sm:w-64 mb-6">
-            <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-4 border-[#f2e8e8] shadow-2xl bg-[#414e53]/50 relative z-10">
+            <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-3 border-[#f5e6a3] shadow-2xl bg-[#354a59]/60 relative z-10">
                 @if($couple->galleryPhotos->isNotEmpty())
                 <img src="{{ $couple->galleryPhotos->first()->url }}"
                      alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
@@ -40,19 +49,32 @@
                 @endif
             </div>
 
-            {{-- Decorative Outer Glow Frame --}}
-            <div class="absolute -inset-2 rounded-t-[999px] rounded-b-3xl border border-[#f2e8e8]/40 pointer-events-none -z-0"></div>
+            {{-- Decorative Outer Gold Glow Frame --}}
+            <div class="absolute -inset-2 rounded-t-[999px] rounded-b-3xl border border-[#d4af37]/40 pointer-events-none -z-0"></div>
         </div>
 
-        {{-- Couple Names in Style Script --}}
-        <h1 class="font-title text-5xl sm:text-6xl text-[#f2e8e8] leading-tight mb-2 drop-shadow-md">
-            {{ $couple->bride_name }} <span class="font-content text-2xl font-light text-[#f2e8e8]/80">&amp;</span> {{ $couple->groom_name }}
+        {{-- Couple Names in Great Vibes Script --}}
+        <h1 class="font-title text-5xl sm:text-6xl text-[#fbf7f4] leading-tight drop-shadow-md">
+            {{ $couple->bride_name }}
+        </h1>
+        <div class="flex items-center justify-center gap-3 my-1">
+            <span class="h-px w-10 bg-[#d4af37]/60"></span>
+            <span class="font-serif-royal text-2xl text-[#f5e6a3] font-normal">&amp;</span>
+            <span class="h-px w-10 bg-[#d4af37]/60"></span>
+        </div>
+        <h1 class="font-title text-5xl sm:text-6xl text-[#fbf7f4] leading-tight drop-shadow-md">
+            {{ $couple->groom_name }}
         </h1>
 
         @if($couple->wedding_date)
-        <p class="font-content text-sm text-[#f2e8e8]/95 font-medium tracking-wide mt-3">
-            {{ $couple->wedding_date->translatedFormat('l, d F Y') }}
-        </p>
+        <div class="mt-4 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#22323d]/60 border border-[#d4af37]/40 text-xs font-content text-[#f5e6a3] shadow-md">
+            <svg class="w-3.5 h-3.5 text-[#f5e6a3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span class="font-medium tracking-wide">
+                {{ $couple->wedding_date->translatedFormat('l, d F Y') }}
+            </span>
+        </div>
         @endif
     </div>
 </section>

@@ -3,7 +3,7 @@
     $targetDate = $couple->wedding_date ? $couple->wedding_date->format('Y-m-d H:i:s') : now()->addDays(30)->format('Y-m-d H:i:s');
 @endphp
 
-<section id="countdown" class="relative py-20 px-6 overflow-hidden bg-[#637f94] text-white">
+<section id="countdown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#354a59] via-[#2a3c48] to-[#354a59] text-white">
     <div class="relative z-10 max-w-xl mx-auto text-center"
          x-data="{
              target: new Date('{{ $targetDate }}').getTime(),
@@ -31,40 +31,48 @@
              }
          }">
 
-        <p class="text-xs uppercase tracking-[0.25em] text-[#f2e8e8]/80 font-medium font-content mb-2">
+        {{-- Siger Sunda Motif --}}
+        <div class="flex justify-center mb-2">
+            <svg class="w-12 h-6 text-[#f5e6a3]" viewBox="0 0 100 45" fill="currentColor">
+                <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.9"/>
+                <circle cx="50" cy="10" r="3" fill="#ffffff"/>
+            </svg>
+        </div>
+
+        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2">
             Menuju Hari Bahagia
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#f2e8e8] mb-8 drop-shadow-md">
+        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md">
             {{ $couple->getSectionTitle('countdown', 'Hitung Mundur') }}
         </h2>
 
         @if($couple->wedding_date)
-        <p class="font-content text-sm sm:text-base text-[#f2e8e8]/90 font-medium mb-8">
+        <p class="font-content text-sm sm:text-base text-white/90 font-medium mb-8">
             {{ $couple->wedding_date->translatedFormat('l, d F Y') }}
         </p>
         @endif
 
-        {{-- 4-Col Countdown Badges --}}
-        <div class="grid grid-cols-4 gap-3 sm:gap-4 max-w-md mx-auto mb-8">
-            <div class="p-3 sm:p-4 rounded-2xl bg-[#f2e8e8] border-2 border-[#414e53] text-[#414e53] shadow-lg">
-                <span class="block font-content font-bold text-2xl sm:text-3xl leading-none" x-text="days">00</span>
-                <span class="block font-content text-[11px] uppercase tracking-wider font-semibold text-[#637f94] mt-1.5">Hari</span>
+        {{-- 4-Col Luxury Countdown Badges --}}
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-8">
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="days">00</span>
+                <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Hari</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-[#f2e8e8] border-2 border-[#414e53] text-[#414e53] shadow-lg">
-                <span class="block font-content font-bold text-2xl sm:text-3xl leading-none" x-text="hours">00</span>
-                <span class="block font-content text-[11px] uppercase tracking-wider font-semibold text-[#637f94] mt-1.5">Jam</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="hours">00</span>
+                <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Jam</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-[#f2e8e8] border-2 border-[#414e53] text-[#414e53] shadow-lg">
-                <span class="block font-content font-bold text-2xl sm:text-3xl leading-none" x-text="minutes">00</span>
-                <span class="block font-content text-[11px] uppercase tracking-wider font-semibold text-[#637f94] mt-1.5">Menit</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="minutes">00</span>
+                <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Menit</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-[#f2e8e8] border-2 border-[#414e53] text-[#414e53] shadow-lg">
-                <span class="block font-content font-bold text-2xl sm:text-3xl leading-none" x-text="seconds">00</span>
-                <span class="block font-content text-[11px] uppercase tracking-wider font-semibold text-[#637f94] mt-1.5">Detik</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="seconds">00</span>
+                <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Detik</span>
             </div>
         </div>
 
-        {{-- Add to Calendar Link --}}
+        {{-- Add to Google Calendar Action Button --}}
         @if($couple->wedding_date)
         @php
             $calTitle = urlencode("Pernikahan {$couple->bride_name} & {$couple->groom_name}");
@@ -75,7 +83,7 @@
             $googleCalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calTitle}&dates={$calStart}/{$calEnd}&details={$calDetails}&location={$calLocation}";
         @endphp
         <a href="{{ $googleCalUrl }}" target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#414e53] hover:bg-[#2d3748] text-[#f2e8e8] text-xs font-content font-semibold transition-all transform hover:scale-105 shadow-md">
+           class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-white hover:to-[#f5e6a3] text-[#22323d] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-xl border border-[#fff2b2]/40">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
