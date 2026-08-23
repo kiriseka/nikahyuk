@@ -126,6 +126,21 @@
                                 <input type="number" name="max_photobooth_photos" value="{{ old('max_photobooth_photos', $tier->max_photobooth_photos) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Meja</label>
+                                <input type="number" name="max_seating_tables" value="{{ old('max_seating_tables', $tier->max_seating_tables) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Kado</label>
+                                <input type="number" name="max_gift_registries" value="{{ old('max_gift_registries', $tier->max_gift_registries) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Budget Pos</label>
+                                <input type="number" name="max_budget_expenses" value="{{ old('max_budget_expenses', $tier->max_budget_expenses) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
                         </div>
                     </div>
 
@@ -174,6 +189,24 @@
                                 <input type="checkbox" name="can_photobooth" value="1" {{ $tier->can_photobooth ? 'checked' : '' }}
                                        class="rounded text-amber-600 focus:ring-amber-500">
                                 <span class="font-medium text-stone-700">📸 Virtual Photobooth &amp; Twibbon</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_seating_chart" value="1" {{ $tier->can_seating_chart ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">🪑 Denah Meja (Seating Chart)</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_gift_registry" value="1" {{ $tier->can_gift_registry ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">🎁 Kado Impian (Gift Registry)</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_budget_planner" value="1" {{ $tier->can_budget_planner ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">📊 Budget &amp; Expense Planner</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">

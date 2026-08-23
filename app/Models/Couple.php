@@ -134,6 +134,26 @@ class Couple extends Model
         return $this->hasMany(PhotoboothPhoto::class)->latest();
     }
 
+    public function seatingTables(): HasMany
+    {
+        return $this->hasMany(SeatingTable::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function giftRegistries(): HasMany
+    {
+        return $this->hasMany(GiftRegistry::class)->orderBy('order')->orderBy('id');
+    }
+
+    public function budgetCategories(): HasMany
+    {
+        return $this->hasMany(BudgetCategory::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function budgetExpenses(): HasMany
+    {
+        return $this->hasMany(BudgetExpense::class)->latest();
+    }
+
     /**
      * Default modular section configuration.
      *
@@ -784,5 +804,97 @@ class Couple extends Model
         }
 
         return (int) round(($this->totalGuestsCheckedIn() / $total) * 100);
+    }
+
+    public function canUseSeatingChart(): bool
+    {
+        return (bool) $this->tierSetting()->can_seating_chart;
+    }
+
+    public function getSeatingTablesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_seating_tables;
+    }
+
+    public function canAddSeatingTable(int $count = 1): bool
+    {
+        if (! $this->canUseSeatingChart()) {
+            return false;
+        }
+
+        $limit = $this->seating_tables_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->seatingTables()->count() + $count) <= $limit;
+    }
+
+    public function canUseGiftRegistry(): bool
+    {
+        return (bool) $this->tierSetting()->can_gift_registry;
+    }
+
+    public function getGiftRegistriesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_gift_registries;
+    }
+
+    public function canAddGiftRegistry(int $count = 1): bool
+    {
+        if (! $this->canUseGiftRegistry()) {
+            return false;
+        }
+
+        $limit = $this->gift_registries_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->giftRegistries()->count() + $count) <= $limit;
+    }
+
+    public function canUseBudgetPlanner(): bool
+    {
+        return (bool) $this->tierSetting()->can_budget_planner;
+    }
+
+    public function getBudgetExpensesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_budget_expenses;
+    }
+
+    public function canAddBudgetExpense(int $count = 1): bool
+    {
+        if (! $this->canUseBudgetPlanner()) {
+            return false;
+        }
+
+        $limit = $this->budget_expenses_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->budgetExpenses()->count() + $count) <= $limit;
+    }
+
+    /**
+     * Initialize default budget categories if couple has none.
+     */
+    public function initializeDefaultBudgetCategories(): void
+    {
+        if ($this->budgetCategories()->exists()) {
+            return;
+        }
+
+        $presets = BudgetCategory::defaultPresets();
+        foreach ($presets as $index => $preset) {
+            $this->budgetCategories()->create([
+                'name' => $preset['name'],
+                'icon' => $preset['icon'],
+                'allocated_budget' => $preset['allocated'],
+                'sort_order' => $index + 1,
+            ]);
+        }
     }
 }

@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
     'dietary_notes',
     'category',
     'table_number',
+    'seating_table_id',
     'custom_greeting',
     'responded_at',
     'checkin_status',
@@ -71,6 +72,11 @@ class Guest extends Model
     public function couple(): BelongsTo
     {
         return $this->belongsTo(Couple::class);
+    }
+
+    public function seatingTable(): BelongsTo
+    {
+        return $this->belongsTo(SeatingTable::class, 'seating_table_id');
     }
 
     /**

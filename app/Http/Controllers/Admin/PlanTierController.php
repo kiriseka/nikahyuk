@@ -42,6 +42,9 @@ class PlanTierController extends Controller
             'max_love_stories' => ['nullable', 'integer', 'min:1'],
             'max_photobooth_frames' => ['nullable', 'integer', 'min:1'],
             'max_photobooth_photos' => ['nullable', 'integer', 'min:1'],
+            'max_seating_tables' => ['nullable', 'integer', 'min:1'],
+            'max_gift_registries' => ['nullable', 'integer', 'min:1'],
+            'max_budget_expenses' => ['nullable', 'integer', 'min:1'],
             'allowed_template_tiers' => ['nullable', 'array'],
             'allowed_template_tiers.*' => ['string', 'in:free,bronze,silver,gold'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -52,6 +55,9 @@ class PlanTierController extends Controller
             'can_whatsapp_blaster' => ['nullable'],
             'can_qr_checkin' => ['nullable'],
             'can_photobooth' => ['nullable'],
+            'can_seating_chart' => ['nullable'],
+            'can_gift_registry' => ['nullable'],
+            'can_budget_planner' => ['nullable'],
             'is_active' => ['nullable'],
         ]);
 
@@ -65,6 +71,9 @@ class PlanTierController extends Controller
             'max_love_stories' => $validated['max_love_stories'] ?? null,
             'max_photobooth_frames' => $validated['max_photobooth_frames'] ?? null,
             'max_photobooth_photos' => $validated['max_photobooth_photos'] ?? null,
+            'max_seating_tables' => $validated['max_seating_tables'] ?? null,
+            'max_gift_registries' => $validated['max_gift_registries'] ?? null,
+            'max_budget_expenses' => $validated['max_budget_expenses'] ?? null,
             'allowed_template_tiers' => $validated['allowed_template_tiers'] ?? ['free'],
             'description' => $validated['description'] ?? null,
             'can_remove_watermark' => $request->boolean('can_remove_watermark'),
@@ -74,6 +83,9 @@ class PlanTierController extends Controller
             'can_whatsapp_blaster' => $request->boolean('can_whatsapp_blaster'),
             'can_qr_checkin' => $request->boolean('can_qr_checkin'),
             'can_photobooth' => $request->boolean('can_photobooth'),
+            'can_seating_chart' => $request->boolean('can_seating_chart'),
+            'can_gift_registry' => $request->boolean('can_gift_registry'),
+            'can_budget_planner' => $request->boolean('can_budget_planner'),
             'is_active' => $request->boolean('is_active', true),
         ]);
 
