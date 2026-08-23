@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Couple;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Intervention\Image\Laravel\Facades\Image;
 
 class InvitationSettingsController extends Controller
 {
@@ -24,12 +26,27 @@ class InvitationSettingsController extends Controller
     }
 
     /**
-     * Update the couple's wedding story, details, and active modular sections.
+     * Update the couple's wedding profile, story, details, and active modular sections.
      * Note: template_id cannot be changed by the couple (Admin only).
      */
     public function update(Request $request, Couple $couple): RedirectResponse
     {
         $validated = $request->validate([
+            'bride_name' => ['required', 'string', 'max:255'],
+            'bride_nickname' => ['nullable', 'string', 'max:100'],
+            'bride_parents' => ['nullable', 'string', 'max:255'],
+            'bride_instagram' => ['nullable', 'string', 'max:100'],
+            'bride_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
+            'remove_bride_photo' => ['nullable', 'boolean'],
+
+            'groom_name' => ['required', 'string', 'max:255'],
+            'groom_nickname' => ['nullable', 'string', 'max:100'],
+            'groom_parents' => ['nullable', 'string', 'max:255'],
+            'groom_instagram' => ['nullable', 'string', 'max:100'],
+            'groom_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
+            'remove_groom_photo' => ['nullable', 'boolean'],
+
+            'wedding_date' => ['nullable', 'date'],
             'story' => ['nullable', 'string', 'max:5000'],
             'music_url' => ['nullable', 'url', 'max:500'],
             'venue_name' => ['nullable', 'string', 'max:255'],
@@ -40,6 +57,40 @@ class InvitationSettingsController extends Controller
             'section_titles' => ['nullable', 'array'],
             'section_titles.*' => ['nullable', 'string', 'max:100'],
         ]);
+
+        // Process Bride Photo
+        $bridePhotoPath = $couple->bride_photo;
+        if ($request->hasFile('bride_photo')) {
+            if ($couple->bride_photo && Storage::disk('public')->exists($couple->bride_photo)) {
+                Storage::disk('public')->delete($couple->bride_photo);
+            }
+            $file = $request->file('bride_photo');
+            $compressed = Image::decode($file)->scaleDown(width: 1200)->encodeUsingFileExtension('webp', quality: 85);
+            $bridePhotoPath = "couples/{$couple->id}/bride_".now()->timestamp.'.webp';
+            Storage::disk('public')->put($bridePhotoPath, (string) $compressed);
+        } elseif ($request->boolean('remove_bride_photo')) {
+            if ($couple->bride_photo && Storage::disk('public')->exists($couple->bride_photo)) {
+                Storage::disk('public')->delete($couple->bride_photo);
+            }
+            $bridePhotoPath = null;
+        }
+
+        // Process Groom Photo
+        $groomPhotoPath = $couple->groom_photo;
+        if ($request->hasFile('groom_photo')) {
+            if ($couple->groom_photo && Storage::disk('public')->exists($couple->groom_photo)) {
+                Storage::disk('public')->delete($couple->groom_photo);
+            }
+            $file = $request->file('groom_photo');
+            $compressed = Image::decode($file)->scaleDown(width: 1200)->encodeUsingFileExtension('webp', quality: 85);
+            $groomPhotoPath = "couples/{$couple->id}/groom_".now()->timestamp.'.webp';
+            Storage::disk('public')->put($groomPhotoPath, (string) $compressed);
+        } elseif ($request->boolean('remove_groom_photo')) {
+            if ($couple->groom_photo && Storage::disk('public')->exists($couple->groom_photo)) {
+                Storage::disk('public')->delete($couple->groom_photo);
+            }
+            $groomPhotoPath = null;
+        }
 
         $defaultSections = Couple::defaultSections();
         $currentConfig = $couple->sections_config ?? $defaultSections;
@@ -61,6 +112,19 @@ class InvitationSettingsController extends Controller
         $musicAllowed = (bool) ($currentConfig['music']['allowed'] ?? true);
 
         $couple->update([
+            'bride_name' => $validated['bride_name'],
+            'bride_nickname' => $validated['bride_nickname'] ?? null,
+            'bride_parents' => $validated['bride_parents'] ?? null,
+            'bride_instagram' => $validated['bride_instagram'] ?? null,
+            'bride_photo' => $bridePhotoPath,
+
+            'groom_name' => $validated['groom_name'],
+            'groom_nickname' => $validated['groom_nickname'] ?? null,
+            'groom_parents' => $validated['groom_parents'] ?? null,
+            'groom_instagram' => $validated['groom_instagram'] ?? null,
+            'groom_photo' => $groomPhotoPath,
+
+            'wedding_date' => $validated['wedding_date'] ?? null,
             'story' => $storyAllowed ? ($validated['story'] ?? null) : $couple->story,
             'music_url' => $musicAllowed ? ($validated['music_url'] ?? null) : $couple->music_url,
             'venue_name' => $validated['venue_name'] ?? null,
@@ -72,6 +136,6 @@ class InvitationSettingsController extends Controller
 
         return redirect()
             ->route('couple.invitation-settings.edit', $couple)
-            ->with('success', 'Pengaturan konten dan tampilan undangan berhasil disimpan.');
+            ->with('success', 'Pengaturan profil pasangan dan tampilan undangan berhasil disimpan.');
     }
 }

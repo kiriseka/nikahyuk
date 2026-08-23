@@ -26,8 +26,8 @@
                 {{-- Arched Photo Frame --}}
                 <div class="relative w-36 h-48 sm:w-40 sm:h-52 shrink-0">
                     <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-3 border-[#d4af37] shadow-lg bg-stone-100 relative">
-                        @if($couple->galleryPhotos->isNotEmpty())
-                        <img src="{{ $couple->galleryPhotos->first()->url }}" alt="{{ $couple->bride_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        @if($couple->bride_photo_url)
+                        <img src="{{ $couple->bride_photo_url }}" alt="{{ $couple->bride_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         @else
                         <div class="w-full h-full flex items-center justify-center bg-[#526f84]/10 text-[#526f84] font-title text-4xl">
                             {{ substr($couple->bride_name, 0, 1) }}
@@ -86,8 +86,8 @@
                 {{-- Arched Photo Frame --}}
                 <div class="relative w-36 h-48 sm:w-40 sm:h-52 shrink-0">
                     <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-3 border-[#d4af37] shadow-lg bg-stone-100 relative">
-                        @if($couple->galleryPhotos->count() > 1)
-                        <img src="{{ $couple->galleryPhotos->skip(1)->first()->url }}" alt="{{ $couple->groom_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        @if($couple->groom_photo_url)
+                        <img src="{{ $couple->groom_photo_url }}" alt="{{ $couple->groom_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         @else
                         <div class="w-full h-full flex items-center justify-center bg-[#526f84]/10 text-[#526f84] font-title text-4xl">
                             {{ substr($couple->groom_name, 0, 1) }}

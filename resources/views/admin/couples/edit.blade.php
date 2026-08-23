@@ -131,6 +131,46 @@
                                class="w-full px-3.5 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
                     </div>
 
+                    <div>
+                        <label for="bride_parents" class="block text-xs font-medium text-stone-700 mb-1">Orang Tua / Keluarga Mempelai Wanita</label>
+                        <input type="text"
+                               id="bride_parents"
+                               name="bride_parents"
+                               value="{{ old('bride_parents', $couple->bride_parents) }}"
+                               placeholder="Putri dari Bpk. X & Ibu Y"
+                               class="w-full px-3.5 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="groom_parents" class="block text-xs font-medium text-stone-700 mb-1">Orang Tua / Keluarga Mempelai Pria</label>
+                        <input type="text"
+                               id="groom_parents"
+                               name="groom_parents"
+                               value="{{ old('groom_parents', $couple->groom_parents) }}"
+                               placeholder="Putra dari Bpk. A & Ibu B"
+                               class="w-full px-3.5 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="bride_instagram" class="block text-xs font-medium text-stone-700 mb-1">Instagram Mempelai Wanita</label>
+                        <input type="text"
+                               id="bride_instagram"
+                               name="bride_instagram"
+                               value="{{ old('bride_instagram', $couple->bride_instagram) }}"
+                               placeholder="@anirahayu"
+                               class="w-full px-3.5 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label for="groom_instagram" class="block text-xs font-medium text-stone-700 mb-1">Instagram Mempelai Pria</label>
+                        <input type="text"
+                               id="groom_instagram"
+                               name="groom_instagram"
+                               value="{{ old('groom_instagram', $couple->groom_instagram) }}"
+                               placeholder="@budisantoso"
+                               class="w-full px-3.5 py-2 text-xs rounded-xl bg-stone-50 border border-stone-200 text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500">
+                    </div>
+
                     <div class="sm:col-span-2">
                         <label for="slug" class="block text-xs font-medium text-stone-700 mb-1">Tautan / URL Slug Undangan *</label>
                         <div class="flex items-center">

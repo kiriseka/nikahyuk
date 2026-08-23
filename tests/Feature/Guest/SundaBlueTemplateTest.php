@@ -27,7 +27,11 @@ class SundaBlueTemplateTest extends TestCase
             'user_id' => $user->id,
             'template_id' => $template->id,
             'bride_name' => 'Siti Nurbaya',
+            'bride_parents' => 'Putri dari Bpk. Bagindo Sulaiman',
+            'bride_instagram' => '@sitinurbaya',
             'groom_name' => 'Ahmad Dahlan',
+            'groom_parents' => 'Putra dari Bpk. KH Abu Bakar',
+            'groom_instagram' => '@ahmaddahlan',
             'story' => 'Pertemuan manis di Bandung Jawa Barat.',
             'music_url' => 'https://example.com/sunda-music.mp3',
             'venue_name' => 'Gedung Sate Bandung',
@@ -73,7 +77,11 @@ class SundaBlueTemplateTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Siti Nurbaya');
+        $response->assertSee('Putri dari Bpk. Bagindo Sulaiman');
+        $response->assertSee('@sitinurbaya');
         $response->assertSee('Ahmad Dahlan');
+        $response->assertSee('Putra dari Bpk. KH Abu Bakar');
+        $response->assertSee('@ahmaddahlan');
         $response->assertSee('Raden Mas Danang');
         $response->assertSee('Buka Undangan');
         $response->assertSee('The Wedding Of');

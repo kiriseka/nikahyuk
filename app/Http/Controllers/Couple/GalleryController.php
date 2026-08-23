@@ -36,9 +36,9 @@ class GalleryController extends Controller
         $sortBase = $couple->galleryPhotos()->max('sort_order') ?? 0;
 
         foreach ($request->file('photos') as $index => $file) {
-            $compressed = Image::read($file)
+            $compressed = Image::decode($file)
                 ->scaleDown(width: 1920)
-                ->toWebp(quality: 80);
+                ->encodeUsingFileExtension('webp', quality: 80);
 
             $path = "gallery/{$couple->id}/".now()->timestamp."_{$index}.webp";
             Storage::disk('public')->put($path, (string) $compressed);

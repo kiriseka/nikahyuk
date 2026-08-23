@@ -1,15 +1,15 @@
 @extends('couple.layouts.dashboard')
-@section('title', 'Konten & Fitur Undangan')
+@section('title', 'Pengaturan Mempelai & Undangan')
 
 @section('dashboard-content')
 
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
     <div>
         <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
-            Konten &amp; Fitur Undangan
+            Pengaturan Mempelai &amp; Undangan
         </h1>
         <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Sesuaikan cerita cinta, musik latar, serta aktifkan atau nonaktifkan bagian undangan sesuai kebutuhan Anda.
+            Kelola biodata mempelai, nama orang tua, media sosial, waktu &amp; lokasi pernikahan, serta fitur modul undangan Anda.
         </p>
     </div>
 
@@ -51,11 +51,395 @@
     </div>
 </div>
 
-<form method="POST" action="{{ route('couple.invitation-settings.update', $couple) }}" class="space-y-6">
+@if ($errors->any())
+<div class="mb-6 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl text-xs space-y-1">
+    <p class="font-semibold">Mohon perbaiki beberapa isian formulir berikut:</p>
+    <ul class="list-disc list-inside space-y-0.5">
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<form method="POST" action="{{ route('couple.invitation-settings.update', $couple) }}" enctype="multipart/form-data" class="space-y-6">
     @csrf
     @method('PUT')
 
-    {{-- 2. Modular Sections Configuration --}}
+    {{-- 2. Biodata & Profil Mempelai (Bride & Groom) --}}
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Profil Pasangan Pengantin (Mempelai)</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Informasi ini akan ditampilkan pada profil pengantin di undangan online tamu.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                💍 Data Mempelai
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            {{-- ─── MEMPELAI WANITA (BRIDE) ───────────────────────── --}}
+            <div class="p-5 rounded-2xl bg-stone-50/70 border border-stone-200/80 space-y-4"
+                 x-data="{
+                     photoPreview: '{{ $couple->bride_photo ? Storage::disk('public')->url($couple->bride_photo) : '' }}',
+                     removePhoto: false,
+                     fileChosen(event) {
+                         let file = event.target.files[0];
+                         if (file) {
+                             let reader = new FileReader();
+                             reader.onload = (e) => { this.photoPreview = e.target.result; this.removePhoto = false; };
+                             reader.readAsDataURL(file);
+                         }
+                     },
+                     clearPhoto() {
+                         this.photoPreview = '';
+                         this.removePhoto = true;
+                         $refs.brideInput.value = '';
+                     }
+                 }">
+                
+                <div class="flex items-center justify-between pb-3 border-b border-stone-200/60">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold">
+                            👰
+                        </div>
+                        <h3 class="text-sm font-semibold text-stone-900">Mempelai Wanita (Bride)</h3>
+                    </div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+                        Wanita
+                    </span>
+                </div>
+
+                {{-- Bride Photo Upload --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-2">Foto Profil Mempelai Wanita</label>
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-20 h-24 rounded-2xl overflow-hidden bg-stone-200 border-2 border-stone-300 shrink-0 shadow-inner flex items-center justify-center">
+                            <template x-if="photoPreview">
+                                <img :src="photoPreview" alt="Pratinjau Foto Mempelai Wanita" class="w-full h-full object-cover">
+                            </template>
+                            <template x-if="!photoPreview">
+                                <div class="text-stone-400 text-center p-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                    <span class="text-[9px] block mt-0.5">Belum Ada</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="space-y-2 flex-1">
+                            <input type="file"
+                                   name="bride_photo"
+                                   x-ref="brideInput"
+                                   @change="fileChosen($event)"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   class="block w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                            
+                            <input type="hidden" name="remove_bride_photo" :value="removePhoto ? '1' : '0'">
+
+                            <div class="flex items-center gap-2">
+                                <template x-if="photoPreview">
+                                    <button type="button" @click="clearPhoto()" class="text-[11px] text-rose-600 hover:text-rose-800 font-medium">
+                                        ✕ Hapus Foto
+                                    </button>
+                                </template>
+                                <span class="text-[10px] text-stone-400">Format: JPG, PNG, WEBP (Maks 5MB)</span>
+                            </div>
+                        </div>
+                    </div>
+                    @error('bride_photo')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Bride Name & Nickname --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+                        <input type="text"
+                               name="bride_name"
+                               value="{{ old('bride_name', $couple->bride_name) }}"
+                               required
+                               placeholder="Contoh: Siti Sarah Azhari, S.Kom"
+                               class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                        @error('bride_name')
+                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Panggilan</label>
+                        <input type="text"
+                               name="bride_nickname"
+                               value="{{ old('bride_nickname', $couple->bride_nickname) }}"
+                               placeholder="Contoh: Sarah"
+                               class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                        @error('bride_nickname')
+                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                {{-- Bride Parents --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">
+                        Nama Orang Tua / Keterangan Keluarga
+                    </label>
+                    <input type="text"
+                           name="bride_parents"
+                           value="{{ old('bride_parents', $couple->bride_parents) }}"
+                           placeholder="Contoh: Putri tercinta dari Bpk. Ir. H. Ahmad Dahlan & Ibu Hj. Siti Aminah"
+                           class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                    <p class="text-[10px] text-stone-400 mt-1">Ditampilkan di bawah nama mempelai pada undangan digital.</p>
+                    @error('bride_parents')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Bride Instagram --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Akun Instagram</label>
+                    <div class="flex items-center">
+                        <span class="px-3 py-2.5 text-xs bg-stone-100 border border-r-0 border-stone-200 rounded-l-xl text-stone-500 font-mono">
+                            @
+                        </span>
+                        <input type="text"
+                               name="bride_instagram"
+                               value="{{ old('bride_instagram', $couple->bride_instagram_clean) }}"
+                               placeholder="username_instagram"
+                               class="w-full text-xs bg-white border border-stone-200 rounded-r-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none font-mono">
+                    </div>
+                    @error('bride_instagram')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+            </div>
+
+            {{-- ─── MEMPELAI PRIA (GROOM) ─────────────────────────── --}}
+            <div class="p-5 rounded-2xl bg-stone-50/70 border border-stone-200/80 space-y-4"
+                 x-data="{
+                     photoPreview: '{{ $couple->groom_photo ? Storage::disk('public')->url($couple->groom_photo) : '' }}',
+                     removePhoto: false,
+                     fileChosen(event) {
+                         let file = event.target.files[0];
+                         if (file) {
+                             let reader = new FileReader();
+                             reader.onload = (e) => { this.photoPreview = e.target.result; this.removePhoto = false; };
+                             reader.readAsDataURL(file);
+                         }
+                     },
+                     clearPhoto() {
+                         this.photoPreview = '';
+                         this.removePhoto = true;
+                         $refs.groomInput.value = '';
+                     }
+                 }">
+                
+                <div class="flex items-center justify-between pb-3 border-b border-stone-200/60">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
+                            🤵
+                        </div>
+                        <h3 class="text-sm font-semibold text-stone-900">Mempelai Pria (Groom)</h3>
+                    </div>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+                        Pria
+                    </span>
+                </div>
+
+                {{-- Groom Photo Upload --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-2">Foto Profil Mempelai Pria</label>
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-20 h-24 rounded-2xl overflow-hidden bg-stone-200 border-2 border-stone-300 shrink-0 shadow-inner flex items-center justify-center">
+                            <template x-if="photoPreview">
+                                <img :src="photoPreview" alt="Pratinjau Foto Mempelai Pria" class="w-full h-full object-cover">
+                            </template>
+                            <template x-if="!photoPreview">
+                                <div class="text-stone-400 text-center p-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                    <span class="text-[9px] block mt-0.5">Belum Ada</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="space-y-2 flex-1">
+                            <input type="file"
+                                   name="groom_photo"
+                                   x-ref="groomInput"
+                                   @change="fileChosen($event)"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   class="block w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                            
+                            <input type="hidden" name="remove_groom_photo" :value="removePhoto ? '1' : '0'">
+
+                            <div class="flex items-center gap-2">
+                                <template x-if="photoPreview">
+                                    <button type="button" @click="clearPhoto()" class="text-[11px] text-rose-600 hover:text-rose-800 font-medium">
+                                        ✕ Hapus Foto
+                                    </button>
+                                </template>
+                                <span class="text-[10px] text-stone-400">Format: JPG, PNG, WEBP (Maks 5MB)</span>
+                            </div>
+                        </div>
+                    </div>
+                    @error('groom_photo')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Groom Name & Nickname --}}
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Lengkap &amp; Gelar *</label>
+                        <input type="text"
+                               name="groom_name"
+                               value="{{ old('groom_name', $couple->groom_name) }}"
+                               required
+                               placeholder="Contoh: Muhammad Radityo Baskoro, S.T."
+                               class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                        @error('groom_name')
+                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Panggilan</label>
+                        <input type="text"
+                               name="groom_nickname"
+                               value="{{ old('groom_nickname', $couple->groom_nickname) }}"
+                               placeholder="Contoh: Radit"
+                               class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                        @error('groom_nickname')
+                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                {{-- Groom Parents --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">
+                        Nama Orang Tua / Keterangan Keluarga
+                    </label>
+                    <input type="text"
+                           name="groom_parents"
+                           value="{{ old('groom_parents', $couple->groom_parents) }}"
+                           placeholder="Contoh: Putra pertama dari Bpk. Bambang Pamungkas & Ibu Dewi Sartika"
+                           class="w-full text-xs bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none">
+                    <p class="text-[10px] text-stone-400 mt-1">Ditampilkan di bawah nama mempelai pada undangan digital.</p>
+                    @error('groom_parents')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Groom Instagram --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Akun Instagram</label>
+                    <div class="flex items-center">
+                        <span class="px-3 py-2.5 text-xs bg-stone-100 border border-r-0 border-stone-200 rounded-l-xl text-stone-500 font-mono">
+                            @
+                        </span>
+                        <input type="text"
+                               name="groom_instagram"
+                               value="{{ old('groom_instagram', $couple->groom_instagram_clean) }}"
+                               placeholder="username_instagram"
+                               class="w-full text-xs bg-white border border-stone-200 rounded-r-xl px-3.5 py-2.5 focus:border-stone-900 focus:outline-none font-mono">
+                    </div>
+                    @error('groom_instagram')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    {{-- 3. Waktu & Lokasi Utama Pernikahan --}}
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Waktu &amp; Lokasi Utama Acara</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Tanggal utama pernikahan, alamat gedung, dan koordinat peta Google Maps.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                📍 Info Lokasi
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Tanggal Pernikahan Utama</label>
+                <input type="date"
+                       name="wedding_date"
+                       value="{{ old('wedding_date', $couple->wedding_date?->format('Y-m-d')) }}"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                @error('wedding_date')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Tempat / Gedung</label>
+                <input type="text"
+                       name="venue_name"
+                       value="{{ old('venue_name', $couple->venue_name) }}"
+                       placeholder="Contoh: Grand Ballroom Hotel Mulia"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                @error('venue_name')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Alamat Lengkap</label>
+                <input type="text"
+                       name="venue_address"
+                       value="{{ old('venue_address', $couple->venue_address) }}"
+                       placeholder="Contoh: Jl. Asia Afrika Senayan No. 1, Gelora, Tanah Abang, Jakarta Pusat"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                @error('venue_address')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Latitude (Koordinat GPS)</label>
+                <input type="number" step="any"
+                       name="venue_lat"
+                       value="{{ old('venue_lat', $couple->venue_lat) }}"
+                       placeholder="-6.219500"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
+                @error('venue_lat')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Longitude (Koordinat GPS)</label>
+                <input type="number" step="any"
+                       name="venue_lng"
+                       value="{{ old('venue_lng', $couple->venue_lng) }}"
+                       placeholder="106.800000"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
+                @error('venue_lng')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
+    {{-- 4. Modular Sections Configuration --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
         <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -162,7 +546,7 @@
         </div>
     </div>
 
-    {{-- 3. Love Story Editor (Shown only if allowed by Admin) --}}
+    {{-- 5. Love Story Editor (Shown only if allowed by Admin) --}}
     @if($couple->isSectionAllowed('story'))
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs" id="story-section">
         <div class="mb-4">
@@ -183,109 +567,46 @@
                 <span><span x-text="count"></span> / 5000 karakter</span>
             </div>
             @error('story')
-                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
             @enderror
         </div>
     </div>
     @endif
 
-    {{-- 4. Music & Venue Details --}}
-    @php
-        $musicAllowed = $couple->isSectionAllowed('music');
-    @endphp
-    <div class="grid grid-cols-1 {{ $musicAllowed ? 'lg:grid-cols-2' : '' }} gap-6">
-        @if($musicAllowed)
-        {{-- Background Music --}}
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
-            <div class="mb-4">
-                <h2 class="text-base font-semibold text-stone-900">Musik Latar (Background Song)</h2>
-                <p class="text-xs text-stone-500 mt-0.5">
-                    Masukkan URL file audio langsung (format MP3).
-                </p>
-            </div>
-
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">URL Audio MP3</label>
-                    <input type="url" name="music_url"
-                           value="{{ old('music_url', $couple->music_url) }}"
-                           placeholder="https://example.com/audio/wedding-song.mp3"
-                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                    @error('music_url')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                @if($couple->music_url)
-                <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/60">
-                    <p class="text-[11px] font-semibold text-stone-600 mb-1.5">Pratinjau Audio Saat Ini:</p>
-                    <audio controls class="w-full h-8">
-                        <source src="{{ $couple->music_url }}" type="audio/mpeg">
-                        Browser Anda tidak mendukung tag audio.
-                    </audio>
-                </div>
-                @endif
-            </div>
+    {{-- 6. Background Music --}}
+    @if($couple->isSectionAllowed('music'))
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
+        <div class="mb-4">
+            <h2 class="text-base font-semibold text-stone-900">Musik Latar (Background Song)</h2>
+            <p class="text-xs text-stone-500 mt-0.5">
+                Masukkan URL file audio langsung (format MP3).
+            </p>
         </div>
-        @endif
 
-        {{-- Venue & Maps Coordinates --}}
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
-            <div class="mb-4">
-                <h2 class="text-base font-semibold text-stone-900">Lokasi Utama &amp; Koordinat Peta</h2>
-                <p class="text-xs text-stone-500 mt-0.5">
-                    Nama gedung dan koordinat GPS untuk integrasi peta lokasi.
-                </p>
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">URL Audio MP3</label>
+                <input type="url" name="music_url"
+                       value="{{ old('music_url', $couple->music_url) }}"
+                       placeholder="https://example.com/audio/wedding-song.mp3"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
+                @error('music_url')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Tempat / Gedung</label>
-                    <input type="text" name="venue_name"
-                           value="{{ old('venue_name', $couple->venue_name) }}"
-                           placeholder="Contoh: Grand Ballroom Hotel Mulia"
-                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
-                    @error('venue_name')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Alamat Lengkap</label>
-                    <input type="text" name="venue_address"
-                           value="{{ old('venue_address', $couple->venue_address) }}"
-                           placeholder="Jl. Asia Afrika Senayan, Gelora, Jakarta Pusat"
-                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
-                    @error('venue_address')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Latitude</label>
-                        <input type="number" step="any" name="venue_lat"
-                               value="{{ old('venue_lat', $couple->venue_lat) }}"
-                               placeholder="-6.2195"
-                               class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                        @error('venue_lat')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Longitude</label>
-                        <input type="number" step="any" name="venue_lng"
-                               value="{{ old('venue_lng', $couple->venue_lng) }}"
-                               placeholder="106.8000"
-                               class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3 py-2 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                        @error('venue_lng')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
+            @if($couple->music_url)
+            <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/60">
+                <p class="text-[11px] font-semibold text-stone-600 mb-1.5">Pratinjau Audio Saat Ini:</p>
+                <audio controls class="w-full h-8">
+                    <source src="{{ $couple->music_url }}" type="audio/mpeg">
+                    Browser Anda tidak mendukung tag audio.
+                </audio>
             </div>
+            @endif
         </div>
     </div>
+    @endif
 
     {{-- Submit Actions --}}
     <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">

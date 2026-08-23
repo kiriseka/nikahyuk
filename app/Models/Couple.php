@@ -9,13 +9,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'user_id',
     'template_id',
     'slug',
     'bride_name',
+    'bride_nickname',
+    'bride_parents',
+    'bride_instagram',
+    'bride_photo',
     'groom_name',
+    'groom_nickname',
+    'groom_parents',
+    'groom_instagram',
+    'groom_photo',
     'wedding_date',
     'venue_name',
     'venue_address',
@@ -239,5 +248,45 @@ class Couple extends Model
         }
 
         return (int) now()->diffInDays($this->subscription_expires_at, false);
+    }
+
+    /**
+     * Get bride profile photo URL with fallback to first gallery photo.
+     */
+    public function getBridePhotoUrlAttribute(): ?string
+    {
+        if ($this->bride_photo) {
+            return Storage::disk('public')->url($this->bride_photo);
+        }
+
+        return $this->galleryPhotos->first()?->url;
+    }
+
+    /**
+     * Get groom profile photo URL with fallback to second gallery photo.
+     */
+    public function getGroomPhotoUrlAttribute(): ?string
+    {
+        if ($this->groom_photo) {
+            return Storage::disk('public')->url($this->groom_photo);
+        }
+
+        return $this->galleryPhotos->skip(1)->first()?->url;
+    }
+
+    /**
+     * Get sanitized bride Instagram username without @ prefix.
+     */
+    public function getBrideInstagramCleanAttribute(): ?string
+    {
+        return $this->bride_instagram ? ltrim(trim($this->bride_instagram), '@') : null;
+    }
+
+    /**
+     * Get sanitized groom Instagram username without @ prefix.
+     */
+    public function getGroomInstagramCleanAttribute(): ?string
+    {
+        return $this->groom_instagram ? ltrim(trim($this->groom_instagram), '@') : null;
     }
 }

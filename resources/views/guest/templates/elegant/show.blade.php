@@ -8,6 +8,9 @@
 {{-- ─── COUNTDOWN ─────────────────────────────────────────── --}}
 @include('guest.templates.common._countdown', ['couple' => $couple])
 
+{{-- ─── COUPLE PROFILE ────────────────────────────────────── --}}
+@include('guest.templates.elegant._profile', ['couple' => $couple])
+
 {{-- ─── STORY ─────────────────────────────────────────────── --}}
 @if($couple->hasSection('story') && !empty($couple->story))
 @include('guest.templates.elegant._story', ['couple' => $couple])

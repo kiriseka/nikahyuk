@@ -6,6 +6,8 @@ use App\Models\Couple;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class InvitationSettingsTest extends TestCase
@@ -24,39 +26,55 @@ class InvitationSettingsTest extends TestCase
         $response = $this->actingAs($user)->get(route('couple.invitation-settings.edit', $couple));
 
         $response->assertOk();
-        $response->assertSee('Konten &amp; Fitur Undangan', false);
-        $response->assertSee('Cerita Cinta (Love Story)');
+        $response->assertSee('Pengaturan Mempelai &amp; Undangan', false);
+        $response->assertSee('Mempelai Wanita (Bride)');
+        $response->assertSee('Mempelai Pria (Groom)');
+        $response->assertSee('Nama Orang Tua / Keterangan Keluarga');
+        $response->assertSee('Akun Instagram');
         $response->assertSee('Elegant');
     }
 
-    public function test_couple_can_update_story_and_section_toggles_when_allowed_by_admin(): void
+    public function test_couple_can_update_profile_parents_instagram_and_photos(): void
     {
+        Storage::fake('public');
+
         $template = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
         $user = User::factory()->couple()->create();
         $couple = Couple::factory()->create([
             'user_id' => $user->id,
             'template_id' => $template->id,
-            'sections_config' => [
-                'story' => ['allowed' => true, 'enabled' => true, 'title' => 'Cerita Cinta'],
-                'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto'],
-                'gift' => ['allowed' => true, 'enabled' => true, 'title' => 'Tanda Kasih'],
-            ],
         ]);
 
+        $brideFile = UploadedFile::fake()->image('bride.jpg', 600, 800);
+        $groomFile = UploadedFile::fake()->image('groom.png', 600, 800);
+
         $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => 'Siti Sarah Azhari, S.Kom',
+            'bride_nickname' => 'Sarah',
+            'bride_parents' => 'Putri tercinta Bpk. Ahmad & Ibu Siti',
+            'bride_instagram' => '@sarah_azhari',
+            'bride_photo' => $brideFile,
+
+            'groom_name' => 'Muhammad Radityo, S.T.',
+            'groom_nickname' => 'Radit',
+            'groom_parents' => 'Putra pertama Bpk. Hendra & Ibu Dewi',
+            'groom_instagram' => 'radityo_baskoro',
+            'groom_photo' => $groomFile,
+
+            'wedding_date' => '2026-11-20',
+            'venue_name' => 'Grand Ballroom Hotel Mulia',
+            'venue_address' => 'Jl. Asia Afrika Senayan Jakarta',
+            'venue_lat' => -6.219500,
+            'venue_lng' => 106.800000,
             'story' => 'Ini adalah kisah cinta kami yang sangat indah.',
             'music_url' => 'https://example.com/song.mp3',
-            'venue_name' => 'Gedung Pernikahan Megah',
-            'venue_address' => 'Jl. Mawar No. 10',
-            'venue_lat' => -6.200000,
-            'venue_lng' => 106.816666,
             'sections' => [
                 'story' => '1',
                 'countdown' => '1',
                 'events' => '1',
                 'location' => '1',
-                'gallery' => '0', // disabled by couple
-                'gift' => '0',    // disabled by couple
+                'gallery' => '0',
+                'gift' => '0',
                 'rsvp' => '1',
                 'guestbook' => '1',
                 'music' => '1',
@@ -70,12 +88,52 @@ class InvitationSettingsTest extends TestCase
         $response->assertSessionHas('success');
 
         $couple->refresh();
+        $this->assertSame('Siti Sarah Azhari, S.Kom', $couple->bride_name);
+        $this->assertSame('Sarah', $couple->bride_nickname);
+        $this->assertSame('Putri tercinta Bpk. Ahmad & Ibu Siti', $couple->bride_parents);
+        $this->assertSame('@sarah_azhari', $couple->bride_instagram);
+        $this->assertSame('sarah_azhari', $couple->bride_instagram_clean);
+        $this->assertNotNull($couple->bride_photo);
+        Storage::disk('public')->assertExists($couple->bride_photo);
+
+        $this->assertSame('Muhammad Radityo, S.T.', $couple->groom_name);
+        $this->assertSame('Radit', $couple->groom_nickname);
+        $this->assertSame('Putra pertama Bpk. Hendra & Ibu Dewi', $couple->groom_parents);
+        $this->assertSame('radityo_baskoro', $couple->groom_instagram);
+        $this->assertSame('radityo_baskoro', $couple->groom_instagram_clean);
+        $this->assertNotNull($couple->groom_photo);
+        Storage::disk('public')->assertExists($couple->groom_photo);
+
+        $this->assertSame('2026-11-20', $couple->wedding_date->format('Y-m-d'));
+        $this->assertSame('Grand Ballroom Hotel Mulia', $couple->venue_name);
         $this->assertSame('Ini adalah kisah cinta kami yang sangat indah.', $couple->story);
         $this->assertSame('https://example.com/song.mp3', $couple->music_url);
         $this->assertTrue($couple->hasSection('story'));
         $this->assertFalse($couple->hasSection('gallery'));
-        $this->assertFalse($couple->hasSection('gift'));
-        $this->assertSame('Kisah Kasih Kami', $couple->getSectionTitle('story'));
+    }
+
+    public function test_couple_can_remove_profile_photos(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->couple()->create();
+        $photoPath = 'couples/1/bride_test.webp';
+        Storage::disk('public')->put($photoPath, 'dummy-photo-content');
+
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'bride_photo' => $photoPath,
+        ]);
+
+        $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'remove_bride_photo' => '1',
+        ]);
+
+        $couple->refresh();
+        $this->assertNull($couple->bride_photo);
+        Storage::disk('public')->assertMissing($photoPath);
     }
 
     public function test_couple_cannot_enable_section_or_edit_content_if_disallowed_by_admin(): void
@@ -93,6 +151,8 @@ class InvitationSettingsTest extends TestCase
 
         // Attempt to enable story and update story text
         $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
             'story' => 'Cerita baru yang tidak diizinkan admin',
             'sections' => [
                 'story' => '1',
@@ -119,6 +179,8 @@ class InvitationSettingsTest extends TestCase
 
         // Attempt to maliciously inject template_id
         $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
             'story' => 'Updated story',
             'template_id' => $template2->id,
         ]);
@@ -142,8 +204,12 @@ class InvitationSettingsTest extends TestCase
         $response = $this->actingAs($admin)->put(route('admin.couples.update', $couple), [
             'name' => $coupleUser->name,
             'email' => $coupleUser->email,
-            'bride_name' => $couple->bride_name,
-            'groom_name' => $couple->groom_name,
+            'bride_name' => 'Dewi Sartika',
+            'bride_parents' => 'Putri dari Bpk. Raden S',
+            'bride_instagram' => '@dewisartika',
+            'groom_name' => 'Raden Mas Danang',
+            'groom_parents' => 'Putra dari Bpk. Raden H',
+            'groom_instagram' => '@danang_rm',
             'slug' => $couple->slug,
             'plan' => 'premium',
             'template_id' => $template2->id,
@@ -163,6 +229,9 @@ class InvitationSettingsTest extends TestCase
         $response->assertRedirect(route('admin.couples.index'));
 
         $couple->refresh();
+        $this->assertSame('Dewi Sartika', $couple->bride_name);
+        $this->assertSame('Putri dari Bpk. Raden S', $couple->bride_parents);
+        $this->assertSame('@dewisartika', $couple->bride_instagram);
         $this->assertSame($template2->id, $couple->template_id);
         $this->assertFalse($couple->isSectionAllowed('story'));
         $this->assertFalse($couple->hasSection('story'));

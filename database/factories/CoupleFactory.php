@@ -18,11 +18,20 @@ class CoupleFactory extends Factory
      */
     public function definition(): array
     {
+        $bride = fake()->firstNameFemale();
+        $groom = fake()->firstNameMale();
+
         return [
             'user_id' => User::factory()->couple(),
             'slug' => fake()->unique()->slug(2),
-            'bride_name' => fake()->firstNameFemale(),
-            'groom_name' => fake()->firstNameMale(),
+            'bride_name' => $bride.' '.fake()->lastName(),
+            'bride_nickname' => $bride,
+            'bride_parents' => 'Bpk. '.fake()->name('male').' & Ibu '.fake()->name('female'),
+            'bride_instagram' => '@'.fake()->userName(),
+            'groom_name' => $groom.' '.fake()->lastName(),
+            'groom_nickname' => $groom,
+            'groom_parents' => 'Bpk. '.fake()->name('male').' & Ibu '.fake()->name('female'),
+            'groom_instagram' => '@'.fake()->userName(),
             'wedding_date' => fake()->dateTimeBetween('+1 month', '+6 months')->format('Y-m-d'),
             'venue_name' => fake()->company().' Hall',
             'venue_address' => fake()->address(),
