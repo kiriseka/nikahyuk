@@ -11,7 +11,6 @@ use App\Http\Controllers\Couple\EventController;
 use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
-use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\InvitationController;
 use Illuminate\Support\Facades\Route;
@@ -113,8 +112,4 @@ Route::prefix('{couple:slug}')
         Route::get('whatsapp-template', [WhatsappTemplateController::class, 'edit'])->name('whatsapp.edit');
         Route::put('whatsapp-template', [WhatsappTemplateController::class, 'update'])->name('whatsapp.update');
         Route::post('whatsapp-template/reset', [WhatsappTemplateController::class, 'reset'])->name('whatsapp.reset');
-
-        // Theme / template picker
-        Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
-        Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
     });
