@@ -14,7 +14,9 @@ class InvitationController extends Controller
      */
     public function show(Request $request, Couple $couple): View
     {
-        abort_unless($couple->is_active, 404);
+        if (! $couple->isSubscriptionActive()) {
+            return view('guest.expired', compact('couple'));
+        }
 
         $couple->load([
             'template',

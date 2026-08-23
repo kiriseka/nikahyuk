@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Couple;
 use App\Models\GuestbookMessage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,10 @@ class GuestbookMessageFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'couple_id' => Couple::factory(),
+            'guest_name' => fake()->name(),
+            'message' => fake()->sentence(),
+            'is_approved' => true,
         ];
     }
 }

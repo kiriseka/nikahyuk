@@ -16,6 +16,25 @@
 
 <div class="min-h-full flex flex-col">
 
+    {{-- Impersonation Alert Banner --}}
+    @if(session()->has('impersonator_id'))
+    <div class="bg-amber-500 text-stone-950 px-4 py-2 text-xs font-medium flex items-center justify-between shadow-xs sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span><strong>Mode Impersonasi Admin:</strong> Anda sedang mengelola akun <strong>{{ $couple->bride_name }} & {{ $couple->groom_name }}</strong>.</span>
+        </div>
+        <form method="POST" action="{{ route('admin.impersonate.leave') }}">
+            @csrf
+            <button type="submit" class="bg-stone-900 text-white px-3 py-1 rounded-md text-[11px] font-semibold hover:bg-stone-800 transition-colors shadow-xs">
+                Kembali ke Admin Panel &rarr;
+            </button>
+        </form>
+    </div>
+    @endif
+
     {{-- Top Navbar --}}
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         {{-- Left: Mobile menu toggle + Brand --}}

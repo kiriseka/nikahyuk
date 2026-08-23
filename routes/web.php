@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\CoupleController as AdminCoupleController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\GuestbookController as AdminGuestbookController;
+use App\Http\Controllers\Admin\ImpersonationController;
+use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Couple\DashboardController as CoupleDashboardController;
 use App\Http\Controllers\Couple\EventController;
@@ -11,6 +15,15 @@ use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\InvitationController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', function () {
+    return view('welcome');
+})->name('home');
 
 /*
 |--------------------------------------------------------------------------
@@ -31,7 +44,27 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        // Couple & Account Management
+        Route::post('couples/{couple}/toggle-active', [AdminCoupleController::class, 'toggleActive'])->name('couples.toggle-active');
+        Route::post('couples/{couple}/extend-subscription', [AdminCoupleController::class, 'extendSubscription'])->name('couples.extend-subscription');
+        Route::post('couples/{couple}/impersonate', [ImpersonationController::class, 'impersonate'])->name('couples.impersonate');
+        Route::resource('couples', AdminCoupleController::class);
+
+        // Template & Theme Catalog
+        Route::post('templates/{template}/toggle-active', [AdminTemplateController::class, 'toggleActive'])->name('templates.toggle-active');
+        Route::get('templates/{template}/preview', [AdminTemplateController::class, 'preview'])->name('templates.preview');
+        Route::resource('templates', AdminTemplateController::class);
+
+        // Global Guestbook Moderation
+        Route::post('guestbook/{guestbook}/toggle-approval', [AdminGuestbookController::class, 'toggleApproval'])->name('guestbook.toggle-approval');
+        Route::resource('guestbook', AdminGuestbookController::class)->only(['index', 'destroy']);
     });
+
+// Impersonation leave route (accessible by couple auth if impersonator_id is in session)
+Route::post('admin/impersonate/leave', [ImpersonationController::class, 'leave'])
+    ->name('admin.impersonate.leave')
+    ->middleware('auth');
 
 /*
 |--------------------------------------------------------------------------

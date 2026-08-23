@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'whatsapp_template',
     'music_url',
     'plan',
+    'subscription_expires_at',
     'is_active',
 ])]
 class Couple extends Model
@@ -36,6 +37,7 @@ class Couple extends Model
     {
         return [
             'wedding_date' => 'date',
+            'subscription_expires_at' => 'datetime',
             'is_active' => 'boolean',
             'venue_lat' => 'float',
             'venue_lng' => 'float',
@@ -143,5 +145,37 @@ class Couple extends Model
         ];
 
         return strtr($text, $replacements);
+    }
+
+    /**
+     * Check if the couple subscription is expired.
+     */
+    public function isExpired(): bool
+    {
+        return $this->subscription_expires_at !== null && $this->subscription_expires_at->isPast();
+    }
+
+    /**
+     * Check if the couple subscription & account is fully active.
+     */
+    public function isSubscriptionActive(): bool
+    {
+        return $this->is_active && ! $this->isExpired();
+    }
+
+    /**
+     * Get the number of days remaining until subscription expiry.
+     */
+    public function daysRemaining(): ?int
+    {
+        if ($this->subscription_expires_at === null) {
+            return null; // Lifetime / no expiry
+        }
+
+        if ($this->isExpired()) {
+            return 0;
+        }
+
+        return (int) now()->diffInDays($this->subscription_expires_at, false);
     }
 }
