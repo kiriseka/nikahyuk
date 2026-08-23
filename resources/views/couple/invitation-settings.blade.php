@@ -114,31 +114,28 @@
             @foreach($availableSections as $key => $section)
             @php
                 $isAllowed = $currentConfig[$key]['allowed'] ?? true;
-                $isEnabled = $isAllowed && ($currentConfig[$key]['enabled'] ?? $section['enabled']);
+                if (!$isAllowed) {
+                    continue;
+                }
+                $isEnabled = $currentConfig[$key]['enabled'] ?? $section['enabled'];
                 $title = $currentConfig[$key]['title'] ?? $section['title'];
                 $meta = $sectionMeta[$key] ?? ['icon' => 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'desc' => 'Bagian modul undangan.'];
             @endphp
-            <div class="p-4 rounded-xl border {{ $isAllowed ? 'border-stone-200/80 bg-stone-50/50 hover:bg-white hover:border-stone-300' : 'border-stone-200/50 bg-stone-100/60 opacity-80' }} transition-all flex flex-col justify-between"
+            <div class="p-4 rounded-xl border border-stone-200/80 bg-stone-50/50 hover:bg-white hover:border-stone-300 transition-all flex flex-col justify-between"
                  x-data="{ enabled: {{ $isEnabled ? 'true' : 'false' }} }">
                 
                 <div>
                     <div class="flex items-center justify-between gap-3 mb-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-lg {{ $isAllowed ? 'bg-stone-100 text-stone-700' : 'bg-stone-200 text-stone-400' }}">
+                            <div class="p-2 rounded-lg bg-stone-100 text-stone-700">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $meta['icon'] }}"/>
                                 </svg>
                             </div>
-                            <div>
-                                <span class="text-xs font-bold text-stone-800 uppercase tracking-wide block">{{ $section['title'] }}</span>
-                                @if(!$isAllowed)
-                                <span class="text-[9px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">Terkunci (Admin)</span>
-                                @endif
-                            </div>
+                            <span class="text-xs font-bold text-stone-800 uppercase tracking-wide block">{{ $section['title'] }}</span>
                         </div>
 
                         {{-- Toggle Switch --}}
-                        @if($isAllowed)
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="hidden" name="sections[{{ $key }}]" value="0">
                             <input type="checkbox" name="sections[{{ $key }}]" value="1"
@@ -146,9 +143,6 @@
                                    class="sr-only peer">
                             <div class="w-9 h-5 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-stone-900"></div>
                         </label>
-                        @else
-                        <span class="text-[10px] text-stone-400 font-medium">Nonaktif</span>
-                        @endif
                     </div>
 
                     <p class="text-[11px] text-stone-500 leading-relaxed mb-3">
@@ -161,48 +155,31 @@
                     <input type="text" name="section_titles[{{ $key }}]"
                            value="{{ old('section_titles.'.$key, $title) }}"
                            placeholder="{{ $section['title'] }}"
-                           {{ $isAllowed ? '' : 'disabled' }}
-                           class="w-full text-xs bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 focus:border-stone-900 focus:outline-none disabled:bg-stone-100 disabled:text-stone-400">
+                           class="w-full text-xs bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 focus:border-stone-900 focus:outline-none">
                 </div>
             </div>
             @endforeach
         </div>
     </div>
 
-    {{-- 3. Love Story Editor --}}
-    @php
-        $storyAllowed = $couple->isSectionAllowed('story');
-    @endphp
+    {{-- 3. Love Story Editor (Shown only if allowed by Admin) --}}
+    @if($couple->isSectionAllowed('story'))
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs" id="story-section">
-        <div class="mb-4 flex items-center justify-between">
-            <div>
-                <h2 class="text-base font-semibold text-stone-900">Cerita Cinta (Love Story)</h2>
-                <p class="text-xs text-stone-500 mt-0.5">
-                    Tuliskan kisah awal perjumpaan, momen berkesan, hingga keputusan untuk melangkah ke pelaminan.
-                </p>
-            </div>
-            @if(!$storyAllowed)
-            <span class="px-2.5 py-1 text-[11px] font-semibold bg-rose-50 border border-rose-200 text-rose-700 rounded-lg">
-                🔒 Dinonaktifkan Admin
-            </span>
-            @endif
+        <div class="mb-4">
+            <h2 class="text-base font-semibold text-stone-900">Cerita Cinta (Love Story)</h2>
+            <p class="text-xs text-stone-500 mt-0.5">
+                Tuliskan kisah awal perjumpaan, momen berkesan, hingga keputusan untuk melangkah ke pelaminan.
+            </p>
         </div>
-
-        @if(!$storyAllowed)
-        <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/80 text-xs text-stone-500 mb-3">
-            <p>Fitur <strong>Cerita Cinta</strong> saat ini dinonaktifkan oleh Administrator untuk paket akun Anda. Hubungi admin NikahYuk jika ingin mengaktifkan fitur ini.</p>
-        </div>
-        @endif
 
         <div x-data="{ count: {{ strlen($couple->story ?? '') }} }">
             <textarea name="story" rows="6"
-                      {{ $storyAllowed ? '' : 'disabled' }}
                       x-on:input="count = $event.target.value.length"
                       placeholder="Contoh: Pertemuan pertama kami berawal di tahun 2020 saat menghadiri sebuah seminar... Seiring berjalannya waktu, kami menyadari bahwa kami saling melengkapi..."
-                      class="w-full text-xs sm:text-sm text-stone-800 bg-stone-50/50 border border-stone-200 rounded-xl p-4 focus:bg-white focus:border-stone-900 focus:outline-none transition-colors leading-relaxed disabled:bg-stone-100 disabled:text-stone-400">{{ old('story', $couple->story) }}</textarea>
+                      class="w-full text-xs sm:text-sm text-stone-800 bg-stone-50/50 border border-stone-200 rounded-xl p-4 focus:bg-white focus:border-stone-900 focus:outline-none transition-colors leading-relaxed">{{ old('story', $couple->story) }}</textarea>
 
             <div class="flex items-center justify-between text-[11px] text-stone-400 mt-1.5 px-1">
-                <span>💡 Bagian ini hanya muncul di undangan jika diizinkan oleh Admin dan Anda mengaktifkannya.</span>
+                <span>💡 Bagian ini hanya muncul di undangan jika diaktifkan pada opsi modul di atas dan teks tidak kosong.</span>
                 <span><span x-text="count"></span> / 5000 karakter</span>
             </div>
             @error('story')
@@ -210,26 +187,21 @@
             @enderror
         </div>
     </div>
+    @endif
 
     {{-- 4. Music & Venue Details --}}
     @php
         $musicAllowed = $couple->isSectionAllowed('music');
     @endphp
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 {{ $musicAllowed ? 'lg:grid-cols-2' : '' }} gap-6">
+        @if($musicAllowed)
         {{-- Background Music --}}
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
-            <div class="mb-4 flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-semibold text-stone-900">Musik Latar (Background Song)</h2>
-                    <p class="text-xs text-stone-500 mt-0.5">
-                        Masukkan URL file audio langsung (format MP3).
-                    </p>
-                </div>
-                @if(!$musicAllowed)
-                <span class="px-2 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700 rounded">
-                    🔒 Terkunci
-                </span>
-                @endif
+            <div class="mb-4">
+                <h2 class="text-base font-semibold text-stone-900">Musik Latar (Background Song)</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Masukkan URL file audio langsung (format MP3).
+                </p>
             </div>
 
             <div class="space-y-3">
@@ -237,15 +209,14 @@
                     <label class="block text-xs font-semibold text-stone-700 mb-1">URL Audio MP3</label>
                     <input type="url" name="music_url"
                            value="{{ old('music_url', $couple->music_url) }}"
-                           {{ $musicAllowed ? '' : 'disabled' }}
                            placeholder="https://example.com/audio/wedding-song.mp3"
-                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono disabled:bg-stone-100 disabled:text-stone-400">
+                           class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
                     @error('music_url')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                @if($couple->music_url && $musicAllowed)
+                @if($couple->music_url)
                 <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/60">
                     <p class="text-[11px] font-semibold text-stone-600 mb-1.5">Pratinjau Audio Saat Ini:</p>
                     <audio controls class="w-full h-8">
@@ -256,6 +227,7 @@
                 @endif
             </div>
         </div>
+        @endif
 
         {{-- Venue & Maps Coordinates --}}
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
