@@ -39,13 +39,30 @@ class Guest extends Model
     }
 
     /**
+     * Get the formatted WhatsApp message text for this guest.
+     */
+    public function getWhatsappMessageAttribute(): string
+    {
+        return $this->couple->renderWhatsappMessage($this);
+    }
+
+    /**
      * Generate a WhatsApp-ready invitation link for this guest.
      */
     public function getWhatsappLinkAttribute(): string
     {
-        $url = route('invite.show', ['couple' => $this->couple->slug, 'to' => $this->name]);
-        $message = urlencode("Hai {$this->name}, kami mengundang Anda ke pernikahan kami 💍\n{$url}");
+        $message = urlencode($this->whatsapp_message);
+        $phone = preg_replace('/[^0-9]/', '', (string) $this->phone);
 
-        return "https://wa.me/{$this->phone}?text={$message}";
+        // Convert leading 0 to 62 if Indonesian number format
+        if (str_starts_with($phone, '0')) {
+            $phone = '62'.substr($phone, 1);
+        }
+
+        if (! empty($phone)) {
+            return "https://wa.me/{$phone}?text={$message}";
+        }
+
+        return "https://api.whatsapp.com/send?text={$message}";
     }
 }

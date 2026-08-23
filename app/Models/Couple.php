@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'venue_lat',
     'venue_lng',
     'story',
+    'whatsapp_template',
     'music_url',
     'plan',
     'is_active',
@@ -103,5 +104,44 @@ class Couple extends Model
     public function getInvitationUrlAttribute(): string
     {
         return route('invite.show', ['couple' => $this->slug]);
+    }
+
+    /**
+     * Get default WhatsApp template text.
+     */
+    public static function getDefaultWhatsappTemplate(): string
+    {
+        return "Kepada Yth. {guest-name}\n\nAssalamualaikum Warahmatullahi Wabarakatuh / Salam Sejahtera,\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri dan memberikan doa restu pada acara pernikahan kami:\n\n💍 *{bride-name} & {groom-name}*\n🗓 *{date}*\n📍 *{venue}*\n\nUntuk informasi detail acara, denah lokasi, dan konfirmasi kehadiran (RSVP), silakan kunjungi link undangan digital berikut:\n{link}\n\nMerupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir di hari bahagia kami.\n\nTerima kasih.\nWassalamualaikum Warahmatullahi Wabarakatuh";
+    }
+
+    /**
+     * Render the WhatsApp message with placeholders substituted.
+     */
+    public function renderWhatsappMessage(?Guest $guest = null, ?string $template = null): string
+    {
+        $text = $template ?? ($this->whatsapp_template ?: self::getDefaultWhatsappTemplate());
+
+        $guestName = $guest ? $guest->name : 'Bapak/Ibu/Saudara/i';
+        $inviteUrl = $guest
+            ? route('invite.show', ['couple' => $this->slug, 'to' => $guest->name])
+            : route('invite.show', ['couple' => $this->slug]);
+
+        $formattedDate = $this->wedding_date ? $this->wedding_date->translatedFormat('l, d F Y') : '-';
+        $venue = $this->venue_name ?? $this->venue_address ?? '-';
+
+        $replacements = [
+            '{guest-name}' => $guestName,
+            '{nama-tamu}' => $guestName,
+            '{bride-name}' => $this->bride_name,
+            '{groom-name}' => $this->groom_name,
+            '{couple-name}' => "{$this->bride_name} & {$this->groom_name}",
+            '{date}' => $formattedDate,
+            '{tanggal}' => $formattedDate,
+            '{venue}' => $venue,
+            '{lokasi}' => $venue,
+            '{link}' => $inviteUrl,
+        ];
+
+        return strtr($text, $replacements);
     }
 }
