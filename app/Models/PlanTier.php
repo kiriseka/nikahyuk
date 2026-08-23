@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
     'max_gallery_photos',
     'max_events',
     'max_gift_accounts',
+    'max_love_stories',
     'can_remove_watermark',
     'can_custom_music',
     'can_calendar_sync',
@@ -48,6 +49,7 @@ class PlanTier extends Model
             'max_gallery_photos' => 'integer',
             'max_events' => 'integer',
             'max_gift_accounts' => 'integer',
+            'max_love_stories' => 'integer',
             'can_remove_watermark' => 'boolean',
             'can_custom_music' => 'boolean',
             'can_calendar_sync' => 'boolean',
@@ -119,6 +121,7 @@ class PlanTier extends Model
                 'max_gallery_photos' => 4,
                 'max_events' => 2,
                 'max_gift_accounts' => 1,
+                'max_love_stories' => 1,
                 'can_remove_watermark' => false,
                 'can_custom_music' => false,
                 'can_calendar_sync' => false,
@@ -139,6 +142,7 @@ class PlanTier extends Model
                 'max_gallery_photos' => 8,
                 'max_events' => 3,
                 'max_gift_accounts' => 2,
+                'max_love_stories' => 3,
                 'can_remove_watermark' => false,
                 'can_custom_music' => false,
                 'can_calendar_sync' => true,
@@ -159,6 +163,7 @@ class PlanTier extends Model
                 'max_gallery_photos' => 20,
                 'max_events' => 5,
                 'max_gift_accounts' => 4,
+                'max_love_stories' => 6,
                 'can_remove_watermark' => false,
                 'can_custom_music' => true,
                 'can_calendar_sync' => true,
@@ -179,6 +184,7 @@ class PlanTier extends Model
                 'max_gallery_photos' => null, // unlimited
                 'max_events' => null, // unlimited
                 'max_gift_accounts' => null, // unlimited
+                'max_love_stories' => null, // unlimited
                 'can_remove_watermark' => true, // White-label!
                 'can_custom_music' => true,
                 'can_calendar_sync' => true,

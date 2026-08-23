@@ -119,6 +119,11 @@ class Couple extends Model
         return $this->hasMany(GiftAccount::class)->orderBy('sort_order');
     }
 
+    public function loveStories(): HasMany
+    {
+        return $this->hasMany(LoveStory::class)->orderBy('order')->orderBy('id');
+    }
+
     /**
      * Default modular section configuration.
      *
@@ -584,6 +589,11 @@ class Couple extends Model
         return $this->tierSetting()->max_gift_accounts;
     }
 
+    public function getLoveStoriesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_love_stories;
+    }
+
     public function canAddGuest(int $count = 1): bool
     {
         $limit = $this->guests_limit;
@@ -622,6 +632,26 @@ class Couple extends Model
         }
 
         return $this->giftAccounts()->count() < $limit;
+    }
+
+    public function canAddLoveStory(int $count = 1): bool
+    {
+        $limit = $this->love_stories_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->loveStories()->count() + $count) <= $limit;
+    }
+
+    public function remainingLoveStories(): ?int
+    {
+        $limit = $this->love_stories_limit;
+        if ($limit === null) {
+            return null; // unlimited
+        }
+
+        return max(0, $limit - $this->loveStories()->count());
     }
 
     public function canUseCustomMusic(): bool

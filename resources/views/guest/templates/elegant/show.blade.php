@@ -17,7 +17,7 @@
 @include('guest.templates.elegant._profile', ['couple' => $couple])
 
 {{-- ─── STORY ─────────────────────────────────────────────── --}}
-@if($couple->hasSection('story') && !empty($couple->story))
+@if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
 @include('guest.templates.elegant._story', ['couple' => $couple])
 @endif
 

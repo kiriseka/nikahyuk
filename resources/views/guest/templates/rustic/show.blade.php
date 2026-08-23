@@ -161,13 +161,11 @@
     </div>
 </section>
 
-@if($couple->hasSection('story') && !empty($couple->story))
-<section class="py-20 px-6 text-center" style="background-color: #f0e9dc;">
+@if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
+<section id="story" class="py-20 px-6 text-center" style="background-color: #f0e9dc;">
     <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('story', 'Kisah Cinta') }}</p>
     <div class="rustic-divider mx-auto w-32 mb-8"></div>
-    <p class="font-invitation text-lg italic leading-relaxed max-w-xl mx-auto" style="color: var(--c-primary);">
-        {!! nl2br(e($couple->story)) !!}
-    </p>
+    @include('guest.components.love-story-timeline', ['couple' => $couple])
 </section>
 @endif
 

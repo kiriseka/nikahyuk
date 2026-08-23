@@ -14,6 +14,7 @@ use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
+use App\Http\Controllers\Couple\LoveStoryController;
 use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
@@ -165,6 +166,13 @@ Route::prefix('{couple:slug}')
         // Invitation Content, Love Story & Modular Section Settings
         Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');
         Route::put('invitation-settings', [InvitationSettingsController::class, 'update'])->name('invitation-settings.update');
+
+        // Interactive Love Story & Milestones Timeline
+        Route::get('love-story', [LoveStoryController::class, 'index'])->name('love-story.index');
+        Route::post('love-story', [LoveStoryController::class, 'store'])->name('love-story.store');
+        Route::put('love-story/{loveStory}', [LoveStoryController::class, 'update'])->name('love-story.update');
+        Route::delete('love-story/{loveStory}', [LoveStoryController::class, 'destroy'])->name('love-story.destroy');
+        Route::post('love-story/reorder', [LoveStoryController::class, 'reorder'])->name('love-story.reorder');
 
         // WhatsApp Message Template Settings
         Route::get('whatsapp-template', [WhatsappTemplateController::class, 'edit'])->name('whatsapp.edit');

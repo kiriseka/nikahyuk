@@ -476,8 +476,8 @@
             @include('guest.templates.sunda-blue._map', ['couple' => $couple])
             @endif
 
-            {{-- 7. Love Story --}}
-            @if($couple->hasSection('story') && !empty($couple->story))
+            {{-- 8. Love Story Section --}}
+            @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
             @include('guest.templates.sunda-blue._story', ['couple' => $couple])
             @endif
 

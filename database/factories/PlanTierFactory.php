@@ -25,6 +25,7 @@ class PlanTierFactory extends Factory
             'max_gallery_photos' => fake()->randomElement([4, 8, 20, null]),
             'max_events' => fake()->randomElement([2, 3, 5, null]),
             'max_gift_accounts' => fake()->randomElement([1, 2, 4, null]),
+            'max_love_stories' => fake()->randomElement([1, 3, 6, null]),
             'can_remove_watermark' => fake()->boolean(25),
             'can_custom_music' => fake()->boolean(50),
             'can_calendar_sync' => fake()->boolean(75),

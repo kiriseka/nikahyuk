@@ -90,7 +90,7 @@
                             <span class="text-[10px] text-stone-500 italic">* Kosongkan isian untuk UNLIMITED (Tanpa Batas)</span>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Tamu</label>
                                 <input type="number" name="max_guests" value="{{ old('max_guests', $tier->max_guests) }}" placeholder="∞ Unlimited"
@@ -109,6 +109,11 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Rekening</label>
                                 <input type="number" name="max_gift_accounts" value="{{ old('max_gift_accounts', $tier->max_gift_accounts) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Cerita</label>
+                                <input type="number" name="max_love_stories" value="{{ old('max_love_stories', $tier->max_love_stories) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
                         </div>

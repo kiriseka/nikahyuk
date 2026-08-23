@@ -188,7 +188,7 @@
         @endif
 
         {{-- 8. Love Story Section --}}
-        @if($couple->hasSection('story') && !empty($couple->story))
+        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
             @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
         @endif
 
