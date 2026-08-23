@@ -28,6 +28,16 @@ class GalleryController extends Controller
      */
     public function store(Request $request, Couple $couple): RedirectResponse
     {
+        if (! $couple->canAddGalleryPhoto()) {
+            return redirect()->route('couple.gallery.index', $couple)
+                ->with('error', "Kuota galeri untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->gallery_limit} foto). Silakan upgrade paket akun Anda untuk mengunggah lebih banyak foto.")
+                ->with('show_upsell', [
+                    'title' => '📸 Kuota Galeri Foto Penuh',
+                    'message' => "Kuota galeri untuk Paket {$couple->plan_label} telah mencapai batas maksimal ({$couple->gallery_limit} foto). Tingkatkan paket akun Anda untuk mengunggah lebih banyak foto kenangan.",
+                    'icon' => '📸',
+                ]);
+        }
+
         $request->validate([
             'photos' => ['required', 'array', 'min:1', 'max:20'],
             'photos.*' => ['required', 'image', 'mimes:jpeg,jpg,png,webp,heic,heif', 'max:10240'],
@@ -44,6 +54,10 @@ class GalleryController extends Controller
         $uploadedCount = 0;
 
         foreach ($request->file('photos') as $index => $file) {
+            if (! $couple->canAddGalleryPhoto()) {
+                break;
+            }
+
             if (! $file->isValid()) {
                 continue;
             }

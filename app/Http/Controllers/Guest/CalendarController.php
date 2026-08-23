@@ -17,6 +17,7 @@ class CalendarController extends Controller
      */
     public function downloadEventIcs(Couple $couple, Event $event): Response
     {
+        abort_unless($couple->canUseCalendarSync(), 403, 'Fitur Sinkronisasi Kalender tidak aktif pada paket undangan ini.');
         abort_unless($event->couple_id === $couple->id, 404);
 
         $vevent = $event->toIcsEventString();
@@ -37,6 +38,8 @@ class CalendarController extends Controller
      */
     public function downloadAllIcs(Request $request, Couple $couple): Response
     {
+        abort_unless($couple->canUseCalendarSync(), 403, 'Fitur Sinkronisasi Kalender tidak aktif pada paket undangan ini.');
+
         $guest = null;
         if ($request->filled('t')) {
             $guest = $couple->guests()->where('unique_token', $request->get('t'))->first();

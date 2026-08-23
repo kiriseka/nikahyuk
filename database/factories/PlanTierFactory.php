@@ -1,0 +1,40 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\PlanTier;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<PlanTier>
+ */
+class PlanTierFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'code' => fake()->unique()->slug(1),
+            'name' => fake()->words(2, true),
+            'price' => fake()->numberBetween(0, 200000),
+            'max_guests' => fake()->randomElement([20, 100, 350, null]),
+            'max_gallery_photos' => fake()->randomElement([4, 8, 20, null]),
+            'max_events' => fake()->randomElement([2, 3, 5, null]),
+            'max_gift_accounts' => fake()->randomElement([1, 2, 4, null]),
+            'can_remove_watermark' => fake()->boolean(25),
+            'can_custom_music' => fake()->boolean(50),
+            'can_calendar_sync' => fake()->boolean(75),
+            'can_guest_segmentation' => fake()->boolean(50),
+            'can_whatsapp_blaster' => fake()->boolean(50),
+            'allowed_template_tiers' => ['free', 'bronze', 'silver', 'gold'],
+            'badge_color' => 'amber',
+            'description' => fake()->sentence(),
+            'is_active' => true,
+            'sort_order' => fake()->numberBetween(1, 10),
+        ];
+    }
+}

@@ -67,8 +67,18 @@ class GuestController extends Controller
     /**
      * Show the form for creating a new guest.
      */
-    public function create(Request $request, Couple $couple): View
+    public function create(Request $request, Couple $couple): View|RedirectResponse
     {
+        if (! $couple->canAddGuest(1)) {
+            return redirect()->route('couple.guests.index', $couple)
+                ->with('error', "Kuota tamu untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->guests_limit} tamu). Silakan upgrade paket akun Anda untuk menambah tamu.")
+                ->with('show_upsell', [
+                    'title' => '👥 Kuota Daftar Tamu Penuh',
+                    'message' => "Kuota tamu untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->guests_limit} tamu). Tingkatkan paket Anda untuk mengundang lebih banyak kerabat.",
+                    'icon' => '👥',
+                ]);
+        }
+
         return view('couple.guests.form', compact('couple'));
     }
 
@@ -77,6 +87,16 @@ class GuestController extends Controller
      */
     public function store(Request $request, Couple $couple): RedirectResponse
     {
+        if (! $couple->canAddGuest(1)) {
+            return redirect()->route('couple.guests.index', $couple)
+                ->with('error', "Kuota tamu untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->guests_limit} tamu). Silakan upgrade paket akun Anda untuk menambah lebih banyak tamu.")
+                ->with('show_upsell', [
+                    'title' => '👥 Kuota Daftar Tamu Penuh',
+                    'message' => "Kuota tamu untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->guests_limit} tamu). Tingkatkan paket Anda untuk mengundang lebih banyak kerabat.",
+                    'icon' => '👥',
+                ]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
@@ -88,7 +108,22 @@ class GuestController extends Controller
             'custom_greeting' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $validated['category'] = $validated['category'] ?? 'regular';
+        if (! $couple->canUseSegmentation()) {
+            if ($request->filled('table_number') || ($request->filled('category') && $request->input('category') !== 'regular')) {
+                return back()->withInput()->withErrors([
+                    'category' => 'Fitur segmentasi kategori tamu (VIP, Keluarga, Sahabat) dan penataan nomor meja hanya tersedia untuk Paket Silver dan Gold VIP. Silakan upgrade paket akun Anda.',
+                ])->with('show_upsell', [
+                    'title' => '🏷️ Fitur Kategori & Nomor Meja Terkunci',
+                    'message' => 'Fitur pengelompokan tamu VIP, Keluarga, Sahabat, dan penataan nomor meja tersedia mulai dari Paket Silver (Rp 99.000) dan Gold VIP.',
+                    'icon' => '🏷️',
+                    'plan' => 'silver',
+                ]);
+            }
+            $validated['category'] = 'regular';
+            $validated['table_number'] = null;
+        } else {
+            $validated['category'] = $validated['category'] ?? 'regular';
+        }
 
         $couple->guests()->create([
             ...$validated,
@@ -128,7 +163,22 @@ class GuestController extends Controller
             'custom_greeting' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $validated['category'] = $validated['category'] ?? ($guest->category ?? 'regular');
+        if (! $couple->canUseSegmentation()) {
+            if ($request->filled('table_number') || ($request->filled('category') && $request->input('category') !== 'regular')) {
+                return back()->withInput()->withErrors([
+                    'category' => 'Fitur segmentasi kategori tamu (VIP, Keluarga, Sahabat) dan penataan nomor meja hanya tersedia untuk Paket Silver dan Gold VIP. Silakan upgrade paket akun Anda.',
+                ])->with('show_upsell', [
+                    'title' => '🏷️ Fitur Kategori & Nomor Meja Terkunci',
+                    'message' => 'Fitur pengelompokan tamu VIP, Keluarga, Sahabat, dan penataan nomor meja tersedia mulai dari Paket Silver (Rp 99.000) dan Gold VIP.',
+                    'icon' => '🏷️',
+                    'plan' => 'silver',
+                ]);
+            }
+            $validated['category'] = 'regular';
+            $validated['table_number'] = null;
+        } else {
+            $validated['category'] = $validated['category'] ?? ($guest->category ?? 'regular');
+        }
 
         if ($guest->rsvp_status === 'pending' && $validated['rsvp_status'] !== 'pending') {
             $validated['responded_at'] = now();
@@ -156,8 +206,18 @@ class GuestController extends Controller
     /**
      * Show the bulk import page.
      */
-    public function importForm(Request $request, Couple $couple): View
+    public function importForm(Request $request, Couple $couple): View|RedirectResponse
     {
+        if (! $couple->canAddGuest(1)) {
+            return redirect()->route('couple.guests.index', $couple)
+                ->with('error', "Kuota tamu untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->guests_limit} tamu). Silakan upgrade paket akun Anda untuk mengimpor tamu baru.")
+                ->with('show_upsell', [
+                    'title' => '👥 Kuota Tamu Telah Penuh',
+                    'message' => "Paket <strong>{$couple->plan_label}</strong> Anda telah mencapai batas maksimal <strong>{$couple->guests_limit} tamu</strong>.<br><br>Upgrade ke <strong>Paket Bronze (100 Tamu)</strong>, <strong>Silver (350 Tamu)</strong>, atau <strong>Gold VIP (Unlimited Tamu)</strong> untuk mengimpor seluruh daftar tamu Anda!",
+                    'icon' => '👥',
+                ]);
+        }
+
         return view('couple.guests.import', compact('couple'));
     }
 
@@ -255,6 +315,18 @@ class GuestController extends Controller
             }
         }
 
+        if (! empty($rows) && ! $couple->canAddGuest(count($rows))) {
+            $remaining = max(0, ($couple->guests_limit ?? 999999) - $couple->guests()->count());
+
+            return back()->withErrors(['excel_file' => 'Jumlah tamu yang diimpor ('.count($rows)." tamu) melebihi sisa kuota akun Anda ({$remaining} tamu tersisa pada Paket {$couple->plan_label}). Silakan upgrade paket untuk kuota lebih besar."])
+                ->with('show_upsell', [
+                    'title' => '👥 Kuota Tamu Terlampaui',
+                    'message' => "Jumlah data impor ({$count} baris) melebihi kuota <strong>Paket {$couple->plan_label}</strong>.<br><br>Upgrade paket untuk kuota tamu lebih besar!",
+                    'icon' => '👥',
+                ]);
+        }
+
+        $canSegment = $couple->canUseSegmentation();
         $count = 0;
         foreach ($rows as $row) {
             $couple->guests()->create([
@@ -262,8 +334,8 @@ class GuestController extends Controller
                 'phone' => $row['phone'],
                 'party_size' => $row['party_size'],
                 'dietary_notes' => $row['dietary_notes'] ?? null,
-                'category' => $row['category'] ?? 'regular',
-                'table_number' => $row['table_number'] ?? null,
+                'category' => $canSegment ? ($row['category'] ?? 'regular') : 'regular',
+                'table_number' => $canSegment ? ($row['table_number'] ?? null) : null,
                 'rsvp_status' => 'pending',
                 'unique_token' => Str::random(32),
             ]);

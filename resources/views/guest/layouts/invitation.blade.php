@@ -50,6 +50,7 @@
 </head>
 <body class="antialiased">
     @yield('content')
+    @include('guest.components.watermark', ['couple' => $couple])
     @livewireScripts
     @stack('scripts')
 </body>

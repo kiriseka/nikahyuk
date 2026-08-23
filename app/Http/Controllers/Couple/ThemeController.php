@@ -35,6 +35,13 @@ class ThemeController extends Controller
             'font_family' => ['nullable', 'string', 'max:100'],
         ]);
 
+        $template = Template::findOrFail($validated['template_id']);
+
+        if (! $couple->canUseTemplate($template)) {
+            return redirect()->route('couple.theme.edit', $couple)
+                ->with('error', "Tema '{$template->name}' ({$template->tier_label}) terkunci pada Paket {$couple->plan_label}. Silakan upgrade paket akun Anda untuk menggunakan tema ini.");
+        }
+
         $couple->update(['template_id' => $validated['template_id']]);
 
         $couple->theme()->updateOrCreate(

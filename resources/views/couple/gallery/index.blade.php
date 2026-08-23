@@ -3,7 +3,13 @@
 
 @section('dashboard-content')
 
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+@php
+    $canAdd = $couple->canAddGalleryPhoto();
+    $limit = $couple->gallery_limit;
+    $count = $photos->count();
+@endphp
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
     <div>
         <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
             Galeri Foto Pre-Wedding
@@ -15,22 +21,49 @@
 
     <div class="flex items-center gap-2">
         <span class="px-3 py-1 bg-stone-100 border border-stone-200 rounded-full text-xs font-semibold text-stone-700">
-            📸 {{ $photos->count() }} Foto Terunggah
+            📸 {{ $count }} / {{ $limit ? $limit . ' Foto' : 'Unlimited' }}
         </span>
     </div>
 </div>
 
-@if ($errors->any())
-<div class="mb-6 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl text-xs space-y-1">
-    <p class="font-semibold">Gagal mengunggah foto:</p>
-    <ul class="list-disc list-inside space-y-0.5">
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
+{{-- Quota Usage Pill --}}
+<div class="mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$canAdd ? 'bg-amber-50/70 border-amber-200 text-amber-900' : 'bg-stone-50 border-stone-200/80 text-stone-700' }}">
+    <div class="flex items-center gap-2.5 text-xs">
+        <span class="text-base">{{ !$canAdd ? '⚠️' : '📊' }}</span>
+        <div>
+            <span class="font-bold">Status Kuota Galeri:</span>
+            <span>{{ $count }} dari {{ $limit ? $limit . ' Foto Prewedding' : 'Unlimited' }} terunggah (Paket {{ $couple->plan_label }})</span>
+        </div>
+    </div>
 
+    @if(!$canAdd)
+    <a href="{{ route('couple.upgrade.show', $couple) }}"
+       class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 underline shrink-0">
+        <span>Upgrade ke Kuota Galeri Unlimited</span> &rarr;
+    </a>
+    @endif
+</div>
+
+@if(!$canAdd)
+<div class="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-2xl p-6 sm:p-8 mb-8 text-center shadow-xs">
+    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
+        🔒
+    </div>
+    <h3 class="text-base font-bold text-stone-900">Batas Kuota Galeri Tercapai</h3>
+    <p class="text-xs text-stone-600 max-w-md mx-auto mt-1 mb-5">
+        Paket <strong>{{ $couple->plan_label }}</strong> Anda memiliki batas maksimal <strong>{{ $limit }} foto</strong>. Tingkatkan paket Anda untuk mengunggah hingga 20 foto atau Unlimited!
+    </p>
+    <button type="button"
+            @click="$dispatch('open-upsell', {
+                title: '📸 Kuota Galeri Foto Penuh',
+                message: 'Paket akun Anda saat ini (<strong>{{ $couple->plan_label }}</strong>) telah mencapai batas maksimal <strong>{{ $limit }} foto</strong>.<br><br>Upgrade ke <strong>Paket Bronze (8 Foto)</strong>, <strong>Silver (20 Foto)</strong>, atau <strong>Gold VIP (Unlimited Foto)</strong> untuk mengunggah lebih banyak foto kenangan!',
+                icon: '📸'
+            })"
+            class="px-6 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-all shadow-xs cursor-pointer">
+        Lihat Pilihan Upgrade Galeri ↗
+    </button>
+</div>
+@else
 {{-- Upload Zone Component --}}
 <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-8 mb-8 shadow-xs"
      x-data="{
@@ -170,6 +203,7 @@
         </template>
     </form>
 </div>
+@endif
 
 {{-- Existing Photo Grid --}}
 <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-8 shadow-xs"

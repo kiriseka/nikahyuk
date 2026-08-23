@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GuestbookController as AdminGuestbookController;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController;
+use App\Http\Controllers\Admin\PlanTierController as AdminPlanTierController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Couple\DashboardController as CoupleDashboardController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
+use App\Http\Controllers\Couple\ThemeController;
+use App\Http\Controllers\Couple\UpgradeController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\InvitationController;
@@ -65,6 +68,9 @@ Route::prefix('admin')
         // Global Guestbook Moderation
         Route::post('guestbook/{guestbook}/toggle-approval', [AdminGuestbookController::class, 'toggleApproval'])->name('guestbook.toggle-approval');
         Route::resource('guestbook', AdminGuestbookController::class)->only(['index', 'destroy']);
+
+        // Dynamic Plan Tiers & Limits Management
+        Route::resource('plan-tiers', AdminPlanTierController::class)->only(['index', 'update']);
     });
 
 // Impersonation leave route (accessible by couple auth if impersonator_id is in session)
@@ -104,6 +110,14 @@ Route::prefix('{couple:slug}')
     ->group(function () {
         // Dashboard overview
         Route::get('/', [CoupleDashboardController::class, 'index'])->name('dashboard');
+
+        // Subscription Upgrade & Plans
+        Route::get('upgrade', [UpgradeController::class, 'show'])->name('upgrade.show');
+        Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
+
+        // Theme / Template Selection
+        Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
+        Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
 
         // Events (ceremony / reception schedule)
         Route::resource('events', EventController::class)

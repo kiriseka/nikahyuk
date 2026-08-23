@@ -29,6 +29,7 @@ class WhatsappTemplateTest extends TestCase
         $user = User::factory()->couple()->create();
         $couple = Couple::factory()->create([
             'user_id' => $user->id,
+            'plan' => 'silver',
             'bride_name' => 'Fatimah',
             'groom_name' => 'Ali',
         ]);

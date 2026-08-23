@@ -15,7 +15,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Seed templates first
+        // Seed templates and plan tiers
+        $this->call(PlanTierSeeder::class);
         $this->call(TemplateSeeder::class);
         $this->call(MusicTrackSeeder::class);
 

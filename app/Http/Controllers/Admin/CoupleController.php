@@ -43,8 +43,12 @@ class CoupleController extends Controller
             });
         }
 
-        if ($plan && in_array($plan, ['free', 'premium'])) {
-            $query->where('plan', $plan);
+        if ($plan && in_array($plan, ['free', 'bronze', 'silver', 'gold', 'premium'])) {
+            if ($plan === 'gold' || $plan === 'premium') {
+                $query->whereIn('plan', ['gold', 'premium']);
+            } else {
+                $query->where('plan', $plan);
+            }
         }
 
         if ($status === 'active') {
@@ -99,7 +103,7 @@ class CoupleController extends Controller
             'groom_instagram' => ['nullable', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:255', 'unique:couples,slug', 'regex:/^[a-z0-9-]+$/'],
             'wedding_date' => ['nullable', 'date'],
-            'plan' => ['required', 'in:free,premium'],
+            'plan' => ['required', 'in:free,bronze,silver,gold,premium'],
             'template_id' => ['nullable', 'exists:templates,id'],
             'music_track_id' => ['nullable', 'exists:music_tracks,id'],
             'subscription_duration' => ['required', 'in:30_days,6_months,1_year,lifetime'],
@@ -210,7 +214,7 @@ class CoupleController extends Controller
             'wedding_date' => ['nullable', 'date'],
             'venue_name' => ['nullable', 'string', 'max:255'],
             'venue_address' => ['nullable', 'string'],
-            'plan' => ['required', 'in:free,premium'],
+            'plan' => ['required', 'in:free,bronze,silver,gold,premium'],
             'template_id' => ['nullable', 'exists:templates,id'],
             'music_track_id' => ['nullable', 'exists:music_tracks,id'],
             'subscription_expires_at' => ['nullable', 'date'],

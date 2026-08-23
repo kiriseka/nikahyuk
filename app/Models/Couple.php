@@ -46,6 +46,7 @@ use Illuminate\Support\Facades\Storage;
     'music_track_id',
     'plan',
     'subscription_expires_at',
+    'show_watermark',
     'is_active',
 ])]
 class Couple extends Model
@@ -58,6 +59,7 @@ class Couple extends Model
         return [
             'wedding_date' => 'date',
             'subscription_expires_at' => 'datetime',
+            'show_watermark' => 'boolean',
             'is_active' => 'boolean',
             'venue_lat' => 'float',
             'venue_lng' => 'float',
@@ -497,5 +499,162 @@ class Couple extends Model
         }
 
         return null;
+    }
+
+    public const PLAN_FREE = 'free';
+
+    public const PLAN_BRONZE = 'bronze';
+
+    public const PLAN_SILVER = 'silver';
+
+    public const PLAN_GOLD = 'gold';
+
+    /**
+     * Get the dynamic PlanTier configuration for this couple.
+     */
+    public function tierSetting(): PlanTier
+    {
+        return PlanTier::getFor($this->plan ?? self::PLAN_FREE);
+    }
+
+    public function isFree(): bool
+    {
+        return ($this->plan ?? self::PLAN_FREE) === self::PLAN_FREE;
+    }
+
+    public function isBronze(): bool
+    {
+        return ($this->plan ?? '') === self::PLAN_BRONZE;
+    }
+
+    public function isSilver(): bool
+    {
+        return ($this->plan ?? '') === self::PLAN_SILVER;
+    }
+
+    public function isGold(): bool
+    {
+        return in_array($this->plan ?? '', [self::PLAN_GOLD, 'premium'], true);
+    }
+
+    public function isPremium(): bool
+    {
+        return ! $this->isFree();
+    }
+
+    public function getPlanLabelAttribute(): string
+    {
+        return $this->tierSetting()->name;
+    }
+
+    public function getPlanBadgeClassAttribute(): string
+    {
+        return match ($this->tierSetting()->badge_color) {
+            'amber' => 'bg-amber-100 text-amber-900 border border-amber-300',
+            'slate' => 'bg-slate-100 text-slate-900 border border-slate-300',
+            'yellow' => 'bg-yellow-100 text-yellow-900 border border-yellow-400 font-bold',
+            default => 'bg-stone-100 text-stone-700 border border-stone-200',
+        };
+    }
+
+    public function getGuestsLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_guests;
+    }
+
+    public function getGalleryLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_gallery_photos;
+    }
+
+    public function getEventsLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_events;
+    }
+
+    public function getGiftAccountsLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_gift_accounts;
+    }
+
+    public function canAddGuest(int $count = 1): bool
+    {
+        $limit = $this->guests_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return ($this->guests()->count() + $count) <= $limit;
+    }
+
+    public function canAddGalleryPhoto(): bool
+    {
+        $limit = $this->gallery_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->galleryPhotos()->count() < $limit;
+    }
+
+    public function canAddEvent(): bool
+    {
+        $limit = $this->events_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->events()->count() < $limit;
+    }
+
+    public function canAddGiftAccount(): bool
+    {
+        $limit = $this->gift_accounts_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->giftAccounts()->count() < $limit;
+    }
+
+    public function canUseCustomMusic(): bool
+    {
+        return (bool) $this->tierSetting()->can_custom_music;
+    }
+
+    public function canUseCalendarSync(): bool
+    {
+        return (bool) $this->tierSetting()->can_calendar_sync;
+    }
+
+    public function canUseSegmentation(): bool
+    {
+        return (bool) $this->tierSetting()->can_guest_segmentation;
+    }
+
+    public function canUseWhatsappBlaster(): bool
+    {
+        return (bool) $this->tierSetting()->can_whatsapp_blaster;
+    }
+
+    public function canRemoveWatermark(): bool
+    {
+        return (bool) $this->tierSetting()->can_remove_watermark;
+    }
+
+    public function shouldShowWatermark(): bool
+    {
+        if (! $this->canRemoveWatermark()) {
+            return true;
+        }
+
+        return (bool) ($this->show_watermark ?? true);
+    }
+
+    public function canUseTemplate(Template $template): bool
+    {
+        $allowedTiers = $this->tierSetting()->allowed_template_tiers ?? ['free'];
+
+        return in_array($template->tier ?? 'free', $allowedTiers, true);
     }
 }

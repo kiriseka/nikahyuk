@@ -148,6 +148,17 @@ class InvitationSettingsController extends Controller
 
         if ($musicAllowed) {
             if ($request->hasFile('music_file')) {
+                if (! $couple->canUseCustomMusic()) {
+                    return back()->withInput()->withErrors([
+                        'music_file' => 'Fitur upload lagu MP3 sendiri hanya tersedia pada Paket Silver dan Gold VIP. Silakan pilih lagu dari Pustaka Musik atau upgrade paket akun Anda.',
+                    ])->with('show_upsell', [
+                        'title' => '🎵 Upload Lagu MP3 Kustom',
+                        'message' => 'Fitur mengunggah lagu MP3 sendiri hanya tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.<br><br>Tingkatkan paket akun Anda untuk mengunggah lagu pilihan sendiri!',
+                        'icon' => '🎵',
+                        'plan' => 'silver',
+                    ]);
+                }
+
                 if ($couple->music_file && Storage::disk('public')->exists($couple->music_file)) {
                     Storage::disk('public')->delete($couple->music_file);
                 }

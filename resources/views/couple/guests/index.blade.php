@@ -3,8 +3,15 @@
 
 @section('dashboard-content')
 
+@php
+    $canAdd = $couple->canAddGuest(1);
+    $limit = $couple->guests_limit;
+    $totalGuests = $stats['total'];
+    $usagePercent = $limit ? min(100, round(($totalGuests / $limit) * 100)) : 0;
+@endphp
+
 {{-- Header & Primary Actions --}}
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
     <div>
         <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
             Daftar Tamu & RSVP
@@ -26,6 +33,7 @@
             <span>+ Buat Link Custom</span>
         </button>
 
+        @if($canAdd)
         <a href="{{ route('couple.guests.create', $couple) }}"
            class="flex-1 sm:flex-none justify-center px-4 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-xs">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -41,6 +49,17 @@
             </svg>
             <span>Impor Excel</span>
         </a>
+        @else
+        <button type="button"
+                @click="$dispatch('open-upsell', {
+                    title: '👥 Kuota Tamu Telah Penuh',
+                    message: 'Paket akun Anda saat ini (<strong>{{ $couple->plan_label }}</strong>) telah mencapai batas maksimal <strong>{{ $limit }} tamu</strong>.<br><br>Upgrade ke <strong>Paket Bronze (100 Tamu)</strong>, <strong>Silver (350 Tamu)</strong>, atau <strong>Gold VIP (Unlimited Tamu)</strong> untuk menambah undangan tanpa batas!',
+                    icon: '👥'
+                })"
+                class="flex-1 sm:flex-none justify-center px-4 py-2.5 bg-gradient-to-r from-amber-600 to-yellow-600 text-stone-950 font-bold rounded-xl text-xs hover:from-amber-700 hover:to-yellow-700 transition-all flex items-center gap-1.5 shadow-xs cursor-pointer">
+            <span>🔒 Tambah Tamu (Kuota Penuh)</span>
+        </button>
+        @endif
 
         <a href="{{ route('couple.whatsapp.edit', $couple) }}"
            class="px-3 py-2.5 bg-white border border-stone-200 text-stone-700 rounded-xl text-xs font-medium hover:bg-stone-50 transition-colors flex items-center gap-1.5 shadow-xs"
@@ -60,6 +79,24 @@
             <span>Export (.xlsx)</span>
         </a>
     </div>
+</div>
+
+{{-- Quota Bar Pill --}}
+<div class="mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$canAdd ? 'bg-amber-50/70 border-amber-200 text-amber-900' : 'bg-stone-50 border-stone-200/80 text-stone-700' }}">
+    <div class="flex items-center gap-2.5 text-xs">
+        <span class="text-base">{{ !$canAdd ? '⚠️' : '📊' }}</span>
+        <div>
+            <span class="font-bold">Status Kuota Tamu:</span>
+            <span>{{ $totalGuests }} dari {{ $limit ? $limit . ' Tamu' : 'Unlimited' }} terdaftar ({{ $limit ? $usagePercent . '%' : 'Unlimited' }} — Paket {{ $couple->plan_label }})</span>
+        </div>
+    </div>
+
+    @if(!$canAdd)
+    <a href="{{ route('couple.upgrade.show', $couple) }}"
+       class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 underline shrink-0">
+        <span>Upgrade ke Kuota Tamu Lebih Besar</span> &rarr;
+    </a>
+    @endif
 </div>
 
 {{-- Quick Filter Pills (Category & RSVP) --}}

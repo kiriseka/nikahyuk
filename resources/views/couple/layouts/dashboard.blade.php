@@ -60,6 +60,14 @@
 
         {{-- Center/Right: Couple Label & Action Buttons --}}
         <div class="flex items-center gap-2 sm:gap-3">
+            <a href="{{ route('couple.upgrade.show', $couple) }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold {{ $couple->isGold() ? 'bg-yellow-100 text-yellow-900 border border-yellow-300' : ($couple->isSilver() ? 'bg-slate-100 text-slate-900 border border-slate-300' : ($couple->isBronze() ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-200')) }} transition-all shadow-xs">
+                <span>{{ $couple->plan_label }}</span>
+                @if(!$couple->isGold())
+                    <span class="text-[10px] bg-stone-900 text-white px-1.5 py-0.5 rounded-full font-bold">Upgrade ↗</span>
+                @endif
+            </a>
+
             <div class="hidden lg:flex items-center text-xs text-stone-500 font-medium bg-stone-50 px-3 py-1.5 rounded-full border border-stone-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
                 {{ $couple->bride_name }} & {{ $couple->groom_name }}
@@ -99,12 +107,14 @@
             @php
                 $navItems = [
                     ['route' => 'couple.dashboard', 'label' => 'Ringkasan', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                    ['route' => 'couple.theme.edit', 'label' => 'Pilihan Tema & Desain', 'icon' => 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z'],
                     ['route' => 'couple.invitation-settings.edit', 'label' => 'Konten & Fitur Undangan', 'icon' => 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z'],
                     ['route' => 'couple.guests.index', 'label' => 'Daftar Tamu & RSVP', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
                     ['route' => 'couple.whatsapp.edit', 'label' => 'Pesan WhatsApp', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
                     ['route' => 'couple.events.index', 'label' => 'Jadwal Acara', 'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
                     ['route' => 'couple.gallery.index', 'label' => 'Galeri Foto', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
                     ['route' => 'couple.gift-accounts.index', 'label' => 'Rekening & Hadiah', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
+                    ['route' => 'couple.upgrade.show', 'label' => 'Paket & Upgrade', 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
                 ];
             @endphp
 
@@ -203,9 +213,9 @@
 
         {{-- Main content area --}}
         <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-6 md:py-8 pb-28 md:pb-12">
-            {{-- Flash Messages --}}
+            {{-- In-page Flash Alerts --}}
             @if(session('success'))
-            <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs sm:text-sm text-emerald-800 flex items-start gap-3 shadow-xs animate-fadeIn">
+            <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200/80 rounded-2xl text-xs sm:text-sm text-emerald-800 flex items-start gap-3 shadow-xs animate-fadeIn">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -213,9 +223,57 @@
             </div>
             @endif
 
+            @if(session('error'))
+            <div class="mb-6 p-4 bg-rose-50 border border-rose-200/80 rounded-2xl text-xs sm:text-sm text-rose-800 flex items-start gap-3 shadow-xs animate-fadeIn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <div class="flex-1">
+                    <p class="font-semibold">{{ session('error') }}</p>
+                    @if(str_contains(session('error'), 'upgrade') || str_contains(session('error'), 'Kuota') || str_contains(session('error'), 'terkunci'))
+                    <a href="{{ route('couple.upgrade.show', $couple) }}"
+                       class="inline-flex items-center gap-1 mt-2 text-xs font-bold text-rose-700 hover:text-rose-900 underline">
+                        <span>Tingkatkan Paket Anda Sekarang</span> &rarr;
+                    </a>
+                    @endif
+                </div>
+            </div>
+            @endif
+
+            @if(session('warning'))
+            <div class="mb-6 p-4 bg-amber-50 border border-amber-200/80 rounded-2xl text-xs sm:text-sm text-amber-800 flex items-start gap-3 shadow-xs animate-fadeIn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div class="flex-1 font-medium">{{ session('warning') }}</div>
+            </div>
+            @endif
+
+            @if($errors->any())
+            <div class="mb-6 p-4 bg-rose-50 border border-rose-200/80 rounded-2xl text-xs sm:text-sm text-rose-800 shadow-xs animate-fadeIn">
+                <div class="flex items-center gap-2 font-bold mb-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Mohon periksa kembali isian formulir:</span>
+                </div>
+                <ul class="list-disc list-inside space-y-0.5 ml-6 text-xs text-rose-700">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
             @yield('dashboard-content')
         </main>
     </div>
+
+    {{-- Global Floating Toast System --}}
+    @include('components.toast')
+
+    {{-- Interactive Tier Upsell Modal --}}
+    @include('couple.components.upsell-modal', ['couple' => $couple])
 
     {{-- Mobile Bottom Navigation Bar (App-like feel) --}}
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-2 py-2 flex items-center justify-around shadow-lg">

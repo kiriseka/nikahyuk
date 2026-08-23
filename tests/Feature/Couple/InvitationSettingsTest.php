@@ -290,6 +290,7 @@ class InvitationSettingsTest extends TestCase
         $user = User::factory()->couple()->create();
         $couple = Couple::factory()->create([
             'user_id' => $user->id,
+            'plan' => 'silver',
         ]);
 
         $audioFile = UploadedFile::fake()->create('our_wedding_song.mp3', 2048, 'audio/mpeg');

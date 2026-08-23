@@ -179,10 +179,23 @@
                         * Gunakan format WhatsApp: *tebal*, _miring_
                     </span>
 
+                    @if($couple->canUseWhatsappBlaster())
                     <button type="submit" id="save-whatsapp-template"
-                            class="px-6 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-colors shadow-xs">
+                            class="px-6 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-colors shadow-xs cursor-pointer">
                         Simpan Template
                     </button>
+                    @else
+                    <button type="button"
+                            @click="$dispatch('open-upsell', {
+                                title: '📱 WhatsApp Blaster Helper Terkunci',
+                                message: 'Fitur kustomisasi template WhatsApp untuk broadcast undangan secara personal tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.',
+                                icon: '📱',
+                                plan: 'silver'
+                            })"
+                            class="px-6 py-2.5 bg-gradient-to-r from-amber-600 to-yellow-600 text-stone-950 rounded-xl text-xs font-bold uppercase tracking-wider hover:from-amber-700 hover:to-yellow-700 transition-all shadow-xs cursor-pointer">
+                        🔒 Simpan Template (Khusus Silver &amp; Gold)
+                    </button>
+                    @endif
                 </div>
             </form>
         </div>

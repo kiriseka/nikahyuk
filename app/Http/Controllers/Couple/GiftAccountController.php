@@ -25,8 +25,18 @@ class GiftAccountController extends Controller
     /**
      * Show the creation form.
      */
-    public function create(Request $request, Couple $couple): View
+    public function create(Request $request, Couple $couple): View|RedirectResponse
     {
+        if (! $couple->canAddGiftAccount()) {
+            return redirect()->route('couple.gift-accounts.index', $couple)
+                ->with('error', "Kuota rekening hadiah untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->gift_accounts_limit} rekening). Silakan upgrade paket akun Anda untuk menambah rekening baru.")
+                ->with('show_upsell', [
+                    'title' => '👑 Kuota Rekening Hadiah Penuh',
+                    'message' => "Kuota rekening hadiah untuk Paket {$couple->plan_label} telah mencapai batas maksimal ({$couple->gift_accounts_limit} rekening). Tingkatkan paket Anda untuk menambah rekening bank atau QRIS tanpa batas.",
+                    'icon' => '🎁',
+                ]);
+        }
+
         return view('couple.gift-accounts.form', compact('couple'));
     }
 
@@ -35,6 +45,16 @@ class GiftAccountController extends Controller
      */
     public function store(Request $request, Couple $couple): RedirectResponse
     {
+        if (! $couple->canAddGiftAccount()) {
+            return redirect()->route('couple.gift-accounts.index', $couple)
+                ->with('error', "Kuota rekening hadiah untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->gift_accounts_limit} rekening). Silakan upgrade paket akun Anda untuk menambah rekening atau dompet digital.")
+                ->with('show_upsell', [
+                    'title' => '👑 Kuota Rekening Hadiah Penuh',
+                    'message' => "Kuota rekening hadiah untuk Paket {$couple->plan_label} telah mencapai batas maksimal ({$couple->gift_accounts_limit} rekening). Tingkatkan paket Anda untuk menambah rekening bank atau QRIS tanpa batas.",
+                    'icon' => '🎁',
+                ]);
+        }
+
         $type = $request->input('type', 'bank_transfer');
 
         $rules = [

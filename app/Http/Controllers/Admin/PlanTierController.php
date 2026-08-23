@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\PlanTier;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class PlanTierController extends Controller
+{
+    /**
+     * Display all plan tiers with full configuration controls.
+     */
+    public function index(): View
+    {
+        $tiers = PlanTier::orderBy('sort_order')->get();
+
+        if ($tiers->isEmpty()) {
+            foreach (PlanTier::defaultDefinitions() as $tierData) {
+                PlanTier::create($tierData);
+            }
+            $tiers = PlanTier::orderBy('sort_order')->get();
+        }
+
+        return view('admin.plan-tiers.index', compact('tiers'));
+    }
+
+    /**
+     * Update dynamic settings, limits, and pricing for a specific plan tier.
+     */
+    public function update(Request $request, PlanTier $planTier): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'price' => ['required', 'integer', 'min:0'],
+            'max_guests' => ['nullable', 'integer', 'min:1'],
+            'max_gallery_photos' => ['nullable', 'integer', 'min:1'],
+            'max_events' => ['nullable', 'integer', 'min:1'],
+            'max_gift_accounts' => ['nullable', 'integer', 'min:1'],
+            'allowed_template_tiers' => ['nullable', 'array'],
+            'allowed_template_tiers.*' => ['string', 'in:free,bronze,silver,gold'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'can_remove_watermark' => ['nullable'],
+            'can_custom_music' => ['nullable'],
+            'can_calendar_sync' => ['nullable'],
+            'can_guest_segmentation' => ['nullable'],
+            'can_whatsapp_blaster' => ['nullable'],
+            'is_active' => ['nullable'],
+        ]);
+
+        $planTier->update([
+            'name' => $validated['name'],
+            'price' => $validated['price'],
+            'max_guests' => $validated['max_guests'] ?? null,
+            'max_gallery_photos' => $validated['max_gallery_photos'] ?? null,
+            'max_events' => $validated['max_events'] ?? null,
+            'max_gift_accounts' => $validated['max_gift_accounts'] ?? null,
+            'allowed_template_tiers' => $validated['allowed_template_tiers'] ?? ['free'],
+            'description' => $validated['description'] ?? null,
+            'can_remove_watermark' => $request->boolean('can_remove_watermark'),
+            'can_custom_music' => $request->boolean('can_custom_music'),
+            'can_calendar_sync' => $request->boolean('can_calendar_sync'),
+            'can_guest_segmentation' => $request->boolean('can_guest_segmentation'),
+            'can_whatsapp_blaster' => $request->boolean('can_whatsapp_blaster'),
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('admin.plan-tiers.index')
+            ->with('success', "Konfigurasi Paket '{$planTier->name}' berhasil diperbarui.");
+    }
+}

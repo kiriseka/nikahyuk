@@ -3,13 +3,21 @@
 
 @section('dashboard-content')
 
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+@php
+    $canAdd = $couple->canAddEvent();
+    $limit = $couple->events_limit;
+    $count = $events->count();
+@endphp
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
     <div>
         <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
             Jadwal Rangkaian Acara
         </h1>
         <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Atur jadwal seperti Akad Nikah, Resepsi, atau Pengajian yang akan ditampilkan di undangan tamu.</p>
     </div>
+
+    @if($canAdd)
     <a href="{{ route('couple.events.create', $couple) }}"
        class="w-full sm:w-auto px-4 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center justify-center gap-1.5 shadow-xs">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -17,6 +25,35 @@
         </svg>
         <span>+ Tambah Acara</span>
     </a>
+    @else
+    <button type="button"
+            @click="$dispatch('open-upsell', {
+                title: '💍 Kuota Sesi Acara Penuh',
+                message: 'Paket akun Anda saat ini (<strong>{{ $couple->plan_label }}</strong>) telah mencapai batas maksimal <strong>{{ $limit }} acara</strong>.<br><br>Upgrade ke <strong>Paket Silver (5 Acara)</strong> atau <strong>Gold VIP (Unlimited Acara)</strong> untuk menambah sesi Akad, Resepsi, Lamaran, atau Intimate Dinner!',
+                icon: '💍'
+            })"
+            class="w-full sm:w-auto px-4 py-2.5 bg-gradient-to-r from-amber-600 to-yellow-600 text-stone-950 font-bold rounded-xl text-xs hover:from-amber-700 hover:to-yellow-700 transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+        <span>🔒 Tambah Acara (Kuota Penuh)</span>
+    </button>
+    @endif
+</div>
+
+{{-- Quota Usage Pill --}}
+<div class="mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$canAdd ? 'bg-amber-50/70 border-amber-200 text-amber-900' : 'bg-stone-50 border-stone-200/80 text-stone-700' }}">
+    <div class="flex items-center gap-2.5 text-xs">
+        <span class="text-base">{{ !$canAdd ? '⚠️' : '📊' }}</span>
+        <div>
+            <span class="font-bold">Status Kuota Rangkaian Acara:</span>
+            <span>{{ $count }} dari {{ $limit ? $limit . ' Acara' : 'Unlimited' }} dibuat (Paket {{ $couple->plan_label }})</span>
+        </div>
+    </div>
+
+    @if(!$canAdd)
+    <a href="{{ route('couple.upgrade.show', $couple) }}"
+       class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950 underline shrink-0">
+        <span>Upgrade ke Kuota Acara Unlimited</span> &rarr;
+    </a>
+    @endif
 </div>
 
 @if($events->isNotEmpty())

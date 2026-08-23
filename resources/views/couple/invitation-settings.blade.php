@@ -896,6 +896,7 @@
                 <span>Pilih dari Pustaka Musik</span>
             </button>
 
+            @if($couple->canUseCustomMusic())
             <button type="button"
                     @click="mode = 'custom'"
                     :class="mode === 'custom' ? 'border-amber-600 text-amber-700 font-bold' : 'border-transparent text-stone-500 hover:text-stone-700 font-medium'"
@@ -905,6 +906,18 @@
                 </svg>
                 <span>Unggah File Lagu Sendiri</span>
             </button>
+            @else
+            <button type="button"
+                    @click="$dispatch('open-upsell', {
+                        title: '🎵 Upload Lagu MP3 Sendiri',
+                        message: 'Fitur mengunggah lagu MP3 custom sendiri tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.<br><br>Pada paket <strong>{{ $couple->plan_label }}</strong>, Anda dapat bebas memilih lagu dari <strong>Pustaka Musik Lengkap</strong> bawaan NikahYuk!',
+                        icon: '🎵'
+                    })"
+                    class="pb-3 px-3 text-xs border-b-2 border-transparent text-stone-400 hover:text-amber-800 font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+                <span>🔒 Unggah MP3 Sendiri</span>
+                <span class="text-[9px] bg-amber-100 text-amber-900 border border-amber-300 font-bold px-1.5 py-0.5 rounded-full">Silver & Gold</span>
+            </button>
+            @endif
         </div>
 
         <input type="hidden" name="music_mode" :value="mode">

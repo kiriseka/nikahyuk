@@ -38,7 +38,15 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Kategori Tamu *</label>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600">Kategori Tamu *</label>
+                    @if(!$couple->canUseSegmentation())
+                    <span class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-semibold cursor-pointer"
+                          @click="$dispatch('open-upsell', { title: '🏷️ Segmentasi Tamu (VIP / Keluarga)', message: 'Fitur pengaturan kategori VIP dan Meja khusus aktif mulai dari <strong>Paket Silver</strong> dan <strong>Gold VIP</strong>.', icon: '🏷️' })">
+                        🔒 Silver & Gold
+                    </span>
+                    @endif
+                </div>
                 <select name="category" id="guest-category" required
                         class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors">
                     <option value="regular" {{ old('category', $guest->category ?? 'regular') === 'regular' ? 'selected' : '' }}>Tamu Reguler (Umum)</option>
@@ -49,7 +57,15 @@
                 @error('category') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Nomor / Nama Meja (Opsional)</label>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600">Nomor / Nama Meja (Opsional)</label>
+                    @if(!$couple->canUseSegmentation())
+                    <span class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-semibold cursor-pointer"
+                          @click="$dispatch('open-upsell', { title: '🪑 Manajemen Nomor Meja', message: 'Fitur pengaturan nomor meja tamu aktif mulai dari <strong>Paket Silver</strong> dan <strong>Gold VIP</strong>.', icon: '🪑' })">
+                        🔒 Silver & Gold
+                    </span>
+                    @endif
+                </div>
                 <input type="text" name="table_number" id="guest-table-number" value="{{ old('table_number', $guest->table_number ?? '') }}"
                        placeholder="Contoh: Meja 04 / VIP-A"
                        class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors">

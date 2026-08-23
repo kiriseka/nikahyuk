@@ -39,7 +39,7 @@ class CalendarSyncTest extends TestCase
 
     public function test_guest_can_download_single_event_ics_file(): void
     {
-        $couple = Couple::factory()->create();
+        $couple = Couple::factory()->create(['plan' => 'bronze']);
         $event = Event::factory()->create([
             'couple_id' => $couple->id,
             'title' => 'Resepsi Malam',
@@ -66,7 +66,7 @@ class CalendarSyncTest extends TestCase
 
     public function test_guest_can_download_combined_all_events_ics_file(): void
     {
-        $couple = Couple::factory()->create();
+        $couple = Couple::factory()->create(['plan' => 'silver']);
 
         // 1. Public Event
         Event::factory()->create([

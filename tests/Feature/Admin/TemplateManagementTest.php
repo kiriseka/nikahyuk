@@ -147,13 +147,13 @@ class TemplateManagementTest extends TestCase
         $response->assertSee('Pernikahan Luna & Ariel', false);
     }
 
-    public function test_couple_cannot_access_theme_picker(): void
+    public function test_couple_can_access_theme_picker(): void
     {
         $coupleUser = User::factory()->couple()->create();
         $couple = Couple::factory()->create(['user_id' => $coupleUser->id]);
 
-        // Accessing removed /theme route should return 404
         $response = $this->actingAs($coupleUser)->get("/{$couple->slug}/theme");
-        $response->assertNotFound();
+        $response->assertOk();
+        $response->assertSee('Pilihan Tema');
     }
 }

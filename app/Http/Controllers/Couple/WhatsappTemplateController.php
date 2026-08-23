@@ -40,6 +40,17 @@ class WhatsappTemplateController extends Controller
      */
     public function update(Request $request, Couple $couple): RedirectResponse
     {
+        if (! $couple->canUseWhatsappBlaster()) {
+            return redirect()->route('couple.whatsapp.edit', $couple)
+                ->with('error', 'Fitur kustomisasi template WhatsApp hanya tersedia pada Paket Silver dan Gold VIP. Silakan upgrade paket akun Anda.')
+                ->with('show_upsell', [
+                    'title' => '📱 WhatsApp Blaster Helper',
+                    'message' => 'Fitur kustomisasi template pesan WhatsApp untuk broadcast undangan secara personal tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.',
+                    'icon' => '📱',
+                    'plan' => 'silver',
+                ]);
+        }
+
         $validated = $request->validate([
             'whatsapp_template' => ['required', 'string', 'max:5000'],
         ]);

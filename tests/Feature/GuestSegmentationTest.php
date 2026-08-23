@@ -16,7 +16,7 @@ class GuestSegmentationTest extends TestCase
     public function test_couple_can_create_guest_with_category_and_table_number(): void
     {
         $user = User::factory()->couple()->create();
-        $couple = Couple::factory()->create(['user_id' => $user->id]);
+        $couple = Couple::factory()->create(['user_id' => $user->id, 'plan' => 'silver']);
 
         $response = $this->actingAs($user)->post(route('couple.guests.store', $couple), [
             'name' => 'Bpk. Prof. Bambang (VIP)',
@@ -43,7 +43,7 @@ class GuestSegmentationTest extends TestCase
     public function test_couple_can_filter_guests_by_category(): void
     {
         $user = User::factory()->couple()->create();
-        $couple = Couple::factory()->create(['user_id' => $user->id]);
+        $couple = Couple::factory()->create(['user_id' => $user->id, 'plan' => 'silver']);
 
         Guest::factory()->create([
             'couple_id' => $couple->id,
@@ -78,7 +78,7 @@ class GuestSegmentationTest extends TestCase
     public function test_couple_can_bulk_import_guests_with_category_and_table_number(): void
     {
         $user = User::factory()->couple()->create();
-        $couple = Couple::factory()->create(['user_id' => $user->id]);
+        $couple = Couple::factory()->create(['user_id' => $user->id, 'plan' => 'silver']);
 
         $rawText = "Budi Santoso, 628111, 2, Halal, Keluarga, Meja A1\n"
                  ."Prof. Hendra, 628222, 1, , VIP, VIP 01\n"

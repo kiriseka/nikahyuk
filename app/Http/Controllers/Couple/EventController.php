@@ -24,8 +24,18 @@ class EventController extends Controller
     /**
      * Show the form for creating a new event.
      */
-    public function create(Request $request, Couple $couple): View
+    public function create(Request $request, Couple $couple): View|RedirectResponse
     {
+        if (! $couple->canAddEvent()) {
+            return redirect()->route('couple.events.index', $couple)
+                ->with('error', "Kuota agenda acara untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->events_limit} acara). Silakan upgrade paket akun Anda untuk menambah sesi acara.")
+                ->with('show_upsell', [
+                    'title' => '💍 Kuota Sesi Acara Penuh',
+                    'message' => "Kuota agenda acara untuk Paket {$couple->plan_label} telah mencapai batas maksimal ({$couple->events_limit} acara). Tingkatkan paket Anda untuk menambah sesi acara seperti Akad, Resepsi, atau Lamaran.",
+                    'icon' => '💍',
+                ]);
+        }
+
         return view('couple.events.create', compact('couple'));
     }
 
@@ -34,6 +44,16 @@ class EventController extends Controller
      */
     public function store(Request $request, Couple $couple): RedirectResponse
     {
+        if (! $couple->canAddEvent()) {
+            return redirect()->route('couple.events.index', $couple)
+                ->with('error', "Kuota agenda acara untuk Paket {$couple->plan_label} telah mencapai batas maksimum ({$couple->events_limit} acara). Silakan upgrade paket akun Anda untuk menambah sesi acara.")
+                ->with('show_upsell', [
+                    'title' => '💍 Kuota Sesi Acara Penuh',
+                    'message' => "Kuota agenda acara untuk Paket {$couple->plan_label} telah mencapai batas maksimal ({$couple->events_limit} acara). Tingkatkan paket Anda untuk menambah sesi acara seperti Akad, Resepsi, atau Lamaran.",
+                    'icon' => '💍',
+                ]);
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -53,7 +73,24 @@ class EventController extends Controller
             'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
 
-        $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
+        if (! $couple->canUseSegmentation()) {
+            $categories = $validated['allowed_categories'] ?? [];
+            $hasSpecial = ! empty(array_diff($categories, ['all']));
+            if ($hasSpecial) {
+                return back()->withInput()->withErrors([
+                    'allowed_categories' => 'Pembatasan sesi acara khusus (VIP, Keluarga, Sahabat) hanya tersedia untuk Paket Silver dan Gold VIP.',
+                ])->with('show_upsell', [
+                    'title' => '💍 Pengaturan Visibilitas Acara Terkunci',
+                    'message' => 'Fitur pembatasan sesi acara untuk kategori tertentu (seperti hanya untuk Tamu VIP atau Keluarga) tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.',
+                    'icon' => '💍',
+                    'plan' => 'silver',
+                ]);
+            }
+            $validated['allowed_categories'] = ['all'];
+        } else {
+            $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
+        }
+
         $validated['sort_order'] = $validated['sort_order'] ?? (($couple->events()->max('sort_order') ?? 0) + 1);
 
         $couple->events()->create($validated);
@@ -98,7 +135,23 @@ class EventController extends Controller
             'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
 
-        $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
+        if (! $couple->canUseSegmentation()) {
+            $categories = $validated['allowed_categories'] ?? [];
+            $hasSpecial = ! empty(array_diff($categories, ['all']));
+            if ($hasSpecial) {
+                return back()->withInput()->withErrors([
+                    'allowed_categories' => 'Pembatasan sesi acara khusus (VIP, Keluarga, Sahabat) hanya tersedia untuk Paket Silver dan Gold VIP.',
+                ])->with('show_upsell', [
+                    'title' => '💍 Pengaturan Visibilitas Acara Terkunci',
+                    'message' => 'Fitur pembatasan sesi acara untuk kategori tertentu (seperti hanya untuk Tamu VIP atau Keluarga) tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.',
+                    'icon' => '💍',
+                    'plan' => 'silver',
+                ]);
+            }
+            $validated['allowed_categories'] = ['all'];
+        } else {
+            $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
+        }
 
         $event->update($validated);
 
