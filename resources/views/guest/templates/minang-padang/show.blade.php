@@ -182,6 +182,9 @@
             @include('guest.templates.minang-padang._guestbook', ['couple' => $couple, 'guestName' => $guestName])
         @endif
 
+        {{-- QR Code Check-in Pass --}}
+        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
+
         {{-- 13. Footer Section --}}
         @include('guest.templates.minang-padang._footer', ['couple' => $couple])
 

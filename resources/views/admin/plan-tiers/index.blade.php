@@ -150,9 +150,15 @@
                             </label>
 
                             <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_qr_checkin" value="1" {{ $tier->can_qr_checkin ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">QR Check-in &amp; Scanner Hari-H</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
                                 <input type="checkbox" name="is_active" value="1" {{ $tier->is_active ? 'checked' : '' }}
                                        class="rounded text-emerald-600 focus:ring-emerald-500">
-                                <span class="font-semibold text-emerald-800">Paket Aktif & Dijual</span>
+                                <span class="font-semibold text-emerald-800">Paket Aktif &amp; Dijual</span>
                             </label>
                         </div>
                     </div>

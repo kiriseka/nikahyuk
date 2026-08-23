@@ -14,11 +14,13 @@ use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
+use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\InvitationController;
+use App\Http\Controllers\Guest\ReceptionScannerController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -101,6 +103,22 @@ Route::prefix('{couple:slug}/invite')
 
 /*
 |--------------------------------------------------------------------------
+| On-Site Receptionist QR Scanner Routes (public with PIN auth)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('{couple:slug}/reception')
+    ->name('reception.')
+    ->group(function () {
+        Route::get('login', [ReceptionScannerController::class, 'showAuth'])->name('auth');
+        Route::post('login', [ReceptionScannerController::class, 'verifyPin'])->name('verify-pin');
+        Route::get('scanner', [ReceptionScannerController::class, 'showScanner'])->name('scanner');
+        Route::post('checkin', [ReceptionScannerController::class, 'processCheckin'])->name('checkin.process');
+        Route::get('search', [ReceptionScannerController::class, 'manualSearch'])->name('search');
+        Route::post('logout', [ReceptionScannerController::class, 'logout'])->name('logout');
+    });
+
+/*
+|--------------------------------------------------------------------------
 | Couple Dashboard Routes (auth-protected)
 |--------------------------------------------------------------------------
 */
@@ -138,6 +156,11 @@ Route::prefix('{couple:slug}')
         Route::post('guests/import', [GuestController::class, 'import'])->name('guests.import.process');
         Route::get('guests/export', [GuestController::class, 'export'])->name('guests.export');
         Route::resource('guests', GuestController::class)->except(['show']);
+
+        // Reception & Digital Guestbook Dashboard (Live Day-of Attendance)
+        Route::get('reception', [ReceptionController::class, 'index'])->name('reception.index');
+        Route::put('reception/settings', [ReceptionController::class, 'updateSettings'])->name('reception.settings.update');
+        Route::get('reception/export', [ReceptionController::class, 'export'])->name('reception.export');
 
         // Invitation Content, Love Story & Modular Section Settings
         Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');

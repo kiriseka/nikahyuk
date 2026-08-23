@@ -30,6 +30,7 @@ class PlanTierFactory extends Factory
             'can_calendar_sync' => fake()->boolean(75),
             'can_guest_segmentation' => fake()->boolean(50),
             'can_whatsapp_blaster' => fake()->boolean(50),
+            'can_qr_checkin' => fake()->boolean(50),
             'allowed_template_tiers' => ['free', 'bronze', 'silver', 'gold'],
             'badge_color' => 'amber',
             'description' => fake()->sentence(),

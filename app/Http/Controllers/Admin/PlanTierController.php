@@ -47,6 +47,7 @@ class PlanTierController extends Controller
             'can_calendar_sync' => ['nullable'],
             'can_guest_segmentation' => ['nullable'],
             'can_whatsapp_blaster' => ['nullable'],
+            'can_qr_checkin' => ['nullable'],
             'is_active' => ['nullable'],
         ]);
 
@@ -64,6 +65,7 @@ class PlanTierController extends Controller
             'can_calendar_sync' => $request->boolean('can_calendar_sync'),
             'can_guest_segmentation' => $request->boolean('can_guest_segmentation'),
             'can_whatsapp_blaster' => $request->boolean('can_whatsapp_blaster'),
+            'can_qr_checkin' => $request->boolean('can_qr_checkin'),
             'is_active' => $request->boolean('is_active', true),
         ]);
 

@@ -55,4 +55,16 @@ class GuestFactory extends Factory
             'category' => 'regular',
         ]);
     }
+
+    public function checkedIn(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'checkin_status' => 'checked_in',
+            'checked_in_at' => now(),
+            'checked_in_by' => 'Meja Resepsionis',
+            'actual_pax' => $attributes['party_size'] ?? 1,
+            'souvenir_claimed' => true,
+            'souvenir_claimed_at' => now(),
+        ]);
+    }
 }

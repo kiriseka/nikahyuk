@@ -212,6 +212,9 @@
             @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
         @endif
 
+        {{-- QR Code Check-in Pass --}}
+        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
+
         {{-- 13. Footer Section --}}
         @include('guest.templates.serenity-blossom._footer', ['couple' => $couple])
 

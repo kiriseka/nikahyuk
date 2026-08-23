@@ -41,6 +41,10 @@ use Illuminate\Support\Facades\Storage;
     'quote_source',
     'sections_config',
     'whatsapp_template',
+    'reception_pin',
+    'total_souvenirs_stocked',
+    'enable_souvenir_tracking',
+    'enable_physical_gift_tracking',
     'music_url',
     'music_file',
     'music_track_id',
@@ -64,6 +68,9 @@ class Couple extends Model
             'venue_lat' => 'float',
             'venue_lng' => 'float',
             'sections_config' => 'array',
+            'total_souvenirs_stocked' => 'integer',
+            'enable_souvenir_tracking' => 'boolean',
+            'enable_physical_gift_tracking' => 'boolean',
         ];
     }
 
@@ -656,5 +663,43 @@ class Couple extends Model
         $allowedTiers = $this->tierSetting()->allowed_template_tiers ?? ['free'];
 
         return in_array($template->tier ?? 'free', $allowedTiers, true);
+    }
+
+    public function canUseQrCheckin(): bool
+    {
+        return (bool) $this->tierSetting()->can_qr_checkin;
+    }
+
+    public function totalGuestsCheckedIn(): int
+    {
+        return $this->guests()->where('checkin_status', 'checked_in')->count();
+    }
+
+    public function totalActualPaxCheckedIn(): int
+    {
+        return (int) $this->guests()->where('checkin_status', 'checked_in')->sum('actual_pax');
+    }
+
+    public function totalSouvenirsDistributed(): int
+    {
+        return $this->guests()->where('souvenir_claimed', true)->count();
+    }
+
+    public function remainingSouvenirs(): int
+    {
+        $stocked = (int) ($this->total_souvenirs_stocked ?? 0);
+        $given = $this->totalSouvenirsDistributed();
+
+        return max(0, $stocked - $given);
+    }
+
+    public function checkedInGuestsPercentage(): int
+    {
+        $total = $this->guests()->count();
+        if ($total === 0) {
+            return 0;
+        }
+
+        return (int) round(($this->totalGuestsCheckedIn() / $total) * 100);
     }
 }

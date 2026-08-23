@@ -158,7 +158,10 @@
             @include('guest.templates.cyber-neon._guestbook', ['couple' => $couple, 'guestName' => $guestName])
         @endif
 
-        {{-- 13. Footer Section --}}
+        {{-- 13. QR Code Check-in Pass --}}
+        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
+
+        {{-- 14. Footer Section --}}
         @include('guest.templates.cyber-neon._footer', ['couple' => $couple])
 
     </main>

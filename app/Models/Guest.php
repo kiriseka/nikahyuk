@@ -21,6 +21,14 @@ use Illuminate\Support\Str;
     'table_number',
     'custom_greeting',
     'responded_at',
+    'checkin_status',
+    'checked_in_at',
+    'checked_in_by',
+    'actual_pax',
+    'souvenir_claimed',
+    'souvenir_claimed_at',
+    'physical_gift_received',
+    'physical_gift_note',
 ])]
 class Guest extends Model
 {
@@ -38,6 +46,11 @@ class Guest extends Model
     {
         return [
             'responded_at' => 'datetime',
+            'checked_in_at' => 'datetime',
+            'souvenir_claimed_at' => 'datetime',
+            'actual_pax' => 'integer',
+            'souvenir_claimed' => 'boolean',
+            'physical_gift_received' => 'boolean',
         ];
     }
 
@@ -131,5 +144,24 @@ class Guest extends Model
         }
 
         return "https://api.whatsapp.com/send?text={$message}";
+    }
+
+    public function isCheckedIn(): bool
+    {
+        return $this->checkin_status === 'checked_in';
+    }
+
+    public function getCheckinBadgeClassAttribute(): string
+    {
+        if ($this->isCheckedIn()) {
+            return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        }
+
+        return 'bg-stone-100 text-stone-600 border-stone-200';
+    }
+
+    public function getQrCodeDataAttribute(): string
+    {
+        return "NIKAHYUK:CHECKIN:{$this->couple->slug}:{$this->unique_token}";
     }
 }
