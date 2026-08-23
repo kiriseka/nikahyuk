@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Couple;
+use App\Models\MusicTrack;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -66,6 +67,34 @@ class CoupleManagementTest extends TestCase
             'groom_instagram' => '@fahripratama',
             'plan' => 'premium',
             'is_active' => 1,
+        ]);
+    }
+
+    public function test_admin_can_create_couple_with_music_track_from_library(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $template = Template::factory()->create(['slug' => 'elegant']);
+        $track = MusicTrack::factory()->create();
+
+        $response = $this->actingAs($admin)->post(route('admin.couples.store'), [
+            'name' => 'Pengantin Musik Track',
+            'email' => 'pengantinmusik@example.com',
+            'password' => 'secret123',
+            'bride_name' => 'Laila',
+            'groom_name' => 'Majnun',
+            'slug' => 'laila-majnun',
+            'wedding_date' => '2026-12-25',
+            'plan' => 'premium',
+            'template_id' => $template->id,
+            'music_track_id' => $track->id,
+            'subscription_duration' => '1_year',
+        ]);
+
+        $response->assertRedirect(route('admin.couples.index'));
+
+        $this->assertDatabaseHas('couples', [
+            'slug' => 'laila-majnun',
+            'music_track_id' => $track->id,
         ]);
     }
 

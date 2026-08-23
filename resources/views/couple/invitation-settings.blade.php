@@ -656,36 +656,191 @@
 
     {{-- 6. Background Music --}}
     @if($couple->isSectionAllowed('music'))
-    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
-        <div class="mb-4">
-            <h2 class="text-base font-semibold text-stone-900">Musik Latar (Background Song)</h2>
-            <p class="text-xs text-stone-500 mt-0.5">
-                Masukkan URL file audio langsung (format MP3).
-            </p>
+    @php
+        $currentMode = old('music_mode', $couple->music_file ? 'custom' : ($couple->music_track_id ? 'library' : 'library'));
+    @endphp
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs"
+         x-data="{
+             mode: '{{ $currentMode }}',
+             selectedTrackId: '{{ old('music_track_id', $couple->music_track_id ?? '') }}',
+             previewAudioUrl: '{{ $couple->music_url ?? '' }}',
+             currentPreviewId: null,
+             playingPreview: false,
+             audioEl: null,
+             init() {
+                 this.audioEl = document.getElementById('setting-music-preview');
+             },
+             playTrackPreview(id, url) {
+                 if (this.currentPreviewId === id && this.playingPreview) {
+                     this.audioEl.pause();
+                     this.playingPreview = false;
+                 } else {
+                     this.audioEl.src = url;
+                     this.audioEl.play();
+                     this.currentPreviewId = id;
+                     this.playingPreview = true;
+                     this.audioEl.onended = () => { this.playingPreview = false; };
+                 }
+             },
+             selectTrack(id, url) {
+                 this.selectedTrackId = id;
+                 this.mode = 'library';
+                 this.previewAudioUrl = url;
+             }
+         }">
+        
+        <audio id="setting-music-preview" class="hidden"></audio>
+
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Musik Latar Undangan (Background Music)</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Pilih lagu dari Pustaka Musik NikahYuk atau unggah file audio lagu pilihan Anda sendiri.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                🎵 Pemutar Musik
+            </span>
         </div>
 
-        <div class="space-y-3">
-            <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">URL Audio MP3</label>
-                <input type="url" name="music_url"
-                       value="{{ old('music_url', $couple->music_url) }}"
-                       placeholder="https://example.com/audio/wedding-song.mp3"
-                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none font-mono">
-                @error('music_url')
-                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                @enderror
+        {{-- Current Active Track Banner --}}
+        <div class="mb-5 p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
+             :class="previewAudioUrl ? 'bg-amber-50/50 border-amber-200/80 text-amber-950' : 'bg-stone-50 border-stone-200 text-stone-600'">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-amber-700 block">Lagu Aktif Saat Ini:</span>
+                    <p class="text-xs font-bold text-stone-900 mt-0.5">
+                        {{ $couple->music_title ?: 'Belum ada lagu yang dipilih' }}
+                    </p>
+                </div>
             </div>
 
             @if($couple->music_url)
-            <div class="p-3 bg-stone-50 rounded-xl border border-stone-200/60">
-                <p class="text-[11px] font-semibold text-stone-600 mb-1.5">Pratinjau Audio Saat Ini:</p>
-                <audio controls class="w-full h-8">
+            <div class="flex items-center gap-2">
+                <audio controls preload="none" class="h-8 max-w-[220px]">
                     <source src="{{ $couple->music_url }}" type="audio/mpeg">
-                    Browser Anda tidak mendukung tag audio.
                 </audio>
             </div>
             @endif
         </div>
+
+        {{-- Mode Selector Tabs --}}
+        <div class="flex items-center gap-2 border-b border-stone-200 mb-5">
+            <button type="button"
+                    @click="mode = 'library'"
+                    :class="mode === 'library' ? 'border-amber-600 text-amber-700 font-bold' : 'border-transparent text-stone-500 hover:text-stone-700 font-medium'"
+                    class="pb-3 px-3 text-xs border-b-2 transition-all flex items-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                </svg>
+                <span>Pilih dari Pustaka Musik</span>
+            </button>
+
+            <button type="button"
+                    @click="mode = 'custom'"
+                    :class="mode === 'custom' ? 'border-amber-600 text-amber-700 font-bold' : 'border-transparent text-stone-500 hover:text-stone-700 font-medium'"
+                    class="pb-3 px-3 text-xs border-b-2 transition-all flex items-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                </svg>
+                <span>Unggah File Lagu Sendiri</span>
+            </button>
+        </div>
+
+        <input type="hidden" name="music_mode" :value="mode">
+
+        {{-- Option 1: Music Library --}}
+        <div x-show="mode === 'library'" class="space-y-4">
+            <p class="text-xs text-stone-500">
+                Pilih salah satu lagu romantis berkualitas tinggi di bawah ini. Anda dapat mendengarkan cuplikannya terlebih dahulu.
+            </p>
+
+            @if($musicTracks->isEmpty())
+            <div class="p-6 text-center rounded-xl bg-stone-50 border border-stone-200 text-stone-500">
+                <p class="text-xs">Belum ada lagu di pustaka musik. Anda dapat mengunggah file musik sendiri melalui tab di atas.</p>
+            </div>
+            @else
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
+                @foreach($musicTracks as $track)
+                <div class="p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3"
+                     :class="selectedTrackId == '{{ $track->id }}' ? 'bg-amber-50/80 border-amber-500 shadow-xs ring-1 ring-amber-400' : 'bg-stone-50/70 border-stone-200/80 hover:bg-white hover:border-stone-300'"
+                     @click="selectTrack('{{ $track->id }}', '{{ $track->audio_url }}')">
+                    
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="radio"
+                               name="music_track_id"
+                               value="{{ $track->id }}"
+                               x-model="selectedTrackId"
+                               class="text-amber-600 focus:ring-amber-500 h-4 w-4 border-stone-300">
+                        
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-stone-900 truncate">{{ $track->title }}</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-[11px] text-stone-500 truncate">{{ $track->artist ?: 'NikahYuk Collection' }}</span>
+                                <span class="text-[9px] px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-600 font-semibold shrink-0">
+                                    {{ $track->category ?: 'Romantis' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Play / Pause Preview Button --}}
+                    <button type="button"
+                            @click.stop="playTrackPreview('{{ $track->id }}', '{{ $track->audio_url }}')"
+                            class="p-2 rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 transition-colors shrink-0 shadow-2xs cursor-pointer"
+                            title="Putar Cuplikan">
+                        <template x-if="currentPreviewId === '{{ $track->id }}' && playingPreview">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </template>
+                        <template x-if="!(currentPreviewId === '{{ $track->id }}' && playingPreview)">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </template>
+                    </button>
+                </div>
+                @endforeach
+            </div>
+            @endif
+        </div>
+
+        {{-- Option 2: Custom Upload --}}
+        <div x-show="mode === 'custom'" class="space-y-4" style="display: none;">
+            <div class="p-5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-800 mb-1">Unggah File Audio Lagu Anda Sendiri</label>
+                    <p class="text-xs text-stone-500 mb-3">
+                        Format didukung: <strong>MP3, WAV, M4A, OGG, AAC</strong>.
+                        Maksimal ukuran file: <strong>5 MB</strong> (dibatasi demi menghemat penyimpanan &amp; kenyamanan kuota tamu).
+                    </p>
+                    <input type="file"
+                           name="music_file"
+                           accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/m4a,audio/aac"
+                           class="block w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    @error('music_file')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                @if($couple->music_file)
+                <div class="pt-3 border-t border-stone-200 flex items-center justify-between gap-2">
+                    <span class="text-xs text-emerald-700 font-medium">✓ File audio kustom saat ini tersimpan</span>
+                    <label class="flex items-center gap-1.5 text-xs text-rose-600 cursor-pointer">
+                        <input type="checkbox" name="remove_music" value="1" class="rounded text-rose-600">
+                        <span>Hapus File Audio Kustom</span>
+                    </label>
+                </div>
+                @endif
+            </div>
+        </div>
+
     </div>
     @endif
 

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         // Seed templates first
         $this->call(TemplateSeeder::class);
+        $this->call(MusicTrackSeeder::class);
 
         // Create admin account
         User::firstOrCreate(

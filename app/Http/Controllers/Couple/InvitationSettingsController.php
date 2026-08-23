@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Couple;
 
 use App\Http\Controllers\Controller;
 use App\Models\Couple;
+use App\Models\MusicTrack;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,12 +18,13 @@ class InvitationSettingsController extends Controller
      */
     public function edit(Couple $couple): View
     {
-        $couple->load(['template', 'theme', 'events', 'galleryPhotos', 'giftAccounts']);
+        $couple->load(['template', 'theme', 'events', 'galleryPhotos', 'giftAccounts', 'musicTrack']);
 
         $availableSections = Couple::defaultSections();
         $currentConfig = $couple->sections_config ?? $availableSections;
+        $musicTracks = MusicTrack::active()->get();
 
-        return view('couple.invitation-settings', compact('couple', 'availableSections', 'currentConfig'));
+        return view('couple.invitation-settings', compact('couple', 'availableSections', 'currentConfig', 'musicTracks'));
     }
 
     /**
@@ -51,7 +53,10 @@ class InvitationSettingsController extends Controller
 
             'wedding_date' => ['nullable', 'date'],
             'story' => ['nullable', 'string', 'max:5000'],
-            'music_url' => ['nullable', 'url', 'max:500'],
+            'music_mode' => ['nullable', 'string', 'in:library,custom,none'],
+            'music_track_id' => ['nullable', 'exists:music_tracks,id'],
+            'music_file' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac', 'max:5120'], // 5MB upload cap to conserve server storage
+            'remove_music' => ['nullable', 'boolean'],
             'venue_name' => ['nullable', 'string', 'max:255'],
             'venue_address' => ['nullable', 'string', 'max:1000'],
             'venue_lat' => ['nullable', 'numeric', 'between:-90,90'],
@@ -131,6 +136,34 @@ class InvitationSettingsController extends Controller
         $storyAllowed = (bool) ($currentConfig['story']['allowed'] ?? true);
         $musicAllowed = (bool) ($currentConfig['music']['allowed'] ?? true);
 
+        // Process Background Music (Library Track or Custom Upload)
+        $musicFilePath = $couple->music_file;
+        $musicTrackId = $couple->music_track_id;
+
+        if ($musicAllowed) {
+            if ($request->hasFile('music_file')) {
+                if ($couple->music_file && Storage::disk('public')->exists($couple->music_file)) {
+                    Storage::disk('public')->delete($couple->music_file);
+                }
+                $file = $request->file('music_file');
+                $filename = 'song_'.now()->timestamp.'.'.$file->getClientOriginalExtension();
+                $musicFilePath = $file->storeAs("couples/{$couple->id}/music", $filename, 'public');
+                $musicTrackId = null;
+            } elseif ($request->filled('music_track_id')) {
+                if ($couple->music_file && Storage::disk('public')->exists($couple->music_file)) {
+                    Storage::disk('public')->delete($couple->music_file);
+                }
+                $musicFilePath = null;
+                $musicTrackId = (int) $request->input('music_track_id');
+            } elseif ($request->boolean('remove_music') || $request->input('music_mode') === 'none') {
+                if ($couple->music_file && Storage::disk('public')->exists($couple->music_file)) {
+                    Storage::disk('public')->delete($couple->music_file);
+                }
+                $musicFilePath = null;
+                $musicTrackId = null;
+            }
+        }
+
         $couple->update([
             'bride_name' => $validated['bride_name'],
             'bride_nickname' => $validated['bride_nickname'] ?? null,
@@ -148,7 +181,8 @@ class InvitationSettingsController extends Controller
 
             'wedding_date' => $validated['wedding_date'] ?? null,
             'story' => $storyAllowed ? ($validated['story'] ?? null) : $couple->story,
-            'music_url' => $musicAllowed ? ($validated['music_url'] ?? null) : $couple->music_url,
+            'music_file' => $musicAllowed ? $musicFilePath : $couple->music_file,
+            'music_track_id' => $musicAllowed ? $musicTrackId : $couple->music_track_id,
             'venue_name' => $validated['venue_name'] ?? null,
             'venue_address' => $validated['venue_address'] ?? null,
             'venue_lat' => $validated['venue_lat'] ?? null,

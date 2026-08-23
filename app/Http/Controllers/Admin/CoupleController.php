@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Couple;
 use App\Models\CoupleTheme;
+use App\Models\MusicTrack;
 use App\Models\Template;
 use App\Models\User;
 use Carbon\Carbon;
@@ -74,8 +75,9 @@ class CoupleController extends Controller
     {
         $templates = Template::where('is_active', true)->get();
         $availableSections = Couple::defaultSections();
+        $musicTracks = MusicTrack::active()->get();
 
-        return view('admin.couples.create', compact('templates', 'availableSections'));
+        return view('admin.couples.create', compact('templates', 'availableSections', 'musicTracks'));
     }
 
     /**
@@ -99,6 +101,7 @@ class CoupleController extends Controller
             'wedding_date' => ['nullable', 'date'],
             'plan' => ['required', 'in:free,premium'],
             'template_id' => ['nullable', 'exists:templates,id'],
+            'music_track_id' => ['nullable', 'exists:music_tracks,id'],
             'subscription_duration' => ['required', 'in:30_days,6_months,1_year,lifetime'],
             'allowed_sections' => ['nullable', 'array'],
         ]);
@@ -137,6 +140,7 @@ class CoupleController extends Controller
             $couple = Couple::create([
                 'user_id' => $user->id,
                 'template_id' => $validated['template_id'] ?? Template::where('slug', 'elegant')->value('id'),
+                'music_track_id' => $validated['music_track_id'] ?? null,
                 'slug' => Str::slug($validated['slug']),
                 'bride_name' => $validated['bride_name'],
                 'bride_nickname' => $validated['bride_nickname'] ?? null,
@@ -174,12 +178,13 @@ class CoupleController extends Controller
      */
     public function edit(Couple $couple): View
     {
-        $couple->load(['user', 'template']);
+        $couple->load(['user', 'template', 'musicTrack']);
         $templates = Template::all();
         $availableSections = Couple::defaultSections();
         $currentConfig = $couple->sections_config ?? $availableSections;
+        $musicTracks = MusicTrack::active()->get();
 
-        return view('admin.couples.edit', compact('couple', 'templates', 'availableSections', 'currentConfig'));
+        return view('admin.couples.edit', compact('couple', 'templates', 'availableSections', 'currentConfig', 'musicTracks'));
     }
 
     /**
@@ -207,6 +212,7 @@ class CoupleController extends Controller
             'venue_address' => ['nullable', 'string'],
             'plan' => ['required', 'in:free,premium'],
             'template_id' => ['nullable', 'exists:templates,id'],
+            'music_track_id' => ['nullable', 'exists:music_tracks,id'],
             'subscription_expires_at' => ['nullable', 'date'],
             'is_active' => ['boolean'],
             'allowed_sections' => ['nullable', 'array'],
@@ -245,6 +251,7 @@ class CoupleController extends Controller
             // Update Couple
             $couple->update([
                 'template_id' => $validated['template_id'] ?? null,
+                'music_track_id' => $validated['music_track_id'] ?? null,
                 'slug' => Str::slug($validated['slug']),
                 'bride_name' => $validated['bride_name'],
                 'bride_nickname' => $validated['bride_nickname'] ?? null,

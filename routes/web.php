@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CoupleController as AdminCoupleController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GuestbookController as AdminGuestbookController;
 use App\Http\Controllers\Admin\ImpersonationController;
+use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Couple\DashboardController as CoupleDashboardController;
@@ -55,6 +56,10 @@ Route::prefix('admin')
         Route::post('templates/{template}/toggle-active', [AdminTemplateController::class, 'toggleActive'])->name('templates.toggle-active');
         Route::get('templates/{template}/preview', [AdminTemplateController::class, 'preview'])->name('templates.preview');
         Route::resource('templates', AdminTemplateController::class);
+
+        // Music Library Management
+        Route::post('music-tracks/{music_track}/toggle-active', [AdminMusicTrackController::class, 'toggleActive'])->name('music-tracks.toggle-active');
+        Route::resource('music-tracks', AdminMusicTrackController::class);
 
         // Global Guestbook Moderation
         Route::post('guestbook/{guestbook}/toggle-approval', [AdminGuestbookController::class, 'toggleApproval'])->name('guestbook.toggle-approval');

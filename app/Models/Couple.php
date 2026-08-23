@@ -35,6 +35,8 @@ use Illuminate\Support\Facades\Storage;
     'sections_config',
     'whatsapp_template',
     'music_url',
+    'music_file',
+    'music_track_id',
     'plan',
     'subscription_expires_at',
     'is_active',
@@ -64,6 +66,11 @@ class Couple extends Model
     public function template(): BelongsTo
     {
         return $this->belongsTo(Template::class);
+    }
+
+    public function musicTrack(): BelongsTo
+    {
+        return $this->belongsTo(MusicTrack::class);
     }
 
     public function theme(): HasOne
@@ -309,5 +316,41 @@ class Couple extends Model
     public function getCoverPhotoUrlAttribute(): ?string
     {
         return $this->getCouplePhotoUrlAttribute();
+    }
+
+    /**
+     * Get effective background music playback URL.
+     */
+    public function getMusicUrlAttribute(): ?string
+    {
+        if ($this->music_file) {
+            return Storage::disk('public')->url($this->music_file);
+        }
+
+        if ($this->music_track_id && $this->musicTrack) {
+            return $this->musicTrack->audio_url;
+        }
+
+        return $this->attributes['music_url'] ?? null;
+    }
+
+    /**
+     * Get descriptive title for the currently selected music track.
+     */
+    public function getMusicTitleAttribute(): ?string
+    {
+        if ($this->music_file) {
+            return 'Musik Kustom (File Unggahan Sendiri)';
+        }
+
+        if ($this->music_track_id && $this->musicTrack) {
+            return $this->musicTrack->title.($this->musicTrack->artist ? ' - '.$this->musicTrack->artist : '');
+        }
+
+        if (! empty($this->attributes['music_url'])) {
+            return 'Musik Eksternal';
+        }
+
+        return null;
     }
 }

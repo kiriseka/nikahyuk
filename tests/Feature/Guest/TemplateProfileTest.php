@@ -3,6 +3,7 @@
 namespace Tests\Feature\Guest;
 
 use App\Models\Couple;
+use App\Models\MusicTrack;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,5 +47,32 @@ class TemplateProfileTest extends TestCase
             $response->assertSee("dimas_{$slug}");
             $response->assertSee("couple_photo_{$slug}.webp");
         }
+    }
+
+    public function test_all_templates_render_audio_player_with_music_library_and_custom_file(): void
+    {
+        $template = Template::factory()->create(['slug' => 'sunda-blue', 'name' => 'Sunda Blue']);
+        $track = MusicTrack::factory()->create(['file_path' => 'music-library/romantic_sunda.mp3']);
+
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'music_track_id' => $track->id,
+        ]);
+
+        $response = $this->get(route('invite.show', $couple));
+        $response->assertOk();
+        $response->assertSee('romantic_sunda.mp3');
+
+        // Test with custom uploaded file
+        $couple->update([
+            'music_track_id' => null,
+            'music_file' => 'couples/1/music/custom_wedding.mp3',
+        ]);
+
+        $response2 = $this->get(route('invite.show', $couple));
+        $response2->assertOk();
+        $response2->assertSee('custom_wedding.mp3');
     }
 }

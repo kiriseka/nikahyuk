@@ -3,6 +3,7 @@
 namespace Tests\Feature\Couple;
 
 use App\Models\Couple;
+use App\Models\MusicTrack;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,6 +50,8 @@ class InvitationSettingsTest extends TestCase
         $groomFile = UploadedFile::fake()->image('groom.png', 600, 800);
         $coupleFile = UploadedFile::fake()->image('couple.webp', 1000, 1200);
 
+        $musicTrack = MusicTrack::factory()->create(['title' => 'Lagu Cinta']);
+
         $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
             'bride_name' => 'Siti Sarah Azhari, S.Kom',
             'bride_nickname' => 'Sarah',
@@ -70,7 +73,8 @@ class InvitationSettingsTest extends TestCase
             'venue_lat' => -6.219500,
             'venue_lng' => 106.800000,
             'story' => 'Ini adalah kisah cinta kami yang sangat indah.',
-            'music_url' => 'https://example.com/song.mp3',
+            'music_mode' => 'library',
+            'music_track_id' => $musicTrack->id,
             'sections' => [
                 'story' => '1',
                 'countdown' => '1',
@@ -114,7 +118,7 @@ class InvitationSettingsTest extends TestCase
         $this->assertSame('2026-11-20', $couple->wedding_date->format('Y-m-d'));
         $this->assertSame('Grand Ballroom Hotel Mulia', $couple->venue_name);
         $this->assertSame('Ini adalah kisah cinta kami yang sangat indah.', $couple->story);
-        $this->assertSame('https://example.com/song.mp3', $couple->music_url);
+        $this->assertSame($musicTrack->audio_url, $couple->music_url);
         $this->assertTrue($couple->hasSection('story'));
         $this->assertFalse($couple->hasSection('gallery'));
     }
@@ -249,5 +253,105 @@ class InvitationSettingsTest extends TestCase
         $this->assertFalse($couple->isSectionAllowed('story'));
         $this->assertFalse($couple->hasSection('story'));
         $this->assertTrue($couple->isSectionAllowed('gallery'));
+    }
+
+    public function test_couple_can_select_music_track_from_library(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'music_file' => null,
+            'music_track_id' => null,
+        ]);
+
+        $track = MusicTrack::factory()->create([
+            'title' => 'Romantic Symphony',
+            'artist' => 'Beethoven',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'music_mode' => 'library',
+            'music_track_id' => $track->id,
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertSame($track->id, $couple->music_track_id);
+        $this->assertNull($couple->music_file);
+        $this->assertSame($track->audio_url, $couple->music_url);
+    }
+
+    public function test_couple_can_upload_custom_music_file(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        $audioFile = UploadedFile::fake()->create('our_wedding_song.mp3', 2048, 'audio/mpeg');
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'music_mode' => 'custom',
+            'music_file' => $audioFile,
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertNotNull($couple->music_file);
+        $this->assertNull($couple->music_track_id);
+        Storage::disk('public')->assertExists($couple->music_file);
+        $this->assertSame(Storage::disk('public')->url($couple->music_file), $couple->music_url);
+    }
+
+    public function test_couple_cannot_upload_music_exceeding_size_limit(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        // 6MB file (limit is 5MB / 5120KB)
+        $largeAudioFile = UploadedFile::fake()->create('too_large.mp3', 6144, 'audio/mpeg');
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'music_file' => $largeAudioFile,
+        ]);
+
+        $response->assertSessionHasErrors('music_file');
+    }
+
+    public function test_couple_can_remove_music_file(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->couple()->create();
+        $filePath = 'couples/1/music/custom_song.mp3';
+        Storage::disk('public')->put($filePath, 'audio-data');
+
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'music_file' => $filePath,
+        ]);
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'remove_music' => '1',
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertNull($couple->music_file);
+        Storage::disk('public')->assertMissing($filePath);
     }
 }
