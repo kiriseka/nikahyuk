@@ -236,17 +236,87 @@ document.addEventListener('DOMContentLoaded', function() {
 @endif
 
 @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
-<section class="py-20 px-6" style="background-color: #1a1a2e;">
+<section class="py-20 px-6" style="background-color: #1a1a2e;"
+         x-data="{
+             lightboxOpen: false,
+             currentIndex: 0,
+             photos: [
+                 @foreach($couple->galleryPhotos as $photo)
+                 { url: '{{ $photo->url }}', caption: '{{ addslashes($photo->caption ?? '') }}' },
+                 @endforeach
+             ],
+             openLightbox(index) {
+                 this.currentIndex = index;
+                 this.lightboxOpen = true;
+             },
+             closeLightbox() {
+                 this.lightboxOpen = false;
+             },
+             next() {
+                 this.currentIndex = (this.currentIndex + 1) % this.photos.length;
+             },
+             prev() {
+                 this.currentIndex = (this.currentIndex - 1 + this.photos.length) % this.photos.length;
+             }
+         }">
     <div class="max-w-4xl mx-auto text-center">
         <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('gallery', 'Gallery') }}</p>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-            @foreach($couple->galleryPhotos as $photo)
-            <div class="overflow-hidden rounded-lg group">
+            @foreach($couple->galleryPhotos as $index => $photo)
+            <div @click="openLightbox({{ $index }})"
+                 class="overflow-hidden rounded-lg group cursor-pointer aspect-square bg-[#16213e] border border-white/10">
                 <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Photo' }}" loading="lazy"
-                     class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110">
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
             </div>
             @endforeach
         </div>
+    </div>
+
+    {{-- Lightbox Modal --}}
+    <div x-show="lightboxOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @keydown.escape.window="closeLightbox()"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+         style="display: none;">
+
+        <button type="button"
+                @click="closeLightbox()"
+                class="absolute top-4 right-4 text-white/80 hover:text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <button type="button"
+                @click.stop="prev()"
+                x-show="photos.length > 1"
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+
+        <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center">
+            <template x-if="photos.length > 0">
+                <img :src="photos[currentIndex].url"
+                     :alt="photos[currentIndex].caption || 'Photo'"
+                     class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl border border-white/20">
+            </template>
+        </div>
+
+        <button type="button"
+                @click.stop="next()"
+                x-show="photos.length > 1"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
     </div>
 </section>
 @endif

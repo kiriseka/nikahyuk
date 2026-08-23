@@ -3,6 +3,7 @@
 namespace Tests\Feature\Guest;
 
 use App\Models\Couple;
+use App\Models\GalleryPhoto;
 use App\Models\GiftAccount;
 use App\Models\Template;
 use App\Models\User;
@@ -176,5 +177,31 @@ class ModularInvitationTest extends TestCase
 
         $response->assertOk();
         $response->assertDontSee('Kutipan rahasia yang dinonaktifkan.');
+    }
+
+    public function test_gallery_photos_are_rendered_with_valid_urls_on_guest_page(): void
+    {
+        $template = Template::factory()->create(['slug' => 'serenity-blossom']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'sections_config' => [
+                'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto Prewedding'],
+            ],
+        ]);
+
+        $photo = GalleryPhoto::factory()->create([
+            'couple_id' => $couple->id,
+            'disk' => 'public',
+            'path' => "gallery/{$couple->id}/beautiful_photo.webp",
+            'caption' => 'Momen Indah Berdua',
+        ]);
+
+        $response = $this->get(route('invite.show', $couple));
+
+        $response->assertOk();
+        $response->assertSee($photo->url);
+        $response->assertSee('Momen Indah Berdua');
     }
 }

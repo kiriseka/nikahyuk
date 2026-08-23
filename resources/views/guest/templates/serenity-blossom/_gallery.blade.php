@@ -1,12 +1,25 @@
 {{-- ─── GALLERY SECTION ──────────────────────────────────────── --}}
 <section id="gallery" class="relative py-20 px-6 overflow-hidden"
          x-data="{
-             activePhoto: null,
-             openModal(url) {
-                 this.activePhoto = url;
+             lightboxOpen: false,
+             currentIndex: 0,
+             photos: [
+                 @foreach($couple->galleryPhotos as $p)
+                 { url: '{{ $p->url }}', caption: '{{ addslashes($p->caption ?? '') }}' },
+                 @endforeach
+             ],
+             openLightbox(index) {
+                 this.currentIndex = index;
+                 this.lightboxOpen = true;
              },
-             closeModal() {
-                 this.activePhoto = null;
+             closeLightbox() {
+                 this.lightboxOpen = false;
+             },
+             next() {
+                 this.currentIndex = (this.currentIndex + 1) % this.photos.length;
+             },
+             prev() {
+                 this.currentIndex = (this.currentIndex - 1 + this.photos.length) % this.photos.length;
              }
          }">
 
@@ -26,11 +39,12 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             @foreach($couple->galleryPhotos as $index => $photo)
             <div data-aos="zoom-in" data-aos-delay="{{ ($index % 6) * 100 }}"
-                 @click="openModal('{{ $photo->photo_url }}')"
+                 @click="openLightbox({{ $index }})"
                  class="group relative aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-[#fdf2f5] border border-white/80 shadow-md cursor-pointer transform hover:scale-[1.03] transition-all duration-300">
                 
-                <img src="{{ $photo->photo_url }}"
+                <img src="{{ $photo->url }}"
                      alt="{{ $photo->caption ?? 'Galeri Foto' }}"
+                     loading="lazy"
                      class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
 
                 <div class="absolute inset-0 bg-gradient-to-t from-[#223547]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3 text-left">
@@ -55,26 +69,63 @@
     </div>
 
     {{-- Lightbox Modal --}}
-    <div x-show="activePhoto"
+    <div x-show="lightboxOpen"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         @click.self="closeModal()"
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+         @keydown.escape.window="closeLightbox()"
+         @keydown.right.window="next()"
+         @keydown.left.window="prev()"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
          style="display: none;">
         
-        <div class="relative max-w-2xl w-full max-h-[90vh] flex flex-col items-center">
-            <button @click="closeModal()"
-                    class="absolute -top-10 right-0 text-white hover:text-pink-300 text-sm font-semibold flex items-center gap-1 cursor-pointer">
-                <span>Tutup</span>
-                <span class="text-lg">✕</span>
-            </button>
-            
-            <img :src="activePhoto" alt="Preview Foto"
-                 class="max-w-full max-h-[80vh] object-contain rounded-2xl border-2 border-white/30 shadow-2xl">
+        {{-- Close Button --}}
+        <button type="button"
+                @click="closeLightbox()"
+                class="absolute top-4 right-4 z-50 text-white/90 hover:text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
+                title="Tutup">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        {{-- Prev Button --}}
+        <button type="button"
+                @click="prev()"
+                x-show="photos.length > 1"
+                class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-50 text-white/90 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
+                title="Foto Sebelumnya">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+
+        {{-- Next Button --}}
+        <button type="button"
+                @click="next()"
+                x-show="photos.length > 1"
+                class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-50 text-white/90 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
+                title="Foto Selanjutnya">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+
+        {{-- Modal Image Container --}}
+        <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center justify-center p-2"
+             @click.away="closeLightbox()">
+            <template x-if="photos.length > 0">
+                <img :src="photos[currentIndex].url"
+                     :alt="photos[currentIndex].caption || 'Foto Galeri'"
+                     class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-2 border-white/20">
+            </template>
+            <p class="text-xs text-white/80 mt-3 font-mono" x-text="(currentIndex + 1) + ' / ' + photos.length"></p>
+            <template x-if="photos[currentIndex]?.caption">
+                <p class="text-xs text-stone-200 mt-1 italic text-center max-w-md" x-text="photos[currentIndex].caption"></p>
+            </template>
         </div>
     </div>
 

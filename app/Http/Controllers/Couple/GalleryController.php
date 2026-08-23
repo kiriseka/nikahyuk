@@ -29,18 +29,31 @@ class GalleryController extends Controller
     public function store(Request $request, Couple $couple): RedirectResponse
     {
         $request->validate([
-            'photos' => ['required', 'array', 'max:20'],
-            'photos.*' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:10240'],
+            'photos' => ['required', 'array', 'min:1', 'max:20'],
+            'photos.*' => ['required', 'image', 'mimes:jpeg,jpg,png,webp,heic,heif', 'max:10240'],
+        ], [
+            'photos.required' => 'Pilih minimal satu foto untuk diunggah.',
+            'photos.array' => 'Format data foto tidak valid.',
+            'photos.max' => 'Maksimal 20 foto yang dapat diunggah dalam satu kali proses.',
+            'photos.*.image' => 'File yang dipilih harus berupa gambar valid.',
+            'photos.*.mimes' => 'Format file foto harus berupa JPEG, JPG, PNG, atau WebP.',
+            'photos.*.max' => 'Ukuran setiap foto maksimal 10MB.',
         ]);
 
         $sortBase = $couple->galleryPhotos()->max('sort_order') ?? 0;
+        $uploadedCount = 0;
 
         foreach ($request->file('photos') as $index => $file) {
+            if (! $file->isValid()) {
+                continue;
+            }
+
             $compressed = Image::decode($file)
                 ->scaleDown(width: 1920)
                 ->encodeUsingFileExtension('webp', quality: 80);
 
-            $path = "gallery/{$couple->id}/".now()->timestamp."_{$index}.webp";
+            $filename = now()->timestamp.'_'.uniqid()."_{$index}.webp";
+            $path = "gallery/{$couple->id}/{$filename}";
             Storage::disk('public')->put($path, (string) $compressed);
 
             $couple->galleryPhotos()->create([
@@ -48,10 +61,12 @@ class GalleryController extends Controller
                 'path' => $path,
                 'sort_order' => $sortBase + $index + 1,
             ]);
+
+            $uploadedCount++;
         }
 
         return redirect()->route('couple.gallery.index', $couple)
-            ->with('success', 'Foto berhasil diunggah.');
+            ->with('success', "{$uploadedCount} foto pre-wedding berhasil diunggah dan disimpan.");
     }
 
     /**
@@ -61,10 +76,13 @@ class GalleryController extends Controller
     {
         abort_unless($galleryPhoto->couple_id === $couple->id, 404);
 
-        Storage::disk($galleryPhoto->disk)->delete($galleryPhoto->path);
+        if (Storage::disk($galleryPhoto->disk)->exists($galleryPhoto->path)) {
+            Storage::disk($galleryPhoto->disk)->delete($galleryPhoto->path);
+        }
+
         $galleryPhoto->delete();
 
         return redirect()->route('couple.gallery.index', $couple)
-            ->with('success', 'Foto berhasil dihapus.');
+            ->with('success', 'Foto pre-wedding berhasil dihapus.');
     }
 }

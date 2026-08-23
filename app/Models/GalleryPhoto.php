@@ -27,4 +27,12 @@ class GalleryPhoto extends Model
     {
         return Storage::disk($this->disk)->url($this->path);
     }
+
+    /**
+     * Alias for getUrlAttribute for template compatibility.
+     */
+    public function getPhotoUrlAttribute(): string
+    {
+        return $this->getUrlAttribute();
+    }
 }
