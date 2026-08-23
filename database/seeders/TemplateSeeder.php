@@ -34,6 +34,13 @@ class TemplateSeeder extends Seeder
                 'preview_image_path' => null,
                 'is_active' => true,
             ],
+            [
+                'name' => 'Sunda Blue',
+                'slug' => 'sunda-blue',
+                'description' => 'Tradisional Sunda bernuansa Megamendung biru anggun. Dilengkapi ornamen gebyok kayu, animasi kupu-kupu 3D, cover amplop interaktif, dan floating dock navigation.',
+                'preview_image_path' => null,
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {

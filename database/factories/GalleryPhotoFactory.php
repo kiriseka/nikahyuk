@@ -18,7 +18,10 @@ class GalleryPhotoFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'disk' => 'public',
+            'path' => 'photos/test.jpg',
+            'caption' => fake()->sentence(3),
+            'sort_order' => 0,
         ];
     }
 }
