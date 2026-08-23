@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-stone-100/60">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@yield('title', 'Dashboard') — NikahYuk</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @livewireStyles
+</head>
+<body class="h-full text-stone-800 antialiased selection:bg-stone-800 selection:text-white"
+      style="font-family: 'Instrument Sans', sans-serif;"
+      x-data="{ mobileMenuOpen: false, moreMenuOpen: false }">
+
+<div class="min-h-full flex flex-col">
+
+    {{-- Top Navbar --}}
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between">
+        {{-- Left: Mobile menu toggle + Brand --}}
+        <div class="flex items-center gap-3">
+            <button @click="mobileMenuOpen = true"
+                    type="button"
+                    class="md:hidden p-2 -ml-1 text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition-colors"
+                    aria-label="Buka Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+
+            <a href="{{ route('couple.dashboard', $couple) }}" class="flex items-center gap-2">
+                <span class="text-xl sm:text-2xl font-light tracking-wider text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
+                    NikahYuk
+                </span>
+                <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
+                    Couple Portal
+                </span>
+            </a>
+        </div>
+
+        {{-- Center/Right: Couple Label & Action Buttons --}}
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="hidden lg:flex items-center text-xs text-stone-500 font-medium bg-stone-50 px-3 py-1.5 rounded-full border border-stone-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span>
+                {{ $couple->bride_name }} & {{ $couple->groom_name }}
+            </div>
+
+            <a href="{{ route('invite.show', $couple) }}" target="_blank" rel="noopener"
+               class="text-xs font-medium text-stone-700 hover:text-stone-900 bg-stone-100 hover:bg-stone-200/80 border border-stone-200 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-xs">
+                <span>Lihat Undangan</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+            </a>
+
+            <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
+                @csrf
+                <button type="submit" class="text-xs text-stone-500 hover:text-red-600 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors font-medium">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <div class="flex flex-1 relative">
+
+        {{-- Desktop Sidebar --}}
+        <aside class="hidden md:flex flex-col w-64 bg-white border-r border-stone-200/80 p-5 gap-1 shrink-0 sticky top-[57px] h-[calc(100vh-57px)]">
+            <div class="px-3 py-2 mb-3 bg-stone-50 rounded-xl border border-stone-200/60">
+                <p class="text-[11px] text-stone-400 font-medium uppercase tracking-wider">Pasangan Pengantin</p>
+                <p class="text-sm font-semibold text-stone-800 truncate mt-0.5" style="font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;">
+                    {{ $couple->bride_name }} & {{ $couple->groom_name }}
+                </p>
+                <p class="text-[11px] text-stone-500 mt-0.5 truncate">
+                    nikahyuk.my.id/{{ $couple->slug }}
+                </p>
+            </div>
+
+            @php
+                $navItems = [
+                    ['route' => 'couple.dashboard', 'label' => 'Ringkasan', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                    ['route' => 'couple.guests.index', 'label' => 'Daftar Tamu & RSVP', 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z'],
+                    ['route' => 'couple.events.index', 'label' => 'Jadwal Acara', 'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                    ['route' => 'couple.gallery.index', 'label' => 'Galeri Foto', 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                    ['route' => 'couple.gift-accounts.index', 'label' => 'Rekening & Hadiah', 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
+                    ['route' => 'couple.theme.edit', 'label' => 'Desain & Tema', 'icon' => 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01'],
+                ];
+            @endphp
+
+            <nav class="space-y-1">
+                @foreach($navItems as $item)
+                @php $isActive = request()->routeIs($item['route'].'*'); @endphp
+                <a href="{{ route($item['route'], $couple) }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all {{ $isActive ? 'bg-stone-900 text-white shadow-sm' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 {{ $isActive ? 'text-white' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $item['icon'] }}"/>
+                    </svg>
+                    <span>{{ $item['label'] }}</span>
+                </a>
+                @endforeach
+            </nav>
+
+            <div class="mt-auto pt-4 border-t border-stone-100">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs text-stone-500 hover:text-red-600 hover:bg-red-50 transition-colors font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        <span>Keluar Akun</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- Mobile Drawer Slide-over --}}
+        <div x-show="mobileMenuOpen"
+             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs md:hidden"
+             style="display: none;">
+            
+            <div @click.away="mobileMenuOpen = false"
+                 class="fixed inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl p-6 flex flex-col justify-between">
+                
+                <div>
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-stone-100">
+                        <span class="text-xl font-light tracking-widest text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
+                            NikahYuk
+                        </span>
+                        <button @click="mobileMenuOpen = false" class="p-2 text-stone-400 hover:text-stone-700 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-stone-50 rounded-xl border border-stone-200">
+                        <p class="text-[11px] text-stone-400 font-medium uppercase tracking-wider">Mempelai</p>
+                        <p class="text-sm font-semibold text-stone-800 mt-0.5">
+                            {{ $couple->bride_name }} & {{ $couple->groom_name }}
+                        </p>
+                    </div>
+
+                    <nav class="space-y-1.5">
+                        @foreach($navItems as $item)
+                        @php $isActive = request()->routeIs($item['route'].'*'); @endphp
+                        <a href="{{ route($item['route'], $couple) }}"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors {{ $isActive ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100' }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 {{ $isActive ? 'text-white' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $item['icon'] }}"/>
+                            </svg>
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                        @endforeach
+                    </nav>
+                </div>
+
+                <div class="pt-4 border-t border-stone-100 space-y-2">
+                    <a href="{{ route('invite.show', $couple) }}" target="_blank"
+                       class="w-full flex items-center justify-center gap-2 py-3 bg-stone-100 text-stone-700 text-xs font-semibold rounded-xl hover:bg-stone-200 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        Buka Undangan Tamu
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="w-full py-2.5 text-center text-xs text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors">
+                            Keluar dari Akun
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        {{-- Main content area --}}
+        <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-6 md:py-8 pb-28 md:pb-12">
+            {{-- Flash Messages --}}
+            @if(session('success'))
+            <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs sm:text-sm text-emerald-800 flex items-start gap-3 shadow-xs animate-fadeIn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div class="flex-1 font-medium">{{ session('success') }}</div>
+            </div>
+            @endif
+
+            @yield('dashboard-content')
+        </main>
+    </div>
+
+    {{-- Mobile Bottom Navigation Bar (App-like feel) --}}
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200/90 px-2 py-2 flex items-center justify-around shadow-lg">
+        <a href="{{ route('couple.dashboard', $couple) }}"
+           class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium transition-colors {{ request()->routeIs('couple.dashboard') ? 'text-stone-900 font-bold' : 'text-stone-400 hover:text-stone-700' }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 {{ request()->routeIs('couple.dashboard') ? 'text-stone-900 stroke-[2.2]' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            <span>Ringkasan</span>
+        </a>
+
+        <a href="{{ route('couple.guests.index', $couple) }}"
+           class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium transition-colors {{ request()->routeIs('couple.guests.*') ? 'text-stone-900 font-bold' : 'text-stone-400 hover:text-stone-700' }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 {{ request()->routeIs('couple.guests.*') ? 'text-stone-900 stroke-[2.2]' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span>Tamu</span>
+        </a>
+
+        <a href="{{ route('couple.events.index', $couple) }}"
+           class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium transition-colors {{ request()->routeIs('couple.events.*') ? 'text-stone-900 font-bold' : 'text-stone-400 hover:text-stone-700' }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 {{ request()->routeIs('couple.events.*') ? 'text-stone-900 stroke-[2.2]' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>Acara</span>
+        </a>
+
+        <a href="{{ route('couple.gallery.index', $couple) }}"
+           class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium transition-colors {{ request()->routeIs('couple.gallery.*') ? 'text-stone-900 font-bold' : 'text-stone-400 hover:text-stone-700' }}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 {{ request()->routeIs('couple.gallery.*') ? 'text-stone-900 stroke-[2.2]' : 'text-stone-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>Galeri</span>
+        </a>
+
+        <button @click="mobileMenuOpen = true"
+                type="button"
+                class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium text-stone-400 hover:text-stone-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <span>Menu</span>
+        </button>
+    </nav>
+</div>
+
+@livewireScripts
+</body>
+</html>

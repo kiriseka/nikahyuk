@@ -1,0 +1,82 @@
+<section class="relative min-h-screen flex flex-col items-center justify-center text-center overflow-hidden"
+         style="background-color: var(--c-secondary);">
+
+    {{-- Decorative floral corner ornaments --}}
+    <div class="absolute top-0 left-0 w-40 h-40 opacity-20 pointer-events-none" aria-hidden="true">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="currentColor" stroke-width="1.5" class="text-primary"/>
+            <circle cx="100" cy="0" r="3" fill="currentColor" class="text-primary"/>
+            <circle cx="0" cy="100" r="3" fill="currentColor" class="text-primary"/>
+        </svg>
+    </div>
+    <div class="absolute top-0 right-0 w-40 h-40 opacity-20 pointer-events-none rotate-90" aria-hidden="true">
+        <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="currentColor" stroke-width="1.5" class="text-primary"/>
+        </svg>
+    </div>
+
+    <div class="relative z-10 px-6 py-20 max-w-lg mx-auto">
+        {{-- Guest greeting --}}
+        @if($guestName)
+        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-6 opacity-70" style="color: var(--c-accent);">
+            Kepada Yth.
+        </p>
+        <p class="font-invitation text-2xl italic mb-8" style="color: var(--c-primary);">
+            {{ $guestName }}
+        </p>
+        @endif
+
+        {{-- Bismillah / Opening --}}
+        <p class="font-sans text-xs tracking-[0.25em] uppercase mb-8 opacity-60" style="color: var(--c-accent);">
+            Bismillahirrahmanirrahim
+        </p>
+
+        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-70" style="color: var(--c-accent);">
+            We joyfully invite you to the wedding of
+        </p>
+
+        {{-- Bride & Groom names --}}
+        <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-3" style="color: var(--c-charcoal, #2d2d2d);">
+            {{ $couple->bride_name }}
+        </h1>
+        <div class="flex items-center justify-center gap-4 my-3">
+            <div class="h-px w-16" style="background-color: var(--c-primary); opacity: 0.5;"></div>
+            <span class="font-invitation text-2xl italic" style="color: var(--c-primary);">&amp;</span>
+            <div class="h-px w-16" style="background-color: var(--c-primary); opacity: 0.5;"></div>
+        </div>
+        <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-10" style="color: var(--c-charcoal, #2d2d2d);">
+            {{ $couple->groom_name }}
+        </h1>
+
+        {{-- Date --}}
+        @if($couple->wedding_date)
+        <div class="inline-block border rounded-sm px-8 py-4 mb-10" style="border-color: var(--c-primary); opacity: 0.9;">
+            <p class="font-sans text-xs tracking-[0.3em] uppercase mb-1 opacity-60" style="color: var(--c-accent);">
+                {{ $couple->wedding_date->translatedFormat('l') }}
+            </p>
+            <p class="font-invitation text-2xl" style="color: var(--c-primary);">
+                {{ $couple->wedding_date->translatedFormat('d F Y') }}
+            </p>
+        </div>
+        @endif
+
+        {{-- Venue --}}
+        @if($couple->venue_name)
+        <p class="font-sans text-sm opacity-70" style="color: var(--c-accent);">
+            {{ $couple->venue_name }}
+        </p>
+        @if($couple->venue_address)
+        <p class="font-sans text-xs mt-1 opacity-50" style="color: var(--c-accent);">
+            {{ $couple->venue_address }}
+        </p>
+        @endif
+        @endif
+
+        {{-- Scroll cue --}}
+        <div class="mt-16 flex flex-col items-center gap-2 animate-bounce opacity-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--c-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </div>
+    </div>
+</section>

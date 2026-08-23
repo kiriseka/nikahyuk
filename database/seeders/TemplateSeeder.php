@@ -1,0 +1,43 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Template;
+use Illuminate\Database\Seeder;
+
+class TemplateSeeder extends Seeder
+{
+    /**
+     * Seed the 3 built-in invitation templates.
+     */
+    public function run(): void
+    {
+        $templates = [
+            [
+                'name' => 'Elegant',
+                'slug' => 'elegant',
+                'description' => 'Mewah dan klasik. Warna emas & krem, font Cormorant Garamond. Cocok untuk pernikahan formal.',
+                'preview_image_path' => null,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Modern',
+                'slug' => 'modern',
+                'description' => 'Kontemporer dan berani. Dark navy dengan aksen merah koral. Cocok untuk pasangan modern.',
+                'preview_image_path' => null,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Rustic',
+                'slug' => 'rustic',
+                'description' => 'Hangat dan natural. Warna perkamen coklat, font IM Fell English. Cocok untuk nuansa pedesaan.',
+                'preview_image_path' => null,
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($templates as $template) {
+            Template::firstOrCreate(['slug' => $template['slug']], $template);
+        }
+    }
+}

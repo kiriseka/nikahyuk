@@ -1,0 +1,300 @@
+@extends('couple.layouts.dashboard')
+@section('title', 'Daftar Tamu & RSVP')
+
+@section('dashboard-content')
+
+{{-- Header & Primary Actions --}}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
+            Daftar Tamu & RSVP
+        </h1>
+        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+            Total {{ $stats['total'] }} tamu · {{ $stats['attending'] }} konfirmasi hadir ({{ $stats['headcount'] }} pax)
+        </p>
+    </div>
+
+    {{-- Action Buttons --}}
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('couple.guests.create', $couple) }}"
+           class="flex-1 sm:flex-none justify-center px-4 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ Tambah Tamu</span>
+        </a>
+
+        <a href="{{ route('couple.guests.import', $couple) }}"
+           class="px-3 py-2.5 bg-white border border-stone-200 text-stone-700 rounded-xl text-xs font-medium hover:bg-stone-50 transition-colors flex items-center gap-1.5 shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l4-4m0 0l4 4m-4-4v12"/>
+            </svg>
+            <span>Impor Excel</span>
+        </a>
+
+        <a href="{{ route('couple.guests.export', $couple) }}"
+           class="px-3 py-2.5 bg-emerald-50 border border-emerald-300/80 text-emerald-800 rounded-xl text-xs font-semibold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 shadow-xs"
+           title="Download data tamu dalam file Excel">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Export (.xlsx)</span>
+        </a>
+    </div>
+</div>
+
+{{-- Quick Filter Pills (Mobile friendly swipeable) --}}
+<div class="flex items-center gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
+    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'search' => request('search')]) }}"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ !request('status') ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+        Semua ({{ $stats['total'] }})
+    </a>
+    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'attending', 'search' => request('search')]) }}"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'attending' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+        Hadir ({{ $stats['attending'] }})
+    </a>
+    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'pending', 'search' => request('search')]) }}"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+        Menunggu ({{ $stats['pending'] }})
+    </a>
+    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'declined', 'search' => request('search')]) }}"
+       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'declined' ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+        Tidak Hadir ({{ $stats['declined'] }})
+    </a>
+</div>
+
+{{-- Search Input --}}
+<div class="bg-white p-3 sm:p-4 rounded-xl border border-stone-200/80 shadow-xs mb-5">
+    <form method="GET" action="{{ route('couple.guests.index', $couple) }}" class="flex items-center gap-2">
+        @if(request('status'))
+            <input type="hidden" name="status" value="{{ request('status') }}">
+        @endif
+        <div class="relative flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" name="search" value="{{ request('search') }}"
+                   placeholder="Cari nama tamu atau nomor HP..."
+                   class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200/90 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-stone-500 transition-colors">
+        </div>
+        <button type="submit" class="px-4 py-2 bg-stone-800 text-white rounded-lg text-xs font-medium hover:bg-stone-700 transition-colors">
+            Cari
+        </button>
+        @if(request('search') || request('status'))
+        <a href="{{ route('couple.guests.index', $couple) }}" class="px-2 py-2 text-stone-400 hover:text-stone-700 text-xs">
+            Reset
+        </a>
+        @endif
+    </form>
+</div>
+
+{{-- Guests Container (Mobile Cards + Desktop Table) --}}
+@if($guests->isNotEmpty())
+
+    {{-- 1. Mobile Cards View (< md) --}}
+    <div class="md:hidden space-y-3">
+        @foreach($guests as $guest)
+        @php
+            $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 'to' => $guest->name]);
+        @endphp
+        <div class="bg-white rounded-xl border border-stone-200/80 p-4 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-stone-900">{{ $guest->name }}</h2>
+                    <p class="text-xs text-stone-400 mt-0.5 font-mono">
+                        {{ $guest->phone ? $guest->phone : 'Tanpa nomor HP' }}
+                    </p>
+                </div>
+
+                {{-- Status Badge --}}
+                <div>
+                    @if($guest->rsvp_status === 'attending')
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            ✓ Hadir ({{ $guest->party_size }} pax)
+                        </span>
+                    @elseif($guest->rsvp_status === 'declined')
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
+                            ✕ Tidak Hadir
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            ⏳ Menunggu
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            @if($guest->dietary_notes)
+            <div class="text-[11px] text-stone-600 bg-stone-50 px-2.5 py-1.5 rounded-lg border border-stone-100">
+                🍽 {{ $guest->dietary_notes }}
+            </div>
+            @endif
+
+            {{-- Mobile Action Buttons Bar --}}
+            <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    {{-- Copy Link --}}
+                    <button onclick="navigator.clipboard.writeText('{{ $guestInviteUrl }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Link', 2000); })"
+                            class="px-2.5 py-1.5 text-[11px] font-medium bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 transition-colors">
+                        Salin Link
+                    </button>
+
+                    {{-- WhatsApp --}}
+                    @if($guest->phone)
+                    <a href="{{ $guest->whatsapp_link }}" target="_blank" rel="noopener"
+                       class="px-3 py-1.5 text-[11px] font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-1">
+                        <span>WA</span>
+                    </a>
+                    @else
+                    @php
+                        $waShareGeneric = "https://api.whatsapp.com/send?text=" . urlencode("Halo {$guest->name}, kami mengundang Anda ke pernikahan kami 💍\n{$guestInviteUrl}");
+                    @endphp
+                    <a href="{{ $waShareGeneric }}" target="_blank" rel="noopener"
+                       class="px-2.5 py-1.5 text-[11px] font-medium border border-emerald-300 text-emerald-700 rounded-lg hover:bg-emerald-50 transition-colors">
+                        Kirim WA
+                    </a>
+                    @endif
+                </div>
+
+                {{-- Edit & Delete --}}
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('couple.guests.edit', [$couple, $guest]) }}"
+                       class="text-xs text-stone-500 hover:text-stone-900 font-medium">
+                        Edit
+                    </a>
+                    <form method="POST" action="{{ route('couple.guests.destroy', [$couple, $guest]) }}"
+                          onsubmit="return confirm('Hapus tamu {{ addslashes($guest->name) }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-xs text-red-500 hover:text-red-700 font-medium">
+                            Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+
+    {{-- 2. Desktop Table View (>= md) --}}
+    <div class="hidden md:block bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-xs">
+        <table class="w-full text-xs text-left">
+            <thead>
+                <tr class="border-b border-stone-200/80 bg-stone-50/70 text-stone-500 uppercase tracking-wider font-medium">
+                    <th class="px-5 py-3.5">Nama Tamu</th>
+                    <th class="px-5 py-3.5">Status RSVP</th>
+                    <th class="px-5 py-3.5">Pax</th>
+                    <th class="px-5 py-3.5">Link Undangan & WA</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+                @foreach($guests as $guest)
+                @php
+                    $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 'to' => $guest->name]);
+                @endphp
+                <tr class="hover:bg-stone-50/60 transition-colors">
+                    <td class="px-5 py-4">
+                        <p class="font-semibold text-stone-900 text-sm">{{ $guest->name }}</p>
+                        @if($guest->phone)
+                        <p class="text-stone-400 mt-0.5 font-mono text-[11px]">{{ $guest->phone }}</p>
+                        @endif
+                        @if($guest->dietary_notes)
+                        <p class="text-stone-500 mt-1 italic text-[11px]">🍽 {{ $guest->dietary_notes }}</p>
+                        @endif
+                    </td>
+                    <td class="px-5 py-4">
+                        @if($guest->rsvp_status === 'attending')
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                ✓ Hadir ({{ $guest->party_size }} pax)
+                            </span>
+                        @elseif($guest->rsvp_status === 'declined')
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                ✕ Tidak Hadir
+                            </span>
+                        @else
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                ⏳ Menunggu
+                            </span>
+                        @endif
+                    </td>
+                    <td class="px-5 py-4 font-semibold text-stone-700">
+                        {{ $guest->party_size }}
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="flex items-center gap-2">
+                            <button onclick="navigator.clipboard.writeText('{{ $guestInviteUrl }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Link', 2000); })"
+                                    class="px-2.5 py-1 text-[11px] font-medium border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-100 transition-colors">
+                                Salin Link
+                            </button>
+
+                            @if($guest->phone)
+                            <a href="{{ $guest->whatsapp_link }}" target="_blank" rel="noopener"
+                               class="px-2.5 py-1 text-[11px] font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-1">
+                                <span>WA</span>
+                            </a>
+                            @else
+                            @php
+                                $waShareGeneric = "https://api.whatsapp.com/send?text=" . urlencode("Halo {$guest->name}, kami mengundang Anda ke pernikahan kami 💍\n{$guestInviteUrl}");
+                            @endphp
+                            <a href="{{ $waShareGeneric }}" target="_blank" rel="noopener"
+                               class="px-2.5 py-1 text-[11px] font-medium border border-emerald-300 text-emerald-700 rounded-lg hover:bg-emerald-50 transition-colors"
+                               title="Bagikan via WhatsApp">
+                                Share WA
+                            </a>
+                            @endif
+                        </div>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <div class="flex items-center justify-end gap-3">
+                            <a href="{{ route('couple.guests.edit', [$couple, $guest]) }}"
+                               class="text-stone-500 hover:text-stone-900 font-medium">
+                                Edit
+                            </a>
+                            <form method="POST" action="{{ route('couple.guests.destroy', [$couple, $guest]) }}"
+                                  onsubmit="return confirm('Hapus tamu {{ addslashes($guest->name) }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-500 hover:text-red-700 font-medium">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    {{-- Pagination --}}
+    @if($guests->hasPages())
+    <div class="mt-4">
+        {{ $guests->links() }}
+    </div>
+    @endif
+
+@else
+    {{-- Empty State --}}
+    <div class="bg-white rounded-2xl border border-stone-200/80 p-8 sm:p-12 text-center text-stone-500 shadow-xs">
+        <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3 text-xl">
+            👥
+        </div>
+        <h3 class="text-base font-semibold text-stone-800">Belum Ada Tamu Terdaftar</h3>
+        <p class="text-xs text-stone-400 max-w-sm mx-auto mt-1 mb-6">
+            Mulai tambahkan tamu undangan atau impor dari file Excel untuk membagikan link undangan digital Anda.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="{{ route('couple.guests.create', $couple) }}"
+               class="w-full sm:w-auto px-5 py-2.5 bg-stone-900 text-white rounded-xl text-xs font-semibold hover:bg-stone-800 transition-colors">
+                + Tambah Tamu
+            </a>
+            <a href="{{ route('couple.guests.import', $couple) }}"
+               class="w-full sm:w-auto px-5 py-2.5 bg-white border border-stone-200 text-stone-700 rounded-xl text-xs font-medium hover:bg-stone-50 transition-colors">
+                Impor Masal (.xlsx)
+            </a>
+        </div>
+    </div>
+@endif
+
+@endsection
