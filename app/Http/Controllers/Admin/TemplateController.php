@@ -227,18 +227,17 @@ class TemplateController extends Controller
         ]);
         $demoCouple->setRelation('giftAccounts', $giftAccounts);
 
-        $guestbookMessages = collect([
-            new GuestbookMessage([
-                'guest_name' => 'Keluarga Besar Ridwan',
-                'message' => 'Selamat menempuh hidup baru untuk Adinda & Dimas! Semoga sakinah, mawaddah, warahmah.',
-                'created_at' => now()->subHours(2),
-            ]),
-            new GuestbookMessage([
-                'guest_name' => 'Sahabat SMA 28',
-                'message' => 'Lancar sampai hari H yaa bro Dimas & Adinda! Happy wedding!',
-                'created_at' => now()->subHours(5),
-            ]),
+        $msg1 = (new GuestbookMessage)->forceFill([
+            'guest_name' => 'Keluarga Besar Ridwan',
+            'message' => 'Selamat menempuh hidup baru untuk Adinda & Dimas! Semoga sakinah, mawaddah, warahmah.',
+            'created_at' => now()->subHours(2),
         ]);
+        $msg2 = (new GuestbookMessage)->forceFill([
+            'guest_name' => 'Sahabat SMA 28',
+            'message' => 'Lancar sampai hari H yaa bro Dimas & Adinda! Happy wedding!',
+            'created_at' => now()->subHours(5),
+        ]);
+        $guestbookMessages = collect([$msg1, $msg2]);
         $demoCouple->setRelation('guestbookMessages', $guestbookMessages);
         $demoCouple->setRelation('galleryPhotos', collect([]));
 

@@ -53,11 +53,19 @@ class GuestbookWall extends Component
 
     public function render(): View
     {
-        $messages = GuestbookMessage::where('couple_id', $this->couple->id)
-            ->where('is_approved', true)
-            ->latest()
-            ->limit(50)
-            ->get();
+        $messages = collect();
+
+        if (! empty($this->couple->id)) {
+            $messages = GuestbookMessage::where('couple_id', $this->couple->id)
+                ->where('is_approved', true)
+                ->latest()
+                ->limit(50)
+                ->get();
+        }
+
+        if ($messages->isEmpty() && $this->couple->relationLoaded('guestbookMessages')) {
+            $messages = $this->couple->guestbookMessages;
+        }
 
         return view('livewire.guestbook-wall', ['messages' => $messages]);
     }
