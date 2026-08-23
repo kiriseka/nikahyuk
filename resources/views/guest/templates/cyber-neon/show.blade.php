@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $couple->bride_name }} &amp; {{ $couple->groom_name }} — Undangan Pernikahan</title>
+    <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} &amp; {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+
+    {{-- Google Fonts (Orbitron, Syne, Amiri, Plus Jakarta Sans) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+
+    {{-- AOS (Animate On Scroll) --}}
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+    {{-- Leaflet.js for Maps --}}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    {{-- Custom Styles & Keyframe Animations --}}
+    <style>
+        :root {
+            --cn-bg: #090d16;
+            --cn-card: #111827;
+            --cn-pink: #ec4899;
+            --cn-cyan: #06b6d4;
+            --cn-violet: #8b5cf6;
+            --cn-text-light: #f8fafc;
+            --cn-text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #090d16 radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 75%);
+            color: var(--cn-text-light);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .font-syne {
+            font-family: 'Syne', sans-serif;
+        }
+
+        .font-arabic {
+            font-family: 'Amiri', serif;
+        }
+
+        /* Neon Glow Cyber Card */
+        .cn-card {
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.85) 0%, rgba(9, 13, 22, 0.95) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(236, 72, 153, 0.15);
+            backdrop-blur: 10px;
+        }
+
+        .cn-card:hover {
+            border-color: rgba(236, 72, 153, 0.55);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), 0 0 25px rgba(6, 182, 212, 0.25);
+        }
+
+        /* Floating Cyber Particles */
+        .cn-particle {
+            position: fixed;
+            top: -20px;
+            z-index: 30;
+            pointer-events: none;
+            user-select: none;
+            animation: floatCyber linear infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatCyber {
+            0% {
+                transform: translateY(-5vh) translateX(0) scale(0.7);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(50vh) translateX(25px) scale(1.1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) translateX(-20px) scale(0.6);
+                opacity: 0.1;
+            }
+        }
+    </style>
+</head>
+<body x-data="cyberNeon()"
+      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
+      class="antialiased selection:bg-pink-900 selection:text-pink-100">
+
+    {{-- Ambient Floating Neon Particles Container --}}
+    <div id="cn-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+
+    {{-- 1. Opening Cover Envelope Screen --}}
+    @include('guest.templates.cyber-neon._cover', ['couple' => $couple, 'guestName' => $guestName])
+
+    {{-- Main Invitation Content (Revealed After Opening) --}}
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 pb-28">
+        
+        {{-- 2. Hero Section --}}
+        @include('guest.templates.cyber-neon._hero', ['couple' => $couple])
+
+        {{-- 3. Holy Verse / Quote Section --}}
+        @if($couple->hasSection('quote'))
+            @include('guest.templates.cyber-neon._quote', ['couple' => $couple])
+        @endif
+
+        {{-- 4. Bride & Groom Profile Section --}}
+        @include('guest.templates.cyber-neon._profile', ['couple' => $couple])
+
+        {{-- 5. Live Countdown Section --}}
+        @if($couple->hasSection('countdown'))
+            @include('guest.templates.cyber-neon._countdown', ['couple' => $couple])
+        @endif
+
+        {{-- 6. Events / Schedule Section --}}
+        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
+            @include('guest.templates.cyber-neon._events', ['couple' => $couple])
+        @endif
+
+        {{-- 7. Location & Interactive Map Section --}}
+        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
+            @include('guest.templates.cyber-neon._map', ['couple' => $couple])
+        @endif
+
+        {{-- 8. Love Story Section --}}
+        @if($couple->hasSection('story') && !empty($couple->story))
+            @include('guest.templates.cyber-neon._story', ['couple' => $couple])
+        @endif
+
+        {{-- 9. Photo Gallery Section --}}
+        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
+            @include('guest.templates.cyber-neon._gallery', ['couple' => $couple])
+        @endif
+
+        {{-- 10. Gift & Tanda Kasih Section --}}
+        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+            @include('guest.templates.cyber-neon._gift', ['couple' => $couple])
+        @endif
+
+        {{-- 11. RSVP Section --}}
+        @if($couple->hasSection('rsvp'))
+            @include('guest.templates.cyber-neon._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 12. Guestbook / Doa Restu Section --}}
+        @if($couple->hasSection('guestbook'))
+            @include('guest.templates.cyber-neon._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 13. Footer Section --}}
+        @include('guest.templates.cyber-neon._footer', ['couple' => $couple])
+
+    </main>
+
+    {{-- Floating Audio Player --}}
+    @include('guest.templates.cyber-neon._audio_player', ['couple' => $couple])
+
+    {{-- Mobile Floating Navigation Dock --}}
+    @include('guest.templates.cyber-neon._floating_dock', ['couple' => $couple])
+
+    @livewireScripts
+
+    {{-- AOS Script & Main Alpine Controller --}}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        function cyberNeon() {
+            return {
+                opened: false,
+                isPlaying: false,
+
+                init() {
+                    this.spawnParticles();
+                },
+
+                openInvitation() {
+                    this.opened = true;
+                    
+                    setTimeout(() => {
+                        AOS.init({
+                            duration: 900,
+                            once: true,
+                            easing: 'ease-out-cubic',
+                            offset: 50,
+                        });
+                        AOS.refresh();
+                    }, 400);
+
+                    this.playAudio();
+                },
+
+                playAudio() {
+                    const audio = document.getElementById('ambient-audio');
+                    if (audio) {
+                        audio.play().then(() => {
+                            this.isPlaying = true;
+                        }).catch(() => {
+                            this.isPlaying = false;
+                        });
+                    }
+                },
+
+                toggleAudio() {
+                    const audio = document.getElementById('ambient-audio');
+                    if (audio) {
+                        if (this.isPlaying) {
+                            audio.pause();
+                            this.isPlaying = false;
+                        } else {
+                            audio.play().then(() => {
+                                this.isPlaying = true;
+                            });
+                        }
+                    }
+                },
+
+                spawnParticles() {
+                    const container = document.getElementById('cn-particles-container');
+                    if (!container) return;
+
+                    const symbols = ['⚡', '💎', '🔮', '✨', '⚡', '💫'];
+                    const count = window.innerWidth < 640 ? 12 : 20;
+
+                    for (let i = 0; i < count; i++) {
+                        const el = document.createElement('div');
+                        el.className = 'cn-particle';
+                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        el.style.left = (Math.random() * 95) + 'vw';
+                        el.style.fontSize = (Math.random() * 8 + 12) + 'px';
+                        el.style.animationDuration = (Math.random() * 6 + 7) + 's';
+                        el.style.animationDelay = (Math.random() * 7) + 's';
+                        container.appendChild(el);
+                    }
+                }
+            };
+        }
+
+        function countdownTimer(targetDate) {
+            return {
+                target: new Date(targetDate + 'T00:00:00').getTime(),
+                days: '00',
+                hours: '00',
+                minutes: '00',
+                seconds: '00',
+
+                init() {
+                    this.update();
+                    setInterval(() => this.update(), 1000);
+                },
+
+                update() {
+                    const now = new Date().getTime();
+                    const diff = this.target - now;
+
+                    if (diff <= 0) {
+                        this.days = '00';
+                        this.hours = '00';
+                        this.minutes = '00';
+                        this.seconds = '00';
+                        return;
+                    }
+
+                    this.days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                    this.hours = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                    this.minutes = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                    this.seconds = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+                }
+            };
+        }
+    </script>
+
+    @stack('scripts')
+</body>
+</html>

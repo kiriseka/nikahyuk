@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $couple->bride_name }} &amp; {{ $couple->groom_name }} — Undangan Pernikahan</title>
+    <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} &amp; {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+
+    {{-- Google Fonts (Caveat, Prata, Amiri, Plus Jakarta Sans) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Prata&display=swap" rel="stylesheet">
+
+    {{-- AOS (Animate On Scroll) --}}
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+    {{-- Leaflet.js for Maps --}}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    {{-- Custom Styles & Keyframe Animations --}}
+    <style>
+        :root {
+            --bt-terracotta: #c2410c;
+            --bt-terracotta-dark: #9a3412;
+            --bt-ochre: #d97706;
+            --bt-peach: #fed7aa;
+            --bt-cream: #fef3c7;
+            --bt-bg: #faf4ed;
+            --bt-text-dark: #291a15;
+            --bt-text-muted: #785848;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #faf4ed linear-gradient(180deg, #faf4ed 0%, #fdf0e6 45%, #f7eae1 100%);
+            color: var(--bt-text-dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-boho {
+            font-family: 'Prata', serif;
+        }
+
+        .font-hand {
+            font-family: 'Caveat', cursive;
+        }
+
+        .font-arabic {
+            font-family: 'Amiri', serif;
+        }
+
+        /* Warm Boho Card */
+        .bt-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(194, 65, 12, 0.25);
+            box-shadow: 0 12px 28px -6px rgba(154, 52, 18, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            backdrop-blur: 8px;
+        }
+
+        .bt-card:hover {
+            border-color: rgba(194, 65, 12, 0.45);
+        }
+
+        /* Floating Desert Sun Dust Particles */
+        .bt-particle {
+            position: fixed;
+            top: -20px;
+            z-index: 30;
+            pointer-events: none;
+            user-select: none;
+            animation: floatBoho linear infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatBoho {
+            0% {
+                transform: translateY(-5vh) translateX(0) rotate(0deg);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translateY(50vh) translateX(25px) rotate(180deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(110vh) translateX(-20px) rotate(360deg);
+                opacity: 0.1;
+            }
+        }
+    </style>
+</head>
+<body x-data="bohoTerracotta()"
+      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
+      class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+    {{-- Ambient Falling Sun Dust & Pampas Particles Container --}}
+    <div id="bt-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+
+    {{-- 1. Opening Cover Envelope Screen --}}
+    @include('guest.templates.boho-terracotta._cover', ['couple' => $couple, 'guestName' => $guestName])
+
+    {{-- Main Invitation Content (Revealed After Opening) --}}
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 pb-28">
+        
+        {{-- 2. Hero Section --}}
+        @include('guest.templates.boho-terracotta._hero', ['couple' => $couple])
+
+        {{-- 3. Holy Verse / Quote Section --}}
+        @if($couple->hasSection('quote'))
+            @include('guest.templates.boho-terracotta._quote', ['couple' => $couple])
+        @endif
+
+        {{-- 4. Bride & Groom Profile Section --}}
+        @include('guest.templates.boho-terracotta._profile', ['couple' => $couple])
+
+        {{-- 5. Live Countdown Section --}}
+        @if($couple->hasSection('countdown'))
+            @include('guest.templates.boho-terracotta._countdown', ['couple' => $couple])
+        @endif
+
+        {{-- 6. Events / Schedule Section --}}
+        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
+            @include('guest.templates.boho-terracotta._events', ['couple' => $couple])
+        @endif
+
+        {{-- 7. Location & Interactive Map Section --}}
+        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
+            @include('guest.templates.boho-terracotta._map', ['couple' => $couple])
+        @endif
+
+        {{-- 8. Love Story Section --}}
+        @if($couple->hasSection('story') && !empty($couple->story))
+            @include('guest.templates.boho-terracotta._story', ['couple' => $couple])
+        @endif
+
+        {{-- 9. Photo Gallery Section --}}
+        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
+            @include('guest.templates.boho-terracotta._gallery', ['couple' => $couple])
+        @endif
+
+        {{-- 10. Gift & Tanda Kasih Section --}}
+        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+            @include('guest.templates.boho-terracotta._gift', ['couple' => $couple])
+        @endif
+
+        {{-- 11. RSVP Section --}}
+        @if($couple->hasSection('rsvp'))
+            @include('guest.templates.boho-terracotta._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 12. Guestbook / Doa Restu Section --}}
+        @if($couple->hasSection('guestbook'))
+            @include('guest.templates.boho-terracotta._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 13. Footer Section --}}
+        @include('guest.templates.boho-terracotta._footer', ['couple' => $couple])
+
+    </main>
+
+    {{-- Floating Audio Player --}}
+    @include('guest.templates.boho-terracotta._audio_player', ['couple' => $couple])
+
+    {{-- Mobile Floating Navigation Dock --}}
+    @include('guest.templates.boho-terracotta._floating_dock', ['couple' => $couple])
+
+    @livewireScripts
+
+    {{-- AOS Script & Main Alpine Controller --}}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        function bohoTerracotta() {
+            return {
+                opened: false,
+                isPlaying: false,
+
+                init() {
+                    this.spawnParticles();
+                },
+
+                openInvitation() {
+                    this.opened = true;
+                    
+                    setTimeout(() => {
+                        AOS.init({
+                            duration: 900,
+                            once: true,
+                            easing: 'ease-out-cubic',
+                            offset: 50,
+                        });
+                        AOS.refresh();
+                    }, 400);
+
+                    this.playAudio();
+                },
+
+                playAudio() {
+                    const audio = document.getElementById('ambient-audio');
+                    if (audio) {
+                        audio.play().then(() => {
+                            this.isPlaying = true;
+                        }).catch(() => {
+                            this.isPlaying = false;
+                        });
+                    }
+                },
+
+                toggleAudio() {
+                    const audio = document.getElementById('ambient-audio');
+                    if (audio) {
+                        if (this.isPlaying) {
+                            audio.pause();
+                            this.isPlaying = false;
+                        } else {
+                            audio.play().then(() => {
+                                this.isPlaying = true;
+                            });
+                        }
+                    }
+                },
+
+                spawnParticles() {
+                    const container = document.getElementById('bt-particles-container');
+                    if (!container) return;
+
+                    const symbols = ['☀️', '🌾', '✨', '🍂', '🌾', '✨'];
+                    const count = window.innerWidth < 640 ? 12 : 20;
+
+                    for (let i = 0; i < count; i++) {
+                        const el = document.createElement('div');
+                        el.className = 'bt-particle';
+                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        el.style.left = (Math.random() * 95) + 'vw';
+                        el.style.fontSize = (Math.random() * 8 + 14) + 'px';
+                        el.style.animationDuration = (Math.random() * 6 + 7) + 's';
+                        el.style.animationDelay = (Math.random() * 7) + 's';
+                        container.appendChild(el);
+                    }
+                }
+            };
+        }
+
+        function countdownTimer(targetDate) {
+            return {
+                target: new Date(targetDate + 'T00:00:00').getTime(),
+                days: '00',
+                hours: '00',
+                minutes: '00',
+                seconds: '00',
+
+                init() {
+                    this.update();
+                    setInterval(() => this.update(), 1000);
+                },
+
+                update() {
+                    const now = new Date().getTime();
+                    const diff = this.target - now;
+
+                    if (diff <= 0) {
+                        this.days = '00';
+                        this.hours = '00';
+                        this.minutes = '00';
+                        this.seconds = '00';
+                        return;
+                    }
+
+                    this.days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                    this.hours = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                    this.minutes = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                    this.seconds = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+                }
+            };
+        }
+    </script>
+
+    @stack('scripts')
+</body>
+</html>

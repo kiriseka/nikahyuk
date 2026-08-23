@@ -1,0 +1,11 @@
+{{-- ─── JAVANESE KERATON FOOTER ────────────────────────── --}}
+<footer class="mt-16 text-center text-xs text-[#c4b59d] space-y-3" data-aos="fade-up">
+    <div class="w-16 h-0.5 bg-[#e5c158]/40 mx-auto"></div>
+    <p class="font-royal text-lg text-[#faf6f0]">Matur Nuwun</p>
+    <p class="text-xs font-cinzel text-[#e5c158] uppercase tracking-widest">
+        {{ $couple->bride_name }} &amp; {{ $couple->groom_name }}
+    </p>
+    <p class="text-[11px] text-[#c4b59d]/70 pt-4">
+        Undangan Pernikahan Digital diciptakan dengan penuh cinta oleh <span class="text-[#e5c158] font-semibold">NikahYuk</span>
+    </p>
+</footer>
