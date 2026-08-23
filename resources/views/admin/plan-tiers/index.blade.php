@@ -90,7 +90,7 @@
                             <span class="text-[10px] text-stone-500 italic">* Kosongkan isian untuk UNLIMITED (Tanpa Batas)</span>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Tamu</label>
                                 <input type="number" name="max_guests" value="{{ old('max_guests', $tier->max_guests) }}" placeholder="∞ Unlimited"
@@ -114,6 +114,16 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Cerita</label>
                                 <input type="number" name="max_love_stories" value="{{ old('max_love_stories', $tier->max_love_stories) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Frame</label>
+                                <input type="number" name="max_photobooth_frames" value="{{ old('max_photobooth_frames', $tier->max_photobooth_frames) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Photobooth</label>
+                                <input type="number" name="max_photobooth_photos" value="{{ old('max_photobooth_photos', $tier->max_photobooth_photos) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
                         </div>
@@ -158,6 +168,12 @@
                                 <input type="checkbox" name="can_qr_checkin" value="1" {{ $tier->can_qr_checkin ? 'checked' : '' }}
                                        class="rounded text-amber-600 focus:ring-amber-500">
                                 <span class="font-medium text-stone-700">QR Check-in &amp; Scanner Hari-H</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_photobooth" value="1" {{ $tier->can_photobooth ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">📸 Virtual Photobooth &amp; Twibbon</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">

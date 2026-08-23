@@ -332,3 +332,6 @@ function qrPassDownloader(cfg) {
 }
 </script>
 @endif
+
+{{-- 2. FLOATING VIRTUAL PHOTOBOOTH BUTTON --}}
+@include('guest.components.photobooth-badge', ['couple' => $couple])

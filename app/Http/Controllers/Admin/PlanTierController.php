@@ -40,6 +40,8 @@ class PlanTierController extends Controller
             'max_events' => ['nullable', 'integer', 'min:1'],
             'max_gift_accounts' => ['nullable', 'integer', 'min:1'],
             'max_love_stories' => ['nullable', 'integer', 'min:1'],
+            'max_photobooth_frames' => ['nullable', 'integer', 'min:1'],
+            'max_photobooth_photos' => ['nullable', 'integer', 'min:1'],
             'allowed_template_tiers' => ['nullable', 'array'],
             'allowed_template_tiers.*' => ['string', 'in:free,bronze,silver,gold'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -49,6 +51,7 @@ class PlanTierController extends Controller
             'can_guest_segmentation' => ['nullable'],
             'can_whatsapp_blaster' => ['nullable'],
             'can_qr_checkin' => ['nullable'],
+            'can_photobooth' => ['nullable'],
             'is_active' => ['nullable'],
         ]);
 
@@ -60,6 +63,8 @@ class PlanTierController extends Controller
             'max_events' => $validated['max_events'] ?? null,
             'max_gift_accounts' => $validated['max_gift_accounts'] ?? null,
             'max_love_stories' => $validated['max_love_stories'] ?? null,
+            'max_photobooth_frames' => $validated['max_photobooth_frames'] ?? null,
+            'max_photobooth_photos' => $validated['max_photobooth_photos'] ?? null,
             'allowed_template_tiers' => $validated['allowed_template_tiers'] ?? ['free'],
             'description' => $validated['description'] ?? null,
             'can_remove_watermark' => $request->boolean('can_remove_watermark'),
@@ -68,6 +73,7 @@ class PlanTierController extends Controller
             'can_guest_segmentation' => $request->boolean('can_guest_segmentation'),
             'can_whatsapp_blaster' => $request->boolean('can_whatsapp_blaster'),
             'can_qr_checkin' => $request->boolean('can_qr_checkin'),
+            'can_photobooth' => $request->boolean('can_photobooth'),
             'is_active' => $request->boolean('is_active', true),
         ]);
 

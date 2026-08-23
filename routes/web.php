@@ -15,12 +15,14 @@ use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
 use App\Http\Controllers\Couple\LoveStoryController;
+use App\Http\Controllers\Couple\PhotoboothController;
 use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\InvitationController;
+use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
 use Illuminate\Support\Facades\Route;
 
@@ -120,6 +122,18 @@ Route::prefix('{couple:slug}/reception')
 
 /*
 |--------------------------------------------------------------------------
+| Guest Virtual Photobooth Studio Routes (public)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('{couple:slug}/studio')
+    ->name('photobooth.')
+    ->group(function () {
+        Route::get('/', [PhotoboothStudioController::class, 'showStudio'])->name('studio');
+        Route::post('upload', [PhotoboothStudioController::class, 'submitPhoto'])->name('submit');
+    });
+
+/*
+|--------------------------------------------------------------------------
 | Couple Dashboard Routes (auth-protected)
 |--------------------------------------------------------------------------
 */
@@ -162,6 +176,14 @@ Route::prefix('{couple:slug}')
         Route::get('reception', [ReceptionController::class, 'index'])->name('reception.index');
         Route::put('reception/settings', [ReceptionController::class, 'updateSettings'])->name('reception.settings.update');
         Route::get('reception/export', [ReceptionController::class, 'export'])->name('reception.export');
+
+        // Virtual Photobooth & Twibbon Studio Management
+        Route::get('photobooth', [PhotoboothController::class, 'index'])->name('photobooth.index');
+        Route::post('photobooth/frames', [PhotoboothController::class, 'storeFrame'])->name('photobooth.frames.store');
+        Route::delete('photobooth/frames/{frame}', [PhotoboothController::class, 'destroyFrame'])->name('photobooth.frames.destroy');
+        Route::patch('photobooth/photos/{photo}/approval', [PhotoboothController::class, 'toggleApproval'])->name('photobooth.photos.toggle');
+        Route::delete('photobooth/photos/{photo}', [PhotoboothController::class, 'destroyPhoto'])->name('photobooth.photos.destroy');
+        Route::get('photobooth/export-zip', [PhotoboothController::class, 'downloadZip'])->name('photobooth.export-zip');
 
         // Invitation Content, Love Story & Modular Section Settings
         Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');

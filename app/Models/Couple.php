@@ -124,6 +124,16 @@ class Couple extends Model
         return $this->hasMany(LoveStory::class)->orderBy('order')->orderBy('id');
     }
 
+    public function photoboothFrames(): HasMany
+    {
+        return $this->hasMany(PhotoboothFrame::class)->orderBy('order')->orderBy('id');
+    }
+
+    public function photoboothPhotos(): HasMany
+    {
+        return $this->hasMany(PhotoboothPhoto::class)->latest();
+    }
+
     /**
      * Default modular section configuration.
      *
@@ -667,6 +677,49 @@ class Couple extends Model
     public function canUseSegmentation(): bool
     {
         return (bool) $this->tierSetting()->can_guest_segmentation;
+    }
+
+    public function canUsePhotobooth(): bool
+    {
+        return (bool) $this->tierSetting()->can_photobooth;
+    }
+
+    public function getPhotoboothFramesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_photobooth_frames;
+    }
+
+    public function getPhotoboothPhotosLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_photobooth_photos;
+    }
+
+    public function canAddPhotoboothFrame(int $count = 1): bool
+    {
+        if (! $this->canUsePhotobooth()) {
+            return false;
+        }
+
+        $limit = $this->photobooth_frames_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->photoboothFrames()->count() + $count) <= $limit;
+    }
+
+    public function canReceivePhotoboothPhoto(int $count = 1): bool
+    {
+        if (! $this->canUsePhotobooth()) {
+            return false;
+        }
+
+        $limit = $this->photobooth_photos_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->photoboothPhotos()->count() + $count) <= $limit;
     }
 
     public function canUseWhatsappBlaster(): bool
