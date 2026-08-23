@@ -41,6 +41,13 @@ class TemplateSeeder extends Seeder
                 'preview_image_path' => null,
                 'is_active' => true,
             ],
+            [
+                'name' => 'Serenity Blossom',
+                'slug' => 'serenity-blossom',
+                'description' => 'Nuansa romantis nan menenangkan dengan perpaduan putih mutiara, dusty pink, dan serenity blue. Dilengkapi animasi kelopak bunga melayang, kupu-kupu interaktif, dan efek transisi halus.',
+                'preview_image_path' => null,
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {
