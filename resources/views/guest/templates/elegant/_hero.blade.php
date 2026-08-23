@@ -35,6 +35,20 @@
             We joyfully invite you to the wedding of
         </p>
 
+        {{-- Couple Picture Arch Frame --}}
+        @if($couple->couple_photo_url)
+        <div class="relative mx-auto w-44 h-60 sm:w-52 sm:h-68 my-6">
+            <div class="w-full h-full rounded-t-full rounded-b-lg overflow-hidden border-2 shadow-lg"
+                 style="border-color: var(--c-primary); background-color: var(--c-secondary);">
+                <img src="{{ $couple->couple_photo_url }}"
+                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                     class="w-full h-full object-cover">
+            </div>
+            <div class="absolute -inset-1.5 rounded-t-full rounded-b-xl border opacity-40 pointer-events-none"
+                 style="border-color: var(--c-primary);"></div>
+        </div>
+        @endif
+
         {{-- Bride & Groom names --}}
         <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-3" style="color: var(--c-charcoal, #2d2d2d);">
             {{ $couple->bride_name }}

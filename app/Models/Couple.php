@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
     'groom_parents',
     'groom_instagram',
     'groom_photo',
+    'couple_photo',
     'wedding_date',
     'venue_name',
     'venue_address',
@@ -288,5 +289,25 @@ class Couple extends Model
     public function getGroomInstagramCleanAttribute(): ?string
     {
         return $this->groom_instagram ? ltrim(trim($this->groom_instagram), '@') : null;
+    }
+
+    /**
+     * Get couple/together photo URL with fallback to first gallery photo.
+     */
+    public function getCouplePhotoUrlAttribute(): ?string
+    {
+        if ($this->couple_photo) {
+            return Storage::disk('public')->url($this->couple_photo);
+        }
+
+        return $this->galleryPhotos->first()?->url;
+    }
+
+    /**
+     * Alias for couple photo URL (used for covers and hero banners).
+     */
+    public function getCoverPhotoUrlAttribute(): ?string
+    {
+        return $this->getCouplePhotoUrlAttribute();
     }
 }

@@ -46,6 +46,9 @@ class InvitationSettingsController extends Controller
             'groom_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
             'remove_groom_photo' => ['nullable', 'boolean'],
 
+            'couple_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:10240'],
+            'remove_couple_photo' => ['nullable', 'boolean'],
+
             'wedding_date' => ['nullable', 'date'],
             'story' => ['nullable', 'string', 'max:5000'],
             'music_url' => ['nullable', 'url', 'max:500'],
@@ -92,6 +95,23 @@ class InvitationSettingsController extends Controller
             $groomPhotoPath = null;
         }
 
+        // Process Couple / Cover Photo
+        $couplePhotoPath = $couple->couple_photo;
+        if ($request->hasFile('couple_photo')) {
+            if ($couple->couple_photo && Storage::disk('public')->exists($couple->couple_photo)) {
+                Storage::disk('public')->delete($couple->couple_photo);
+            }
+            $file = $request->file('couple_photo');
+            $compressed = Image::decode($file)->scaleDown(width: 1600)->encodeUsingFileExtension('webp', quality: 85);
+            $couplePhotoPath = "couples/{$couple->id}/couple_".now()->timestamp.'.webp';
+            Storage::disk('public')->put($couplePhotoPath, (string) $compressed);
+        } elseif ($request->boolean('remove_couple_photo')) {
+            if ($couple->couple_photo && Storage::disk('public')->exists($couple->couple_photo)) {
+                Storage::disk('public')->delete($couple->couple_photo);
+            }
+            $couplePhotoPath = null;
+        }
+
         $defaultSections = Couple::defaultSections();
         $currentConfig = $couple->sections_config ?? $defaultSections;
         $submittedSections = $request->input('sections', []);
@@ -123,6 +143,8 @@ class InvitationSettingsController extends Controller
             'groom_parents' => $validated['groom_parents'] ?? null,
             'groom_instagram' => $validated['groom_instagram'] ?? null,
             'groom_photo' => $groomPhotoPath,
+
+            'couple_photo' => $couplePhotoPath,
 
             'wedding_date' => $validated['wedding_date'] ?? null,
             'story' => $storyAllowed ? ($validated['story'] ?? null) : $couple->story,

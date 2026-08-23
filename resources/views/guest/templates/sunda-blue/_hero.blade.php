@@ -38,8 +38,8 @@
         {{-- Arched Couple Photo Frame --}}
         <div class="relative mx-auto w-56 sm:w-64 mb-6">
             <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-3 border-[#f5e6a3] shadow-2xl bg-[#354a59]/60 relative z-10">
-                @if($couple->galleryPhotos->isNotEmpty())
-                <img src="{{ $couple->galleryPhotos->first()->url }}"
+                @if($couple->couple_photo_url)
+                <img src="{{ $couple->couple_photo_url }}"
                      alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
                      class="w-full h-full object-cover animate__zoomOutIn">
                 @else

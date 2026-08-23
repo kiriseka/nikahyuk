@@ -47,6 +47,7 @@ class InvitationSettingsTest extends TestCase
 
         $brideFile = UploadedFile::fake()->image('bride.jpg', 600, 800);
         $groomFile = UploadedFile::fake()->image('groom.png', 600, 800);
+        $coupleFile = UploadedFile::fake()->image('couple.webp', 1000, 1200);
 
         $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
             'bride_name' => 'Siti Sarah Azhari, S.Kom',
@@ -60,6 +61,8 @@ class InvitationSettingsTest extends TestCase
             'groom_parents' => 'Putra pertama Bpk. Hendra & Ibu Dewi',
             'groom_instagram' => 'radityo_baskoro',
             'groom_photo' => $groomFile,
+
+            'couple_photo' => $coupleFile,
 
             'wedding_date' => '2026-11-20',
             'venue_name' => 'Grand Ballroom Hotel Mulia',
@@ -104,6 +107,10 @@ class InvitationSettingsTest extends TestCase
         $this->assertNotNull($couple->groom_photo);
         Storage::disk('public')->assertExists($couple->groom_photo);
 
+        $this->assertNotNull($couple->couple_photo);
+        Storage::disk('public')->assertExists($couple->couple_photo);
+        $this->assertNotNull($couple->couple_photo_url);
+
         $this->assertSame('2026-11-20', $couple->wedding_date->format('Y-m-d'));
         $this->assertSame('Grand Ballroom Hotel Mulia', $couple->venue_name);
         $this->assertSame('Ini adalah kisah cinta kami yang sangat indah.', $couple->story);
@@ -112,28 +119,34 @@ class InvitationSettingsTest extends TestCase
         $this->assertFalse($couple->hasSection('gallery'));
     }
 
-    public function test_couple_can_remove_profile_photos(): void
+    public function test_couple_can_remove_profile_and_couple_photos(): void
     {
         Storage::fake('public');
 
         $user = User::factory()->couple()->create();
-        $photoPath = 'couples/1/bride_test.webp';
-        Storage::disk('public')->put($photoPath, 'dummy-photo-content');
+        $bridePath = 'couples/1/bride_test.webp';
+        $couplePath = 'couples/1/couple_test.webp';
+        Storage::disk('public')->put($bridePath, 'dummy-bride-photo');
+        Storage::disk('public')->put($couplePath, 'dummy-couple-photo');
 
         $couple = Couple::factory()->create([
             'user_id' => $user->id,
-            'bride_photo' => $photoPath,
+            'bride_photo' => $bridePath,
+            'couple_photo' => $couplePath,
         ]);
 
         $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
             'bride_name' => $couple->bride_name,
             'groom_name' => $couple->groom_name,
             'remove_bride_photo' => '1',
+            'remove_couple_photo' => '1',
         ]);
 
         $couple->refresh();
         $this->assertNull($couple->bride_photo);
-        Storage::disk('public')->assertMissing($photoPath);
+        $this->assertNull($couple->couple_photo);
+        Storage::disk('public')->assertMissing($bridePath);
+        Storage::disk('public')->assertMissing($couplePath);
     }
 
     public function test_couple_cannot_enable_section_or_edit_content_if_disallowed_by_admin(): void

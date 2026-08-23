@@ -32,6 +32,7 @@ class TemplateProfileTest extends TestCase
                 'groom_name' => "Dimas Anggara ({$slug})",
                 'groom_parents' => "Keluarga Bpk. Santoso ({$slug})",
                 'groom_instagram' => "@dimas_{$slug}",
+                'couple_photo' => "couples/1/couple_photo_{$slug}.webp",
             ]);
 
             $response = $this->get(route('invite.show', $couple));
@@ -43,6 +44,7 @@ class TemplateProfileTest extends TestCase
             $response->assertSee("Dimas Anggara ({$slug})");
             $response->assertSee("Keluarga Bpk. Santoso ({$slug})");
             $response->assertSee("dimas_{$slug}");
+            $response->assertSee("couple_photo_{$slug}.webp");
         }
     }
 }

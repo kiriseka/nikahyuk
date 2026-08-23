@@ -32,7 +32,20 @@
         <p class="font-invitation text-2xl italic mb-8" style="color: #e94560;">{{ $guestName }}</p>
         @endif
 
-        <p class="text-xs tracking-[0.4em] uppercase mb-10 opacity-50 text-gray-400">You are invited to celebrate</p>
+        <p class="text-xs tracking-[0.4em] uppercase mb-6 opacity-50 text-gray-400">You are invited to celebrate</p>
+
+        {{-- Couple Photo Frame --}}
+        @if($couple->couple_photo_url)
+        <div class="relative mx-auto w-44 h-56 sm:w-52 sm:h-64 my-6">
+            <div class="w-full h-full rounded-2xl overflow-hidden border-2 shadow-2xl"
+                 style="border-color: #e94560; background-color: #16213e; box-shadow: 0 15px 35px rgba(233, 69, 96, 0.2);">
+                <img src="{{ $couple->couple_photo_url }}"
+                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                     class="w-full h-full object-cover">
+            </div>
+            <div class="absolute -inset-1.5 rounded-3xl border border-white/10 pointer-events-none"></div>
+        </div>
+        @endif
 
         <h1 class="font-invitation text-6xl md:text-8xl leading-none mb-3 text-white">
             {{ $couple->bride_name }}

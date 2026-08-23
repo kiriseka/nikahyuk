@@ -69,8 +69,20 @@
             </p>
         </div>
 
+        {{-- Couple Picture in Cover Frame --}}
+        @if($couple->couple_photo_url)
+        <div class="relative w-24 h-32 sm:w-28 sm:h-36 my-2 shrink-0">
+            <div class="w-full h-full rounded-t-full rounded-b-xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#22323d]">
+                <img src="{{ $couple->couple_photo_url }}"
+                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                     class="w-full h-full object-cover">
+            </div>
+            <div class="absolute -inset-1 rounded-t-full rounded-b-2xl border border-[#f5e6a3]/30 pointer-events-none"></div>
+        </div>
+        @endif
+
         {{-- Couple Names in Smooth Script --}}
-        <div class="my-auto py-3 w-full">
+        <div class="my-auto py-2 w-full">
             <h1 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] leading-tight drop-shadow-md">
                 {{ $couple->bride_name }}
             </h1>

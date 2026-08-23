@@ -310,8 +310,8 @@
                     {{-- Ornate Outer Glow Frame --}}
                     <div class="absolute -inset-2 rounded-t-[999px] rounded-b-3xl border border-[#d4af37]/40 pointer-events-none"></div>
                     <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-3 border-[#f5e6a3] shadow-2xl bg-[#354a59]/60 relative z-10">
-                        @if($couple->galleryPhotos->isNotEmpty())
-                        <img src="{{ $couple->galleryPhotos->first()->url }}"
+                        @if($couple->couple_photo_url)
+                        <img src="{{ $couple->couple_photo_url }}"
                              alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
                              class="w-full h-full object-cover">
                         @else

@@ -174,4 +174,48 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - To run all tests in a file: `php artisan test --compact tests/Feature/ExampleTest.php`.
 - To filter on a particular test name: `php artisan test --compact --filter=testName` (recommended after making a change to a related file).
 
+=== template rules ===
+
+# Guest Invitation Template Guidelines
+
+When creating or modifying guest invitation templates (`resources/views/guest/templates/{slug}/`):
+
+1. **Dynamic Database Fields (Never Hardcode Couple Data)**:
+   - **Bride Profile**:
+     - Full Name: `{{ $couple->bride_name }}`
+     - Nickname: `{{ $couple->bride_nickname }}`
+     - Parents / Family: `@if($couple->bride_parents) {{ $couple->bride_parents }} @endif`
+     - Instagram: `@if($couple->bride_instagram)` link to `https://instagram.com/{{ $couple->bride_instagram_clean }}` displaying `{{ '@' . $couple->bride_instagram_clean }}`
+     - Profile Photo: `{{ $couple->bride_photo_url }}` (with initial/monogram fallback if null)
+   - **Groom Profile**:
+     - Full Name: `{{ $couple->groom_name }}`
+     - Nickname: `{{ $couple->groom_nickname }}`
+     - Parents / Family: `@if($couple->groom_parents) {{ $couple->groom_parents }} @endif`
+     - Instagram: `@if($couple->groom_instagram)` link to `https://instagram.com/{{ $couple->groom_instagram_clean }}` displaying `{{ '@' . $couple->groom_instagram_clean }}`
+     - Profile Photo: `{{ $couple->groom_photo_url }}` (with initial/monogram fallback if null)
+   - **Couple & Cover Photo (Together)**:
+     - Use `{{ $couple->couple_photo_url }}` for opening cover screens, hero banners, and couple portraits.
+   - **Event & Venue Details**:
+     - Wedding Date: `{{ $couple->wedding_date?->translatedFormat(...) }}`
+     - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
+
+2. **Modular Section Architecture (Enable/Disable & Custom Titles)**:
+   - Every modular section MUST check `$couple->hasSection('section_key')`:
+     - `story`: `@if($couple->hasSection('story') && !empty($couple->story))`
+     - `countdown`: `@if($couple->hasSection('countdown'))`
+     - `events`: `@if($couple->hasSection('events') && $couple->events->isNotEmpty())`
+     - `location`: `@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))`
+     - `gallery`: `@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())`
+     - `gift`: `@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())`
+     - `rsvp`: `@if($couple->hasSection('rsvp'))`
+     - `guestbook`: `@if($couple->hasSection('guestbook'))`
+     - `music`: `@if($couple->hasSection('music') && !empty($couple->music_url))`
+   - Custom Section Titles: Always resolve titles dynamically using `$couple->getSectionTitle('section_key', 'Default Section Title')`.
+
+3. **Subviews & Structure**:
+   - Organize complex sections into clean modular subviews: `_profile.blade.php`, `_hero.blade.php`, `_story.blade.php`, `_timeline.blade.php`, `_map.blade.php`, `_gallery.blade.php`, `_gift.blade.php`, `_rsvp.blade.php`, `_guestbook.blade.php`.
+   - Embed Livewire components for interactive forms:
+     `@livewire('guest.rsvp-form', ['couple' => $couple, 'guestName' => $guestName])`
+     `@livewire('guest.guestbook-form', ['couple' => $couple, 'guestName' => $guestName])`
+
 </laravel-boost-guidelines>

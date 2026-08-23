@@ -363,6 +363,87 @@
         </div>
     </div>
 
+    {{-- 2. Foto Pasangan Bersama & Sampul Utama (Couple & Cover Photo) --}}
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs"
+         x-data="{
+             photoPreview: '{{ $couple->couple_photo ? Storage::disk('public')->url($couple->couple_photo) : '' }}',
+             removePhoto: false,
+             fileChosen(event) {
+                 const file = event.target.files[0];
+                 if (!file) return;
+                 this.removePhoto = false;
+                 const reader = new FileReader();
+                 reader.onload = (e) => { this.photoPreview = e.target.result; };
+                 reader.readAsDataURL(file);
+             },
+             clearPhoto() {
+                 this.photoPreview = '';
+                 this.removePhoto = true;
+                 this.$refs.coupleInput.value = '';
+             }
+         }">
+        <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-stone-900">Foto Bersama &amp; Sampul Utama (Couple / Cover Photo)</h2>
+                <p class="text-xs text-stone-500 mt-0.5">
+                    Foto berdua pasangan mempelai untuk cover pembuka undangan, banner hero utama, dan thumbnail share.
+                </p>
+            </div>
+            <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                📸 Foto Berdua / Cover
+            </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-6 p-4 rounded-xl bg-stone-50 border border-stone-200/60">
+            <div class="relative w-32 h-40 sm:w-40 sm:h-48 rounded-2xl overflow-hidden bg-stone-200 border-2 border-stone-300 shrink-0 shadow-md flex items-center justify-center">
+                <template x-if="photoPreview">
+                    <img :src="photoPreview" alt="Pratinjau Foto Pasangan Bersama" class="w-full h-full object-cover">
+                </template>
+                <template x-if="!photoPreview">
+                    <div class="text-stone-400 text-center p-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mx-auto opacity-40 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span class="text-xs block font-medium">Belum Ada Foto</span>
+                        <span class="text-[10px] block opacity-75">Gunakan foto berdua portrait</span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="space-y-3 flex-1 w-full text-center sm:text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-800 mb-1">Unggah Foto Bersama (Couple Photo)</label>
+                    <p class="text-xs text-stone-500 mb-3">
+                        Disarankan foto format portrait (3:4 atau 4:5) dengan resolusi tinggi. Foto akan dikompresi otomatis ke format WebP berkecepatan tinggi.
+                    </p>
+                    <input type="file"
+                           name="couple_photo"
+                           x-ref="coupleInput"
+                           @change="fileChosen($event)"
+                           accept="image/jpeg,image/png,image/webp,image/jpg"
+                           class="block w-full text-xs text-stone-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    
+                    <input type="hidden" name="remove_couple_photo" :value="removePhoto ? '1' : '0'">
+                </div>
+
+                <div class="flex items-center justify-center sm:justify-start gap-3 pt-1">
+                    <template x-if="photoPreview">
+                        <button type="button" @click="clearPhoto()" class="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Hapus Foto Bersama
+                        </button>
+                    </template>
+                    <span class="text-[11px] text-stone-400">Format: JPG, PNG, WEBP (Maks 10MB)</span>
+                </div>
+                @error('couple_photo')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
     {{-- 3. Waktu & Lokasi Utama Pernikahan --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs">
         <div class="mb-5 pb-4 border-b border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

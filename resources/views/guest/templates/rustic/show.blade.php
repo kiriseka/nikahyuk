@@ -31,7 +31,20 @@
             ~ Bismillahirrahmanirrahim ~
         </p>
 
-        <p class="text-sm mb-6 opacity-60" style="color: var(--c-accent);">Dengan segenap cinta, kami mengundang Anda di hari bahagia</p>
+        <p class="text-sm mb-4 opacity-60" style="color: var(--c-accent);">Dengan segenap cinta, kami mengundang Anda di hari bahagia</p>
+
+        {{-- Couple Photo Frame --}}
+        @if($couple->couple_photo_url)
+        <div class="relative mx-auto w-44 h-60 sm:w-52 sm:h-68 my-6 p-2 rounded-sm border shadow-md rotate-[-1deg]"
+             style="background-color: #fdfbf7; border-color: var(--c-primary); border-style: dashed;">
+            <div class="w-full h-full rounded-t-full rounded-b-xs overflow-hidden border"
+                 style="border-color: var(--c-primary); background-color: #f0e9dc;">
+                <img src="{{ $couple->couple_photo_url }}"
+                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                     class="w-full h-full object-cover">
+            </div>
+        </div>
+        @endif
 
         <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-2" style="color: var(--c-primary);">
             {{ $couple->bride_name }}
