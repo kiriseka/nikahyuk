@@ -60,9 +60,12 @@
     </div>
 </section>
 
-@if($couple->story)
+{{-- COUNTDOWN --}}
+@include('guest.templates.common._countdown', ['couple' => $couple])
+
+@if($couple->hasSection('story') && !empty($couple->story))
 <section class="py-20 px-6 text-center" style="background-color: #f0e9dc;">
-    <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Kisah Cinta</p>
+    <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('story', 'Kisah Cinta') }}</p>
     <div class="rustic-divider mx-auto w-32 mb-8"></div>
     <p class="font-invitation text-lg italic leading-relaxed max-w-xl mx-auto" style="color: var(--c-primary);">
         {!! nl2br(e($couple->story)) !!}
@@ -70,10 +73,10 @@
 </section>
 @endif
 
-@if($couple->events->isNotEmpty())
+@if($couple->hasSection('events') && $couple->events->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #faf6f0;">
     <div class="max-w-lg mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Rangkaian Acara</p>
+        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('events', 'Rangkaian Acara') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-10"></div>
         <div class="space-y-10">
             @foreach($couple->events as $event)
@@ -92,13 +95,14 @@
 </section>
 @endif
 
-@if($couple->venue_lat && $couple->venue_lng)
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
 <section class="py-20 px-6" style="background-color: #f0e9dc;">
     <div class="max-w-2xl mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Lokasi</p>
+        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('location', 'Lokasi') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-6"></div>
         <h3 class="font-invitation text-2xl mb-1" style="color: var(--c-primary);">{{ $couple->venue_name }}</h3>
         <p class="text-sm opacity-60 mb-8" style="color: var(--c-accent);">{{ $couple->venue_address }}</p>
+        @if($couple->venue_lat && $couple->venue_lng)
         <div id="venue-map" class="w-full h-64 rounded-sm overflow-hidden mb-6"></div>
         <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
            target="_blank" rel="noopener"
@@ -106,8 +110,17 @@
            style="background-color: var(--c-primary);">
             📍 Petunjuk Arah
         </a>
+        @else
+        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($couple->venue_name . ' ' . $couple->venue_address) }}"
+           target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-sm text-white"
+           style="background-color: var(--c-primary);">
+            📍 Petunjuk Arah
+        </a>
+        @endif
     </div>
 </section>
+@if($couple->venue_lat && $couple->venue_lng)
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -119,11 +132,12 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endpush
 @endif
+@endif
 
-@if($couple->galleryPhotos->isNotEmpty())
+@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #faf6f0;">
     <div class="max-w-4xl mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-12 opacity-60" style="color: var(--c-accent);">Galeri</p>
+        <p class="text-xs tracking-widest uppercase mb-12 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('gallery', 'Galeri') }}</p>
         <div class="columns-2 md:columns-3 gap-3 space-y-3">
             @foreach($couple->galleryPhotos as $photo)
             <div class="break-inside-avoid overflow-hidden rounded-sm shadow-sm border" style="border-color: #7c6043; border-opacity: 0.2;">
@@ -136,10 +150,10 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 @endif
 
-@if($couple->giftAccounts->isNotEmpty())
+@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #f0e9dc;">
     <div class="max-w-md mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Hadiah / Angpao</p>
+        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('gift', 'Hadiah / Angpao') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-8"></div>
         <p class="font-invitation text-base italic mb-8 opacity-70" style="color: var(--c-accent);">
             Hadiah terbesar bagi kami adalah doa dan kehadiran Anda.
@@ -161,21 +175,28 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 @endif
 
+@if($couple->hasSection('rsvp'))
 <section class="py-20 px-6" style="background-color: #faf6f0;" id="rsvp">
     <div class="max-w-md mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Konfirmasi Kehadiran</p>
+        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('rsvp', 'Konfirmasi Kehadiran') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-10"></div>
         @livewire('rsvp-form', ['couple' => $couple, 'prefillName' => $guestName])
     </div>
 </section>
+@endif
 
+@if($couple->hasSection('guestbook'))
 <section class="py-20 px-6" style="background-color: #f0e9dc;" id="guestbook">
     <div class="max-w-xl mx-auto text-center">
-        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">Ucapan & Doa</p>
+        <p class="text-xs tracking-widest uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('guestbook', 'Ucapan & Doa') }}</p>
         <div class="rustic-divider mx-auto w-32 mb-10"></div>
         @livewire('guestbook-wall', ['couple' => $couple, 'prefillName' => $guestName])
     </div>
 </section>
+@endif
+
+{{-- BACKGROUND AUDIO PLAYER --}}
+@include('guest.templates.common._audio_player', ['couple' => $couple])
 
 <footer class="py-8 text-center text-xs opacity-40" style="background-color: #faf6f0; color: var(--c-accent);">
     ~ NikahYuk · nikahyuk.my.id ~

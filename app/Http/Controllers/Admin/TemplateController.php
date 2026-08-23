@@ -320,10 +320,10 @@ class TemplateController extends Controller
     </section>
 
     {{-- Story Section --}}
-    @if($couple->story)
+    @if($couple->hasSection('story') && !empty($couple->story))
     <section class="py-20 px-6 bg-stone-950/80 text-center">
         <div class="max-w-xl mx-auto space-y-4">
-            <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">Kisah Cinta Kami</h2>
+            <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">{{ $couple->getSectionTitle('story', 'Kisah Cinta Kami') }}</h2>
             <div class="w-12 h-px bg-amber-400/40 mx-auto my-3"></div>
             <p class="text-sm text-stone-300 leading-relaxed whitespace-pre-line">{{ $couple->story }}</p>
         </div>
@@ -331,10 +331,10 @@ class TemplateController extends Controller
     @endif
 
     {{-- Events Timeline Section --}}
-    @if($couple->events->isNotEmpty())
+    @if($couple->hasSection('events') && $couple->events->isNotEmpty())
     <section class="py-20 px-6 max-w-3xl mx-auto space-y-8">
         <div class="text-center space-y-2">
-            <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">Rangkaian Acara</h2>
+            <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">{{ $couple->getSectionTitle('events', 'Rangkaian Acara') }}</h2>
             <p class="text-xs text-stone-400">Waktu dan lokasi pelaksanaan acara</p>
         </div>
 
@@ -355,16 +355,18 @@ class TemplateController extends Controller
     @endif
 
     {{-- Interactive RSVP Section --}}
+    @if($couple->hasSection('rsvp'))
     <section class="py-16 px-6 bg-stone-950 text-center">
         <div class="max-w-md mx-auto">
             @livewire('guest.rsvp-modal', ['couple' => $couple, 'guestName' => $guestName])
         </div>
     </section>
+    @endif
 
     {{-- Gift / Rekening Section --}}
-    @if($couple->giftAccounts->isNotEmpty())
+    @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
     <section class="py-20 px-6 max-w-xl mx-auto text-center space-y-6">
-        <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">Tanda Kasih (Digital Gift)</h2>
+        <h2 class="text-3xl font-light text-amber-300" style="font-family: 'Cormorant Garamond', serif;">{{ $couple->getSectionTitle('gift', 'Tanda Kasih (Digital Gift)') }}</h2>
         <div class="space-y-4">
             @foreach($couple->giftAccounts as $acc)
             <div class="bg-stone-800/80 border border-stone-700 p-5 rounded-xl flex items-center justify-between">
@@ -380,11 +382,13 @@ class TemplateController extends Controller
     @endif
 
     {{-- Guestbook Wishes Section --}}
+    @if($couple->hasSection('guestbook'))
     <section class="py-20 px-6 bg-stone-900 border-t border-stone-800">
         <div class="max-w-2xl mx-auto">
             @livewire('guest.guestbook-section', ['couple' => $couple, 'guestName' => $guestName])
         </div>
     </section>
+    @endif
 
     {{-- Footer --}}
     <footer class="py-10 text-center text-xs text-stone-500 border-t border-stone-800">

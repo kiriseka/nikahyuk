@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature\Couple;
+
+use App\Models\Couple;
+use App\Models\Template;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class InvitationSettingsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_couple_can_view_invitation_settings_page(): void
+    {
+        $template = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('couple.invitation-settings.edit', $couple));
+
+        $response->assertOk();
+        $response->assertSee('Konten &amp; Fitur Undangan', false);
+        $response->assertSee('Cerita Cinta (Love Story)');
+        $response->assertSee('Elegant');
+    }
+
+    public function test_couple_can_update_story_and_section_toggles_when_allowed_by_admin(): void
+    {
+        $template = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'sections_config' => [
+                'story' => ['allowed' => true, 'enabled' => true, 'title' => 'Cerita Cinta'],
+                'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto'],
+                'gift' => ['allowed' => true, 'enabled' => true, 'title' => 'Tanda Kasih'],
+            ],
+        ]);
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'story' => 'Ini adalah kisah cinta kami yang sangat indah.',
+            'music_url' => 'https://example.com/song.mp3',
+            'venue_name' => 'Gedung Pernikahan Megah',
+            'venue_address' => 'Jl. Mawar No. 10',
+            'venue_lat' => -6.200000,
+            'venue_lng' => 106.816666,
+            'sections' => [
+                'story' => '1',
+                'countdown' => '1',
+                'events' => '1',
+                'location' => '1',
+                'gallery' => '0', // disabled by couple
+                'gift' => '0',    // disabled by couple
+                'rsvp' => '1',
+                'guestbook' => '1',
+                'music' => '1',
+            ],
+            'section_titles' => [
+                'story' => 'Kisah Kasih Kami',
+            ],
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $response->assertSessionHas('success');
+
+        $couple->refresh();
+        $this->assertSame('Ini adalah kisah cinta kami yang sangat indah.', $couple->story);
+        $this->assertSame('https://example.com/song.mp3', $couple->music_url);
+        $this->assertTrue($couple->hasSection('story'));
+        $this->assertFalse($couple->hasSection('gallery'));
+        $this->assertFalse($couple->hasSection('gift'));
+        $this->assertSame('Kisah Kasih Kami', $couple->getSectionTitle('story'));
+    }
+
+    public function test_couple_cannot_enable_section_or_edit_content_if_disallowed_by_admin(): void
+    {
+        $template = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template->id,
+            'story' => 'Cerita awal',
+            'sections_config' => [
+                'story' => ['allowed' => false, 'enabled' => false, 'title' => 'Cerita Cinta'],
+            ],
+        ]);
+
+        // Attempt to enable story and update story text
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'story' => 'Cerita baru yang tidak diizinkan admin',
+            'sections' => [
+                'story' => '1',
+            ],
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+
+        $couple->refresh();
+        $this->assertFalse($couple->hasSection('story'));
+        $this->assertSame('Cerita awal', $couple->story, 'Story text should not change when disallowed by Admin');
+    }
+
+    public function test_couple_cannot_change_their_own_template_id(): void
+    {
+        $template1 = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
+        $template2 = Template::factory()->create(['slug' => 'rustic', 'name' => 'Rustic']);
+
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'template_id' => $template1->id,
+        ]);
+
+        // Attempt to maliciously inject template_id
+        $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'story' => 'Updated story',
+            'template_id' => $template2->id,
+        ]);
+
+        $couple->refresh();
+        $this->assertSame($template1->id, $couple->template_id, 'Couple should not be able to change template_id');
+    }
+
+    public function test_admin_can_configure_allowed_sections_and_template(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $template1 = Template::factory()->create(['slug' => 'elegant', 'name' => 'Elegant']);
+        $template2 = Template::factory()->create(['slug' => 'rustic', 'name' => 'Rustic']);
+
+        $coupleUser = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $coupleUser->id,
+            'template_id' => $template1->id,
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.couples.update', $couple), [
+            'name' => $coupleUser->name,
+            'email' => $coupleUser->email,
+            'bride_name' => $couple->bride_name,
+            'groom_name' => $couple->groom_name,
+            'slug' => $couple->slug,
+            'plan' => 'premium',
+            'template_id' => $template2->id,
+            'allowed_sections' => [
+                'story' => '0', // Admin disallows story
+                'gallery' => '1',
+                'gift' => '1',
+                'events' => '1',
+                'location' => '1',
+                'countdown' => '1',
+                'rsvp' => '1',
+                'guestbook' => '1',
+                'music' => '1',
+            ],
+        ]);
+
+        $response->assertRedirect(route('admin.couples.index'));
+
+        $couple->refresh();
+        $this->assertSame($template2->id, $couple->template_id);
+        $this->assertFalse($couple->isSectionAllowed('story'));
+        $this->assertFalse($couple->hasSection('story'));
+        $this->assertTrue($couple->isSectionAllowed('gallery'));
+    }
+}

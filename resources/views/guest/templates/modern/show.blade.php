@@ -64,9 +64,12 @@
     </div>
 </section>
 
-@if($couple->story)
+{{-- COUNTDOWN --}}
+@include('guest.templates.common._countdown', ['couple' => $couple])
+
+@if($couple->hasSection('story') && !empty($couple->story))
 <section class="py-20 px-6 text-center" style="background-color: #16213e;">
-    <p class="text-xs tracking-[0.3em] uppercase mb-4 opacity-40 text-gray-400">Our Story</p>
+    <p class="text-xs tracking-[0.3em] uppercase mb-4 opacity-40 text-gray-400">{{ $couple->getSectionTitle('story', 'Our Story') }}</p>
     <div class="h-px w-8 mx-auto mb-8 opacity-30 bg-white"></div>
     <p class="font-invitation text-lg italic leading-relaxed max-w-xl mx-auto text-gray-300">
         {!! nl2br(e($couple->story)) !!}
@@ -74,10 +77,10 @@
 </section>
 @endif
 
-@if($couple->events->isNotEmpty())
+@if($couple->hasSection('events') && $couple->events->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #1a1a2e;">
     <div class="max-w-lg mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">Acara</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('events', 'Acara') }}</p>
         <div class="space-y-8">
             @foreach($couple->events as $event)
             <div class="border-l-2 pl-6 text-left" style="border-color: #e94560;">
@@ -95,12 +98,13 @@
 </section>
 @endif
 
-@if($couple->venue_lat && $couple->venue_lng)
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
 <section class="py-20 px-6" style="background-color: #16213e;">
     <div class="max-w-2xl mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-8 opacity-40 text-gray-400">Lokasi</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-8 opacity-40 text-gray-400">{{ $couple->getSectionTitle('location', 'Lokasi') }}</p>
         <h3 class="font-invitation text-2xl text-white mb-2">{{ $couple->venue_name }}</h3>
         <p class="text-sm opacity-50 text-gray-400 mb-8">{{ $couple->venue_address }}</p>
+        @if($couple->venue_lat && $couple->venue_lng)
         <div id="venue-map" class="w-full h-64 rounded-lg overflow-hidden mb-6 opacity-90"></div>
         <a href="https://www.google.com/maps/dir/?api=1&destination={{ $couple->venue_lat }},{{ $couple->venue_lng }}"
            target="_blank" rel="noopener"
@@ -108,8 +112,17 @@
            style="background-color: #e94560;">
             📍 Buka di Google Maps
         </a>
+        @else
+        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($couple->venue_name . ' ' . $couple->venue_address) }}"
+           target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 text-sm px-6 py-3 rounded-full text-white transition-opacity hover:opacity-80"
+           style="background-color: #e94560;">
+            📍 Buka di Google Maps
+        </a>
+        @endif
     </div>
 </section>
+@if($couple->venue_lat && $couple->venue_lng)
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -121,11 +134,12 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endpush
 @endif
+@endif
 
-@if($couple->galleryPhotos->isNotEmpty())
+@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #1a1a2e;">
     <div class="max-w-4xl mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">Gallery</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('gallery', 'Gallery') }}</p>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
             @foreach($couple->galleryPhotos as $photo)
             <div class="overflow-hidden rounded-lg group">
@@ -138,10 +152,10 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 @endif
 
-@if($couple->giftAccounts->isNotEmpty())
+@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #16213e;">
     <div class="max-w-md mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">Gift / Angpao</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('gift', 'Gift / Angpao') }}</p>
         <div class="space-y-4">
             @foreach($couple->giftAccounts as $account)
             <div class="border rounded-lg p-5 text-left" style="border-color: #e94560; border-opacity: 0.3;">
@@ -158,19 +172,26 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 @endif
 
+@if($couple->hasSection('rsvp'))
 <section class="py-20 px-6" style="background-color: #1a1a2e;" id="rsvp">
     <div class="max-w-md mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">RSVP</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('rsvp', 'RSVP') }}</p>
         @livewire('rsvp-form', ['couple' => $couple, 'prefillName' => $guestName])
     </div>
 </section>
+@endif
 
+@if($couple->hasSection('guestbook'))
 <section class="py-20 px-6" style="background-color: #16213e;" id="guestbook">
     <div class="max-w-xl mx-auto text-center">
-        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">Ucapan & Doa</p>
+        <p class="text-xs tracking-[0.3em] uppercase mb-12 opacity-40 text-gray-400">{{ $couple->getSectionTitle('guestbook', 'Ucapan & Doa') }}</p>
         @livewire('guestbook-wall', ['couple' => $couple, 'prefillName' => $guestName])
     </div>
 </section>
+@endif
+
+{{-- BACKGROUND AUDIO PLAYER --}}
+@include('guest.templates.common._audio_player', ['couple' => $couple])
 
 <footer class="py-8 text-center text-xs opacity-30 text-gray-400" style="background-color: #1a1a2e;">
     Made with ❤️ using NikahYuk · nikahyuk.my.id

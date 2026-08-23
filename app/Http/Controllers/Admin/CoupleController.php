@@ -67,11 +67,15 @@ class CoupleController extends Controller
     /**
      * Show the form for creating a new couple account.
      */
+    /**
+     * Show the form for creating a new couple account.
+     */
     public function create(): View
     {
         $templates = Template::where('is_active', true)->get();
+        $availableSections = Couple::defaultSections();
 
-        return view('admin.couples.create', compact('templates'));
+        return view('admin.couples.create', compact('templates', 'availableSections'));
     }
 
     /**
@@ -90,9 +94,23 @@ class CoupleController extends Controller
             'plan' => ['required', 'in:free,premium'],
             'template_id' => ['nullable', 'exists:templates,id'],
             'subscription_duration' => ['required', 'in:30_days,6_months,1_year,lifetime'],
+            'allowed_sections' => ['nullable', 'array'],
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $defaultSections = Couple::defaultSections();
+        $submittedAllowed = $request->input('allowed_sections', null);
+
+        $sectionsConfig = [];
+        foreach ($defaultSections as $key => $default) {
+            $isAllowed = $submittedAllowed !== null ? isset($submittedAllowed[$key]) && (bool) $submittedAllowed[$key] : true;
+            $sectionsConfig[$key] = [
+                'allowed' => $isAllowed,
+                'enabled' => $isAllowed,
+                'title' => $default['title'],
+            ];
+        }
+
+        DB::transaction(function () use ($validated, $sectionsConfig) {
             // 1. Create User
             $user = User::create([
                 'name' => $validated['name'],
@@ -118,6 +136,7 @@ class CoupleController extends Controller
                 'groom_name' => $validated['groom_name'],
                 'wedding_date' => $validated['wedding_date'],
                 'plan' => $validated['plan'],
+                'sections_config' => $sectionsConfig,
                 'subscription_expires_at' => $expiresAt,
                 'is_active' => true,
             ]);
@@ -145,8 +164,10 @@ class CoupleController extends Controller
     {
         $couple->load(['user', 'template']);
         $templates = Template::all();
+        $availableSections = Couple::defaultSections();
+        $currentConfig = $couple->sections_config ?? $availableSections;
 
-        return view('admin.couples.edit', compact('couple', 'templates'));
+        return view('admin.couples.edit', compact('couple', 'templates', 'availableSections', 'currentConfig'));
     }
 
     /**
@@ -170,9 +191,27 @@ class CoupleController extends Controller
             'template_id' => ['nullable', 'exists:templates,id'],
             'subscription_expires_at' => ['nullable', 'date'],
             'is_active' => ['boolean'],
+            'allowed_sections' => ['nullable', 'array'],
         ]);
 
-        DB::transaction(function () use ($couple, $user, $validated, $request) {
+        $defaultSections = Couple::defaultSections();
+        $currentConfig = $couple->sections_config ?? $defaultSections;
+        $submittedAllowed = $request->input('allowed_sections', null);
+
+        $sectionsConfig = [];
+        foreach ($defaultSections as $key => $default) {
+            $isAllowed = $submittedAllowed !== null ? (isset($submittedAllowed[$key]) && (bool) $submittedAllowed[$key]) : true;
+            $currentEnabled = $currentConfig[$key]['enabled'] ?? true;
+            $currentTitle = $currentConfig[$key]['title'] ?? $default['title'];
+
+            $sectionsConfig[$key] = [
+                'allowed' => $isAllowed,
+                'enabled' => $isAllowed ? $currentEnabled : false,
+                'title' => $currentTitle,
+            ];
+        }
+
+        DB::transaction(function () use ($couple, $user, $validated, $request, $sectionsConfig) {
             // Update User
             $userData = [
                 'name' => $validated['name'],
@@ -195,6 +234,7 @@ class CoupleController extends Controller
                 'venue_name' => $validated['venue_name'] ?? null,
                 'venue_address' => $validated['venue_address'] ?? null,
                 'plan' => $validated['plan'],
+                'sections_config' => $sectionsConfig,
                 'subscription_expires_at' => ! empty($validated['subscription_expires_at']) ? Carbon::parse($validated['subscription_expires_at']) : null,
                 'is_active' => $request->boolean('is_active'),
             ]);

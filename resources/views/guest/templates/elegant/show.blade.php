@@ -5,36 +5,46 @@
 {{-- ─── HERO ──────────────────────────────────────────────── --}}
 @include('guest.templates.elegant._hero', ['couple' => $couple, 'guestName' => $guestName])
 
+{{-- ─── COUNTDOWN ─────────────────────────────────────────── --}}
+@include('guest.templates.common._countdown', ['couple' => $couple])
+
 {{-- ─── STORY ─────────────────────────────────────────────── --}}
-@if($couple->story)
+@if($couple->hasSection('story') && !empty($couple->story))
 @include('guest.templates.elegant._story', ['couple' => $couple])
 @endif
 
 {{-- ─── EVENTS / TIMELINE ─────────────────────────────────── --}}
-@if($couple->events->isNotEmpty())
+@if($couple->hasSection('events') && $couple->events->isNotEmpty())
 @include('guest.templates.elegant._timeline', ['events' => $couple->events])
 @endif
 
 {{-- ─── LOCATION MAP ──────────────────────────────────────── --}}
-@if($couple->venue_lat && $couple->venue_lng)
+@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || ($couple->venue_lat && $couple->venue_lng)))
 @include('guest.templates.elegant._map', ['couple' => $couple])
 @endif
 
 {{-- ─── GALLERY ────────────────────────────────────────────── --}}
-@if($couple->galleryPhotos->isNotEmpty())
+@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
 @include('guest.templates.elegant._gallery', ['photos' => $couple->galleryPhotos])
 @endif
 
 {{-- ─── GIFT / ANGPAO ──────────────────────────────────────── --}}
-@if($couple->giftAccounts->isNotEmpty())
+@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 @include('guest.templates.elegant._gift', ['accounts' => $couple->giftAccounts])
 @endif
 
 {{-- ─── RSVP ───────────────────────────────────────────────── --}}
+@if($couple->hasSection('rsvp'))
 @include('guest.templates.elegant._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+@endif
 
 {{-- ─── GUESTBOOK ──────────────────────────────────────────── --}}
+@if($couple->hasSection('guestbook'))
 @include('guest.templates.elegant._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+@endif
+
+{{-- ─── BACKGROUND AUDIO PLAYER ────────────────────────────── --}}
+@include('guest.templates.common._audio_player', ['couple' => $couple])
 
 {{-- ─── FOOTER ─────────────────────────────────────────────── --}}
 <footer class="py-10 text-center text-sm" style="background-color: var(--c-secondary); color: var(--c-accent);">

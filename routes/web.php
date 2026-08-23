@@ -11,6 +11,7 @@ use App\Http\Controllers\Couple\EventController;
 use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
+use App\Http\Controllers\Couple\InvitationSettingsController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\InvitationController;
 use Illuminate\Support\Facades\Route;
@@ -107,6 +108,10 @@ Route::prefix('{couple:slug}')
         Route::post('guests/import', [GuestController::class, 'import'])->name('guests.import.process');
         Route::get('guests/export', [GuestController::class, 'export'])->name('guests.export');
         Route::resource('guests', GuestController::class)->except(['show']);
+
+        // Invitation Content, Love Story & Modular Section Settings
+        Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');
+        Route::put('invitation-settings', [InvitationSettingsController::class, 'update'])->name('invitation-settings.update');
 
         // WhatsApp Message Template Settings
         Route::get('whatsapp-template', [WhatsappTemplateController::class, 'edit'])->name('whatsapp.edit');

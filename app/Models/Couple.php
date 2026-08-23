@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'venue_lat',
     'venue_lng',
     'story',
+    'sections_config',
     'whatsapp_template',
     'music_url',
     'plan',
@@ -41,6 +42,7 @@ class Couple extends Model
             'is_active' => 'boolean',
             'venue_lat' => 'float',
             'venue_lng' => 'float',
+            'sections_config' => 'array',
         ];
     }
 
@@ -85,11 +87,71 @@ class Couple extends Model
     }
 
     /**
+     * Default modular section configuration.
+     *
+     * @return array<string, array{allowed: bool, enabled: bool, title: string}>
+     */
+    public static function defaultSections(): array
+    {
+        return [
+            'story' => ['allowed' => true, 'enabled' => true, 'title' => 'Cerita Cinta'],
+            'countdown' => ['allowed' => true, 'enabled' => true, 'title' => 'Hitung Mundur'],
+            'events' => ['allowed' => true, 'enabled' => true, 'title' => 'Rangkaian Acara'],
+            'location' => ['allowed' => true, 'enabled' => true, 'title' => 'Peta & Lokasi'],
+            'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto'],
+            'gift' => ['allowed' => true, 'enabled' => true, 'title' => 'Tanda Kasih / Hadiah Digital'],
+            'rsvp' => ['allowed' => true, 'enabled' => true, 'title' => 'Konfirmasi Kehadiran (RSVP)'],
+            'guestbook' => ['allowed' => true, 'enabled' => true, 'title' => 'Buku Tamu & Doa Restu'],
+            'music' => ['allowed' => true, 'enabled' => true, 'title' => 'Musik Latar'],
+        ];
+    }
+
+    /**
+     * Determine if Admin has allowed this section for the couple.
+     */
+    public function isSectionAllowed(string $sectionKey): bool
+    {
+        $config = $this->sections_config ?? self::defaultSections();
+
+        return (bool) ($config[$sectionKey]['allowed'] ?? true);
+    }
+
+    /**
+     * Determine if a specific modular section is both allowed by Admin and enabled.
+     */
+    public function hasSection(string $sectionKey): bool
+    {
+        $config = $this->sections_config ?? self::defaultSections();
+        $allowed = (bool) ($config[$sectionKey]['allowed'] ?? true);
+        $enabled = (bool) ($config[$sectionKey]['enabled'] ?? true);
+
+        return $allowed && $enabled;
+    }
+
+    /**
+     * Get the customized section title or default.
+     */
+    public function getSectionTitle(string $sectionKey, string $default = ''): string
+    {
+        $config = $this->sections_config ?? self::defaultSections();
+
+        return $config[$sectionKey]['title'] ?? $default;
+    }
+
+    /**
      * Get the active template slug, defaulting to 'elegant'.
+     */
+    public function getTemplateSlug(): string
+    {
+        return $this->template?->slug ?? 'elegant';
+    }
+
+    /**
+     * Backward-compatible alias for getTemplateSlug.
      */
     public function getTemplateSluq(): string
     {
-        return $this->template?->slug ?? 'elegant';
+        return $this->getTemplateSlug();
     }
 
     /**

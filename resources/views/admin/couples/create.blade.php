@@ -198,6 +198,33 @@
                 </div>
             </div>
 
+            {{-- Section: Izin Modul & Fitur (Admin Master Control) --}}
+            <div class="space-y-4 pt-4 border-t border-stone-100">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-800/80 bg-amber-50/60 px-3 py-1.5 rounded-lg border border-amber-200/40">
+                        4. Izin Fitur &amp; Modul Template (Kontrol Admin)
+                    </h3>
+                    <span class="text-[11px] text-stone-400">Centang modul yang diizinkan untuk akun baru ini</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-stone-50/50 p-4 rounded-xl border border-stone-200/70">
+                    @foreach($availableSections as $key => $sec)
+                    <label class="flex items-start gap-3 p-3 bg-white border border-stone-200/80 rounded-xl cursor-pointer hover:border-amber-400 transition-colors">
+                        <input type="hidden" name="allowed_sections[{{ $key }}]" value="0">
+                        <input type="checkbox"
+                               name="allowed_sections[{{ $key }}]"
+                               value="1"
+                               {{ old('allowed_sections.'.$key, '1') === '1' ? 'checked' : '' }}
+                               class="w-4 h-4 mt-0.5 text-amber-600 rounded border-stone-300 focus:ring-amber-500">
+                        <div>
+                            <span class="block text-xs font-semibold text-stone-800">{{ $sec['title'] }}</span>
+                            <span class="block text-[10px] text-stone-400 font-mono">Modul: {{ $key }}</span>
+                        </div>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+
             {{-- Submit Buttons --}}
             <div class="pt-6 border-t border-stone-100 flex items-center justify-end gap-3">
                 <a href="{{ route('admin.couples.index') }}" class="px-4 py-2 text-xs font-medium text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors">
