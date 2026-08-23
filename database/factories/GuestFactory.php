@@ -26,7 +26,33 @@ class GuestFactory extends Factory
             'unique_token' => Str::random(32),
             'rsvp_status' => fake()->randomElement(['pending', 'attending', 'declined']),
             'party_size' => fake()->numberBetween(1, 4),
+            'category' => fake()->randomElement(['regular', 'vip', 'family', 'close_friends']),
+            'table_number' => fake()->optional()->bothify('Meja ##'),
             'dietary_notes' => fake()->optional()->sentence(),
+            'custom_greeting' => fake()->optional()->sentence(),
         ];
+    }
+
+    public function vip(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'category' => 'vip',
+            'table_number' => 'VIP 01',
+        ]);
+    }
+
+    public function family(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'category' => 'family',
+            'table_number' => 'Family A',
+        ]);
+    }
+
+    public function regular(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'category' => 'regular',
+        ]);
     }
 }

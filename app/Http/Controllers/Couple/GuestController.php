@@ -32,12 +32,17 @@ class GuestController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('table_number', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('status') && in_array($request->get('status'), ['pending', 'attending', 'declined'], true)) {
             $query->where('rsvp_status', $request->get('status'));
+        }
+
+        if ($request->filled('category') && in_array($request->get('category'), ['regular', 'vip', 'family', 'close_friends'], true)) {
+            $query->where('category', $request->get('category'));
         }
 
         $guests = $query->paginate(20)->withQueryString();
@@ -48,6 +53,12 @@ class GuestController extends Controller
             'headcount' => $couple->guests()->where('rsvp_status', 'attending')->sum('party_size'),
             'pending' => $couple->guests()->where('rsvp_status', 'pending')->count(),
             'declined' => $couple->guests()->where('rsvp_status', 'declined')->count(),
+            'vip' => $couple->guests()->where('category', 'vip')->count(),
+            'family' => $couple->guests()->where('category', 'family')->count(),
+            'close_friends' => $couple->guests()->where('category', 'close_friends')->count(),
+            'regular' => $couple->guests()->where(function ($q) {
+                $q->where('category', 'regular')->orWhereNull('category');
+            })->count(),
         ];
 
         return view('couple.guests.index', compact('couple', 'guests', 'stats'));
@@ -71,8 +82,13 @@ class GuestController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'party_size' => ['required', 'integer', 'min:1', 'max:20'],
             'rsvp_status' => ['required', 'in:pending,attending,declined'],
+            'category' => ['nullable', 'in:regular,vip,family,close_friends'],
+            'table_number' => ['nullable', 'string', 'max:50'],
             'dietary_notes' => ['nullable', 'string', 'max:500'],
+            'custom_greeting' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $validated['category'] = $validated['category'] ?? 'regular';
 
         $couple->guests()->create([
             ...$validated,
@@ -106,8 +122,13 @@ class GuestController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'party_size' => ['required', 'integer', 'min:1', 'max:20'],
             'rsvp_status' => ['required', 'in:pending,attending,declined'],
+            'category' => ['nullable', 'in:regular,vip,family,close_friends'],
+            'table_number' => ['nullable', 'string', 'max:50'],
             'dietary_notes' => ['nullable', 'string', 'max:500'],
+            'custom_greeting' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $validated['category'] = $validated['category'] ?? ($guest->category ?? 'regular');
 
         if ($guest->rsvp_status === 'pending' && $validated['rsvp_status'] !== 'pending') {
             $validated['responded_at'] = now();
@@ -164,11 +185,13 @@ class GuestController extends Controller
 
             $isFirstRow = true;
             foreach ($data as $row) {
-                // Read columns A: Nama, B: No HP, C: Pax, D: Catatan Makanan
+                // Read columns A: Nama, B: No HP, C: Pax, D: Catatan Makanan, E: Kategori, F: Nomor Meja
                 $name = trim((string) ($row['A'] ?? ''));
                 $phone = trim((string) ($row['B'] ?? ''));
                 $partySize = trim((string) ($row['C'] ?? ''));
                 $dietary = trim((string) ($row['D'] ?? ''));
+                $catRaw = strtolower(trim((string) ($row['E'] ?? '')));
+                $tableNumber = trim((string) ($row['F'] ?? ''));
 
                 // Skip header row if it contains column labels
                 if ($isFirstRow) {
@@ -178,12 +201,21 @@ class GuestController extends Controller
                     }
                 }
 
+                $category = match (true) {
+                    str_contains($catRaw, 'vip') => 'vip',
+                    str_contains($catRaw, 'keluarga') || str_contains($catRaw, 'family') => 'family',
+                    str_contains($catRaw, 'sahabat') || str_contains($catRaw, 'teman') || str_contains($catRaw, 'friend') => 'close_friends',
+                    default => 'regular',
+                };
+
                 if (! empty($name)) {
                     $rows[] = [
                         'name' => $name,
                         'phone' => ! empty($phone) ? $phone : null,
                         'party_size' => is_numeric($partySize) && (int) $partySize > 0 ? (int) $partySize : 1,
                         'dietary_notes' => ! empty($dietary) ? $dietary : null,
+                        'category' => $category,
+                        'table_number' => ! empty($tableNumber) ? $tableNumber : null,
                     ];
                 }
             }
@@ -200,6 +232,15 @@ class GuestController extends Controller
                 $phone = isset($parts[1]) && trim($parts[1]) !== '' ? trim($parts[1]) : null;
                 $partySize = isset($parts[2]) && is_numeric(trim($parts[2])) ? (int) trim($parts[2]) : 1;
                 $dietary = isset($parts[3]) && trim($parts[3]) !== '' ? trim($parts[3]) : null;
+                $catRaw = isset($parts[4]) ? strtolower(trim($parts[4])) : '';
+                $tableNumber = isset($parts[5]) && trim($parts[5]) !== '' ? trim($parts[5]) : null;
+
+                $category = match (true) {
+                    str_contains($catRaw, 'vip') => 'vip',
+                    str_contains($catRaw, 'keluarga') || str_contains($catRaw, 'family') => 'family',
+                    str_contains($catRaw, 'sahabat') || str_contains($catRaw, 'teman') || str_contains($catRaw, 'friend') => 'close_friends',
+                    default => 'regular',
+                };
 
                 if (! empty($name)) {
                     $rows[] = [
@@ -207,6 +248,8 @@ class GuestController extends Controller
                         'phone' => $phone,
                         'party_size' => $partySize ?: 1,
                         'dietary_notes' => $dietary,
+                        'category' => $category,
+                        'table_number' => $tableNumber,
                     ];
                 }
             }
@@ -219,6 +262,8 @@ class GuestController extends Controller
                 'phone' => $row['phone'],
                 'party_size' => $row['party_size'],
                 'dietary_notes' => $row['dietary_notes'] ?? null,
+                'category' => $row['category'] ?? 'regular',
+                'table_number' => $row['table_number'] ?? null,
                 'rsvp_status' => 'pending',
                 'unique_token' => Str::random(32),
             ]);
@@ -244,6 +289,8 @@ class GuestController extends Controller
             'B1' => 'Nomor WhatsApp (Opsional)',
             'C1' => 'Jumlah Undangan / Pax',
             'D1' => 'Catatan Makanan (Opsional)',
+            'E1' => 'Kategori (VIP / Keluarga / Sahabat / Reguler)',
+            'F1' => 'Nomor Meja (Opsional)',
         ];
 
         foreach ($headers as $cell => $value) {
@@ -272,15 +319,15 @@ class GuestController extends Controller
                 ],
             ],
         ];
-        $sheet->getStyle('A1:D1')->applyFromArray($headerStyle);
+        $sheet->getStyle('A1:F1')->applyFromArray($headerStyle);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
         // Example Rows
         $sampleData = [
-            ['Budi Santoso & Keluarga', '6281234567890', 2, 'Halal'],
-            ['Siti Nurhaliza & Pasangan', '6289876543210', 2, 'Vegetarian'],
-            ['Keluarga Besar Bpk. Hendra', '6281112223334', 4, ''],
-            ['Ahmad Fauzi', '6285556667778', 1, ''],
+            ['Budi Santoso & Keluarga', '6281234567890', 2, 'Halal', 'Keluarga', 'Meja A-1'],
+            ['Bpk. Ir. H. Bambang Wijaya (VIP)', '6289876543210', 2, 'Vegetarian', 'VIP', 'VIP 01'],
+            ['Siti Nurhaliza & Pasangan', '6281112223334', 2, '', 'Sahabat', 'Meja B-3'],
+            ['Ahmad Fauzi', '6285556667778', 1, '', 'Reguler', ''],
         ];
 
         $rowIndex = 2;
@@ -289,14 +336,18 @@ class GuestController extends Controller
             $sheet->setCellValueExplicit('B'.$rowIndex, $row[1], DataType::TYPE_STRING);
             $sheet->setCellValue('C'.$rowIndex, $row[2]);
             $sheet->setCellValueExplicit('D'.$rowIndex, $row[3], DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('E'.$rowIndex, $row[4], DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('F'.$rowIndex, $row[5], DataType::TYPE_STRING);
 
-            $sheet->getStyle("A{$rowIndex}:D{$rowIndex}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E7E5E4');
+            $sheet->getStyle("A{$rowIndex}:F{$rowIndex}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E7E5E4');
             $sheet->getStyle("C{$rowIndex}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("E{$rowIndex}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("F{$rowIndex}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $rowIndex++;
         }
 
         // Auto-fit column widths
-        foreach (['A', 'B', 'C', 'D'] as $col) {
+        foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -323,7 +374,7 @@ class GuestController extends Controller
 
         // Document Title Row
         $sheet->setCellValue('A1', "Daftar Tamu Pernikahan: {$couple->bride_name} & {$couple->groom_name}");
-        $sheet->mergeCells('A1:H1');
+        $sheet->mergeCells('A1:J1');
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->setColor(new Color('292524'));
         $sheet->getRowDimension(1)->setRowHeight(30);
         $sheet->getStyle('A1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
@@ -333,11 +384,13 @@ class GuestController extends Controller
             'A2' => 'No',
             'B2' => 'Nama Tamu',
             'C2' => 'Nomor WhatsApp',
-            'D2' => 'Jumlah Pax',
-            'E2' => 'Status RSVP',
-            'F2' => 'Catatan Makanan',
-            'G2' => 'Link Undangan Tamu',
-            'H2' => 'Link Kirim WhatsApp',
+            'D2' => 'Kategori',
+            'E2' => 'Nomor Meja',
+            'F2' => 'Jumlah Pax',
+            'G2' => 'Status RSVP',
+            'H2' => 'Catatan Makanan',
+            'I2' => 'Link Undangan Tamu',
+            'J2' => 'Link Kirim WhatsApp',
         ];
 
         foreach ($headers as $cell => $value) {
@@ -365,13 +418,13 @@ class GuestController extends Controller
                 ],
             ],
         ];
-        $sheet->getStyle('A2:H2')->applyFromArray($headerStyle);
+        $sheet->getStyle('A2:J2')->applyFromArray($headerStyle);
         $sheet->getRowDimension(2)->setRowHeight(24);
 
         $rowNum = 3;
         $index = 1;
         foreach ($guests as $guest) {
-            $inviteUrl = route('invite.show', ['couple' => $couple->slug, 'to' => $guest->name]);
+            $inviteUrl = route('invite.show', ['couple' => $couple->slug, 't' => $guest->unique_token, 'to' => $guest->name]);
             $statusLabel = match ($guest->rsvp_status) {
                 'attending' => 'HADIR',
                 'declined' => 'TIDAK HADIR',
@@ -381,26 +434,30 @@ class GuestController extends Controller
             $sheet->setCellValue('A'.$rowNum, $index);
             $sheet->setCellValueExplicit('B'.$rowNum, $guest->name, DataType::TYPE_STRING);
             $sheet->setCellValueExplicit('C'.$rowNum, $guest->phone ?? '-', DataType::TYPE_STRING);
-            $sheet->setCellValue('D'.$rowNum, $guest->party_size);
-            $sheet->setCellValue('E'.$rowNum, $statusLabel);
-            $sheet->setCellValueExplicit('F'.$rowNum, $guest->dietary_notes ?: '-', DataType::TYPE_STRING);
-            $sheet->setCellValueExplicit('G'.$rowNum, $inviteUrl, DataType::TYPE_STRING);
-            $sheet->setCellValueExplicit('H'.$rowNum, $guest->whatsapp_link, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('D'.$rowNum, $guest->category_label, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('E'.$rowNum, $guest->table_number ?? '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('F'.$rowNum, $guest->party_size);
+            $sheet->setCellValue('G'.$rowNum, $statusLabel);
+            $sheet->setCellValueExplicit('H'.$rowNum, $guest->dietary_notes ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('I'.$rowNum, $inviteUrl, DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('J'.$rowNum, $guest->whatsapp_link, DataType::TYPE_STRING);
 
             // Row styling
-            $sheet->getStyle("A{$rowNum}:H{$rowNum}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E7E5E4');
+            $sheet->getStyle("A{$rowNum}:J{$rowNum}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E7E5E4');
             $sheet->getStyle("A{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("C{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("D{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle("E{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("F{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("G{$rowNum}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
             // Color badge for RSVP status
             if ($guest->rsvp_status === 'attending') {
-                $sheet->getStyle("E{$rowNum}")->getFont()->setColor(new Color('15803D'))->setBold(true);
+                $sheet->getStyle("G{$rowNum}")->getFont()->setColor(new Color('15803D'))->setBold(true);
             } elseif ($guest->rsvp_status === 'declined') {
-                $sheet->getStyle("E{$rowNum}")->getFont()->setColor(new Color('DC2626'));
+                $sheet->getStyle("G{$rowNum}")->getFont()->setColor(new Color('DC2626'));
             } else {
-                $sheet->getStyle("E{$rowNum}")->getFont()->setColor(new Color('D97706'));
+                $sheet->getStyle("G{$rowNum}")->getFont()->setColor(new Color('D97706'));
             }
 
             $rowNum++;
@@ -408,7 +465,7 @@ class GuestController extends Controller
         }
 
         // Auto-fit column widths
-        foreach (range('A', 'H') as $col) {
+        foreach (range('A', 'J') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

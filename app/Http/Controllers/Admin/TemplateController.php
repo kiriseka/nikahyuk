@@ -193,21 +193,27 @@ class TemplateController extends Controller
 
         $events = collect([
             new Event([
+                'id' => 1,
                 'title' => 'Akad Nikah',
                 'event_date' => now()->addMonths(2)->startOfDay(),
-                'start_time' => '08:00',
-                'end_time' => '10:00',
+                'start_time' => now()->addMonths(2)->setTime(8, 0),
+                'end_time' => now()->addMonths(2)->setTime(10, 0),
                 'venue_name' => 'Masjid Agung Al-Azhar',
+                'location' => 'Masjid Agung Al-Azhar',
                 'venue_address' => 'Kebayoran Baru, Jakarta Selatan',
+                'address' => 'Kebayoran Baru, Jakarta Selatan',
                 'notes' => 'Harap hadir 15 menit sebelum acara dimulai.',
             ]),
             new Event([
+                'id' => 2,
                 'title' => 'Resepsi Pernikahan',
                 'event_date' => now()->addMonths(2)->startOfDay(),
-                'start_time' => '11:30',
-                'end_time' => '14:00',
+                'start_time' => now()->addMonths(2)->setTime(11, 30),
+                'end_time' => now()->addMonths(2)->setTime(14, 0),
                 'venue_name' => 'Grand Ballroom Hotel Mulia',
+                'location' => 'Grand Ballroom Hotel Mulia',
                 'venue_address' => 'Jl. Asia Afrika Senayan, Jakarta Pusat',
+                'address' => 'Jl. Asia Afrika Senayan, Jakarta Pusat',
                 'notes' => 'Dress code: Formal / Batik Elegan.',
             ]),
         ]);

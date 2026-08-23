@@ -23,14 +23,40 @@
 <div class="space-y-3 sm:space-y-4">
     @foreach($events as $event)
     <div class="bg-white border border-stone-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div class="space-y-1.5 flex-1">
-            <div class="flex items-center gap-2">
+        <div class="space-y-2 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
                 <span class="p-1.5 rounded-lg bg-stone-100 text-stone-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                 </span>
                 <h2 class="font-semibold text-stone-900 text-base sm:text-lg">{{ $event->title }}</h2>
+
+                {{-- Category Visibility Badges --}}
+                @php
+                    $allowed = $event->allowed_categories ?? ['all'];
+                @endphp
+                @if(empty($allowed) || in_array('all', $allowed, true))
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                        🌐 Semua Tamu (Publik)
+                    </span>
+                @else
+                    @foreach($allowed as $cat)
+                        @if($cat === 'vip')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                ⭐ VIP
+                            </span>
+                        @elseif($cat === 'family')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                🏡 Keluarga
+                            </span>
+                        @elseif($cat === 'close_friends')
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+                                ✨ Sahabat
+                            </span>
+                        @endif
+                    @endforeach
+                @endif
             </div>
             
             <p class="text-xs sm:text-sm font-medium text-stone-700">
@@ -38,17 +64,38 @@
                 @if($event->end_time) – {{ $event->end_time->format('H:i') }} @endif WIB
             </p>
 
-            @if($event->location)
+            @if($event->location || $event->address)
             <p class="text-xs text-stone-500 flex items-center gap-1">
-                📍 <span>{{ $event->location }}</span>
+                📍 <span>{{ $event->effective_location }}</span>
+                @if($event->effective_maps_url)
+                <a href="{{ $event->effective_maps_url }}" target="_blank" rel="noopener" class="text-stone-700 underline hover:text-stone-900 ml-1">Buka Maps ↗</a>
+                @endif
             </p>
             @endif
 
             @if($event->description)
-            <p class="text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100 mt-2">
+            <p class="text-xs text-stone-600 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
                 {{ $event->description }}
             </p>
             @endif
+
+            {{-- Calendar Sync Links --}}
+            <div class="flex items-center gap-2 pt-1">
+                <a href="{{ $event->google_calendar_url }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition-colors">
+                    <svg class="w-3 h-3 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Google Calendar</span>
+                </a>
+                <a href="{{ route('calendar.event', ['couple' => $couple->slug, 'event' => $event->id]) }}"
+                   class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-lg transition-colors">
+                    <svg class="w-3 h-3 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Download .ics</span>
+                </a>
+            </div>
         </div>
 
         <div class="flex items-center gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-stone-100 shrink-0">

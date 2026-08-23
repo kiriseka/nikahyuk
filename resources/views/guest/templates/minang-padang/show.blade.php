@@ -66,6 +66,31 @@
             border-color: rgba(212, 175, 55, 0.6);
         }
 
+        /* Generous Section Spacing */
+        .mp-section {
+            padding-top: 4.5rem;
+            padding-bottom: 4.5rem;
+            position: relative;
+            text-align: center;
+        }
+
+        @media (min-width: 640px) {
+            .mp-section {
+                padding-top: 6rem;
+                padding-bottom: 6rem;
+            }
+        }
+
+        .mp-section-header {
+            margin-bottom: 2.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .mp-section-header {
+                margin-bottom: 3.25rem;
+            }
+        }
+
         /* Floating Ember / Sparkle Particle */
         .mp-particle {
             position: fixed;
@@ -104,7 +129,7 @@
     @include('guest.templates.minang-padang._cover', ['couple' => $couple, 'guestName' => $guestName])
 
     {{-- Main Invitation Content (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 pb-40">
         
         {{-- 2. Hero Section --}}
         @include('guest.templates.minang-padang._hero', ['couple' => $couple])

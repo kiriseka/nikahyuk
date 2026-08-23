@@ -18,12 +18,42 @@
     <div class="relative z-10 px-6 py-20 max-w-lg mx-auto">
         {{-- Guest greeting --}}
         @if($guestName)
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-6 opacity-70" style="color: var(--c-accent);">
-            Kepada Yth.
-        </p>
-        <p class="font-invitation text-2xl italic mb-8" style="color: var(--c-primary);">
-            {{ $guestName }}
-        </p>
+        <div class="mb-6">
+            <p class="font-sans text-xs tracking-[0.3em] uppercase mb-1 opacity-70" style="color: var(--c-accent);">
+                Kepada Yth.
+            </p>
+            <p class="font-invitation text-2xl italic" style="color: var(--c-primary);">
+                {{ $guestName }}
+            </p>
+            @if(isset($guest) && $guest)
+                <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+                    @if($guest->isVip())
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                            ⭐ Tamu Kehormatan (VIP)
+                        </span>
+                    @elseif($guest->isFamily())
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                            🏡 Keluarga Besar
+                        </span>
+                    @elseif($guest->isCloseFriend())
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-300">
+                            ✨ Sahabat Dekat
+                        </span>
+                    @endif
+
+                    @if($guest->table_number)
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-800 border border-stone-300">
+                            🪑 Meja: {{ $guest->table_number }}
+                        </span>
+                    @endif
+                </div>
+                @if($guest->custom_greeting)
+                    <p class="mt-3 text-xs italic font-sans text-stone-600 bg-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-stone-200/60 max-w-sm mx-auto">
+                        "{{ $guest->custom_greeting }}"
+                    </p>
+                @endif
+            @endif
+        </div>
         @endif
 
         {{-- Opening Badge --}}

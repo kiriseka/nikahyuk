@@ -40,6 +40,10 @@ class EventController extends Controller
             'start_time' => ['required', 'date'],
             'end_time' => ['nullable', 'date', 'after_or_equal:start_time'],
             'location' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'maps_url' => ['nullable', 'string', 'max:2000'],
+            'allowed_categories' => ['nullable', 'array'],
+            'allowed_categories.*' => ['string', 'in:all,regular,vip,family,close_friends'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ], [
             'title.required' => 'Nama acara wajib diisi.',
@@ -49,6 +53,7 @@ class EventController extends Controller
             'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
 
+        $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
         $validated['sort_order'] = $validated['sort_order'] ?? (($couple->events()->max('sort_order') ?? 0) + 1);
 
         $couple->events()->create($validated);
@@ -80,6 +85,10 @@ class EventController extends Controller
             'start_time' => ['required', 'date'],
             'end_time' => ['nullable', 'date', 'after_or_equal:start_time'],
             'location' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'maps_url' => ['nullable', 'string', 'max:2000'],
+            'allowed_categories' => ['nullable', 'array'],
+            'allowed_categories.*' => ['string', 'in:all,regular,vip,family,close_friends'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ], [
             'title.required' => 'Nama acara wajib diisi.',
@@ -88,6 +97,8 @@ class EventController extends Controller
             'end_time.date' => 'Format waktu selesai tidak valid.',
             'end_time.after_or_equal' => 'Waktu selesai harus sama atau setelah waktu mulai.',
         ]);
+
+        $validated['allowed_categories'] = empty($validated['allowed_categories']) ? ['all'] : array_values($validated['allowed_categories']);
 
         $event->update($validated);
 

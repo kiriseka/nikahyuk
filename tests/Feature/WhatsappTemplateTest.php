@@ -56,7 +56,8 @@ class WhatsappTemplateTest extends TestCase
         $message = $guest->whatsapp_message;
         $this->assertStringContainsString('Assalamualaikum wr wb Ustaz Ahmad', $message);
         $this->assertStringContainsString('Fatimah & Ali', $message);
-        $this->assertStringContainsString('invite?to=Ustaz%20Ahmad', $message);
+        $this->assertStringContainsString('to=Ustaz%20Ahmad', $message);
+        $this->assertStringContainsString('t='.$guest->unique_token, $message);
 
         // Verify whatsapp link includes 62 format
         $this->assertStringContainsString('wa.me/6281234567890', $guest->whatsapp_link);

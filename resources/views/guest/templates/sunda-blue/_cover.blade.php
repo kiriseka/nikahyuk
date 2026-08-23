@@ -1,7 +1,7 @@
 {{-- ─── WELCOME / OPENING COVER SCREEN ────────────────────────── --}}
 <div id="welcome"
      x-show="!opened"
-     x-transition:leave="transition ease-in-out duration-800 transform"
+     x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
      x-transition:leave-end="opacity-0 scale-105 -translate-y-full pointer-events-none"
      class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#253643] via-[#466377] to-[#253643] text-white select-none">
@@ -11,9 +11,9 @@
          style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/3oMlwtsh0bs1jUhtwciZj2/2c72522dd4632069357c668d07921551/Quote_6_-_Copy.jpg');"></div>
 
     {{-- Floating Jasmine Petals in Cover --}}
-    <div class="jasmine-petal" style="width: 12px; height: 16px; top: -5%; left: 25%; animation-duration: 9s; animation-delay: 0s;"></div>
-    <div class="jasmine-petal" style="width: 15px; height: 19px; top: -5%; left: 75%; animation-duration: 12s; animation-delay: 2.5s;"></div>
-    <div class="jasmine-petal" style="width: 10px; height: 14px; top: -5%; left: 50%; animation-duration: 10s; animation-delay: 5s;"></div>
+    <div class="jasmine-petal" style="width: 14px; height: 18px; top: -5%; left: 20%; animation-duration: 8.5s; animation-delay: 0s;"></div>
+    <div class="jasmine-petal" style="width: 16px; height: 21px; top: -5%; left: 75%; animation-duration: 11.5s; animation-delay: 2.2s;"></div>
+    <div class="jasmine-petal" style="width: 12px; height: 15px; top: -5%; left: 48%; animation-duration: 9.8s; animation-delay: 4.8s;"></div>
 
     {{-- 3D Flying Butterfly on Cover --}}
     <div class="kupu-kupu">
@@ -25,7 +25,7 @@
 
     {{-- Gebyok Arch Header Decoration --}}
     <div class="absolute top-0 left-0 right-0 h-44 pointer-events-none z-10 flex justify-center">
-        <svg class="w-full max-w-xl h-32 opacity-80" viewBox="0 0 500 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="w-full max-w-xl h-32 opacity-80 filter drop-shadow-md" viewBox="0 0 500 130" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0,0 L500,0 L500,65 C400,110 350,125 250,125 C150,125 100,110 0,65 Z" fill="#22323d" opacity="0.75"/>
             <path d="M0,0 L500,0 L500,45 C380,85 330,95 250,95 C170,95 120,85 0,45 Z" fill="#354a59" opacity="0.85"/>
             <circle cx="250" cy="55" r="30" fill="#d4af37" opacity="0.15"/>
@@ -50,15 +50,18 @@
         </svg>
     </div>
 
-    {{-- Central Arched Royal Card --}}
-    <div class="relative z-20 w-[90%] max-w-sm mx-auto px-6 py-8 rounded-[40px] text-center border-2 border-[#d4af37]/50 shadow-2xl backdrop-blur-md bg-gradient-to-b from-[#354a59]/95 via-[#293d4c]/95 to-[#22323d]/98 flex flex-col items-center justify-between min-h-[560px] max-h-[92vh] overflow-y-auto">
+    {{-- Central Arched Royal Card with 3D Mouse Tilt & Glow --}}
+    <div data-tilt-3d
+         class="relative z-20 w-[90%] max-w-sm mx-auto px-6 py-8 rounded-[40px] text-center border-2 border-[#d4af37]/50 shadow-2xl backdrop-blur-md bg-gradient-to-b from-[#354a59]/95 via-[#293d4c]/95 to-[#22323d]/98 flex flex-col items-center justify-between min-h-[560px] max-h-[92vh] overflow-y-auto transition-transform duration-300">
         
         {{-- Top Siger Crest & Subtitle --}}
         <div class="pt-2">
             <div class="flex justify-center mb-2">
-                <svg class="w-14 h-7 text-[#f5e6a3]" viewBox="0 0 100 45" fill="currentColor">
+                <svg class="w-16 h-8 text-[#f5e6a3] filter drop-shadow-md animate-pulse" viewBox="0 0 100 45" fill="currentColor">
                     <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.95"/>
                     <circle cx="50" cy="10" r="3" fill="#ffffff"/>
+                    <circle cx="35" cy="18" r="2" fill="#ffffff"/>
+                    <circle cx="65" cy="18" r="2" fill="#ffffff"/>
                 </svg>
             </div>
             <p class="text-[11px] uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold">
@@ -69,15 +72,15 @@
             </p>
         </div>
 
-        {{-- Couple Picture in Cover Frame --}}
+        {{-- Couple Picture in Cover Frame with Glow --}}
         @if($couple->couple_photo_url)
-        <div class="relative w-24 h-32 sm:w-28 sm:h-36 my-2 shrink-0">
-            <div class="w-full h-full rounded-t-full rounded-b-xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#22323d]">
+        <div class="relative w-28 h-36 sm:w-32 sm:h-40 my-3 shrink-0 group">
+            <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#22323d] relative z-10 transition-transform duration-500 group-hover:scale-105">
                 <img src="{{ $couple->couple_photo_url }}"
-                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
-                     class="w-full h-full object-cover">
+                     alt="{{ $couple->bride_name }} &amp; {{ $couple->groom_name }}"
+                     class="w-full h-full object-cover animate__zoomOutIn">
             </div>
-            <div class="absolute -inset-1 rounded-t-full rounded-b-2xl border border-[#f5e6a3]/30 pointer-events-none"></div>
+            <div class="absolute -inset-1.5 rounded-t-full rounded-b-2xl border border-[#f5e6a3]/40 pointer-events-none animate-pulse"></div>
         </div>
         @endif
 
@@ -105,7 +108,7 @@
             @endif
         </div>
 
-        {{-- Guest Recipient & Open Button --}}
+        {{-- Guest Recipient & Open Button with Aura Pulse --}}
         <div class="pt-2 pb-2 w-full">
             <div class="mb-4 p-3.5 rounded-2xl bg-[#22323d]/70 border border-[#d4af37]/30 shadow-inner">
                 <p class="text-[11px] text-white/80 font-content mb-1">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
@@ -115,15 +118,15 @@
                 <p class="text-[10px] text-white/60 italic mt-1 font-content">*Mohon maaf bila ada kesalahan penulisan nama &amp; gelar</p>
             </div>
 
-            {{-- Open Invitation Golden Button --}}
+            {{-- Open Invitation Golden Button with Aura Glow --}}
             <button type="button"
                     id="button-open"
                     @click="openInvitation()"
-                    class="w-full py-3.5 px-6 rounded-2xl font-content font-bold text-sm text-[#22323d] bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-[#ffffff] hover:to-[#f5e6a3] transition-all transform hover:scale-[1.03] active:scale-[0.98] shadow-xl flex items-center justify-center gap-2.5 group cursor-pointer border border-[#fff2b2]/50">
+                    class="w-full py-3.5 px-6 rounded-2xl font-content font-bold text-sm text-[#22323d] bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-[#ffffff] hover:to-[#f5e6a3] transition-all transform hover:scale-[1.03] active:scale-[0.98] shadow-xl flex items-center justify-center gap-2.5 group cursor-pointer border border-[#fff2b2]/60 gold-aura-pulse">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#22323d] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                <span class="tracking-wide">Buka Undangan</span>
+                <span class="tracking-wide uppercase text-xs">Buka Undangan</span>
             </button>
         </div>
     </div>

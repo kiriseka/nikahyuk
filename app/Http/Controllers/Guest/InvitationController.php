@@ -27,12 +27,27 @@ class InvitationController extends Controller
             'guestbookMessages',
         ]);
 
-        $guestName = $request->query('to', '');
+        $guest = null;
+        if ($request->filled('t')) {
+            $guest = $couple->guests()->where('unique_token', $request->query('t'))->first();
+        }
+
+        if (! $guest && $request->filled('to')) {
+            $guest = $couple->guests()->where('name', $request->query('to'))->first();
+        }
+
+        $guestName = $guest ? $guest->name : $request->query('to', '');
         $templateSlug = $couple->template?->slug ?? 'elegant';
+
+        // Filter events visible for this guest's category and override relation
+        $events = $couple->getEventsForGuest($guest);
+        $couple->setRelation('events', $events);
 
         return view("guest.templates.{$templateSlug}.show", [
             'couple' => $couple,
+            'guest' => $guest,
             'guestName' => $guestName,
+            'events' => $events,
         ]);
     }
 }

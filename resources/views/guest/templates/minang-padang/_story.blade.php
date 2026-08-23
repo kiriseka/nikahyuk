@@ -1,9 +1,9 @@
 {{-- ─── MINANG PADANG STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center" data-aos="fade-up">
-    <div class="mb-6">
+<section id="story" class="mp-section" data-aos="fade-up">
+    <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Kisah Kasih</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
-            {{ $couple->getSectionTitle('story', 'Cerita Cinta Kami') }}
+            {{ $couple->getSectionTitle('story', 'Cerita Cinta') }}
         </h2>
         <div class="w-16 h-0.5 bg-[#d4af37]/50 mx-auto mt-2"></div>
     </div>

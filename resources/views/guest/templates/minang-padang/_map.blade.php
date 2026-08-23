@@ -1,6 +1,6 @@
 {{-- ─── MINANG PADANG MAP SECTION ────────────────────────── --}}
-<section id="location" class="relative text-center" data-aos="fade-up">
-    <div class="mb-6">
+<section id="location" class="mp-section" data-aos="fade-up">
+    <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Denah &amp; Lokasi</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
             {{ $couple->getSectionTitle('location', 'Lokasi Acara') }}

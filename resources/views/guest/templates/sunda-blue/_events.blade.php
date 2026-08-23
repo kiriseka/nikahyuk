@@ -3,15 +3,21 @@
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Header --}}
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
+           data-aos="fade-up">
             Informasi Acara
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-12 drop-shadow-md">
+        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-12 drop-shadow-md"
+            data-aos="fade-up" data-aos-delay="100">
             {{ $couple->getSectionTitle('events', 'Rangkaian Acara') }}
         </h2>
 
-        {{-- Grand Royal Card Container --}}
-        <div class="p-6 sm:p-10 rounded-[36px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 space-y-10 relative">
+        {{-- Grand Royal Card Container with 3D Scroll Parallax & Mouse Tilt --}}
+        <div data-parallax-3d="card"
+             data-tilt-3d
+             data-aos="fade-up"
+             data-aos-delay="200"
+             class="parallax-3d-card p-6 sm:p-10 rounded-[36px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 space-y-10 relative group hover:shadow-[0_25px_50px_rgba(34,50,61,0.5)] transition-all">
             
             {{-- Corner Flourishes --}}
             <div class="corner-flourish corner-flourish-tl text-[#d4af37]">
@@ -28,10 +34,12 @@
             </div>
 
             @foreach($couple->events as $index => $event)
-            <div class="item-rundown text-center relative {{ $loop->last ? '' : 'border-b border-[#354a59]/15 pb-10' }}">
+            <div class="item-rundown text-center relative {{ $loop->last ? '' : 'border-b border-[#354a59]/15 pb-10' }}"
+                 data-aos="fade-up"
+                 data-aos-delay="{{ 250 + ($index * 120) }}">
                 
-                {{-- Event Number / Badge --}}
-                <div class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] text-xs font-serif-royal uppercase tracking-widest font-bold mb-3 shadow-md">
+                {{-- Event Number / Badge with Glow --}}
+                <div class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] text-xs font-serif-royal uppercase tracking-widest font-bold mb-3 shadow-md border border-[#d4af37]/30">
                     Acara {{ $index + 1 }}
                 </div>
                 
@@ -53,7 +61,7 @@
                 </div>
 
                 @if($event->location)
-                <div class="max-w-md mx-auto p-4 rounded-2xl bg-white/90 border border-stone-200 text-xs text-[#45535e] font-content leading-relaxed mb-4 shadow-inner">
+                <div class="max-w-md mx-auto p-4 rounded-2xl bg-white/90 border border-stone-200 text-xs text-[#45535e] font-content leading-relaxed mb-4 shadow-inner transition-transform group-hover:scale-[1.01]">
                     <div class="flex items-start justify-center gap-2">
                         <svg class="w-4 h-4 text-[#354a59] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
@@ -77,7 +85,7 @@
                     $eventCalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$eventCalTitle}&dates={$eventCalStart}/{$eventCalEnd}&location={$eventCalLoc}";
                 @endphp
                 <a href="{{ $eventCalUrl }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-semibold transition-all transform hover:scale-105 shadow-md">
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-semibold transition-all transform hover:scale-105 shadow-md border border-[#d4af37]/30">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>

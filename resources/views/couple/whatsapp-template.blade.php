@@ -57,6 +57,12 @@
             res = res.replaceAll('{venue}', this.venue);
             res = res.replaceAll('{lokasi}', this.venue);
             res = res.replaceAll('{link}', this.link);
+            res = res.replaceAll('{category}', 'Tamu VIP');
+            res = res.replaceAll('{kategori}', 'Tamu VIP');
+            res = res.replaceAll('{table}', 'Meja 01');
+            res = res.replaceAll('{table-number}', 'Meja 01');
+            res = res.replaceAll('{meja}', 'Meja 01');
+            res = res.replaceAll('{nomor-meja}', 'Meja 01');
             return res;
         },
 
@@ -129,6 +135,16 @@
                             class="px-2.5 py-1 text-xs font-mono font-medium bg-white border border-stone-300 rounded-lg hover:border-emerald-500 hover:text-emerald-700 transition-colors shadow-2xs"
                             title="Nama gedung / lokasi acara">
                         + {venue}
+                    </button>
+                    <button type="button" @click="insertTag('{kategori}')"
+                            class="px-2.5 py-1 text-xs font-mono font-medium bg-white border border-stone-300 rounded-lg hover:border-amber-500 hover:text-amber-700 transition-colors shadow-2xs"
+                            title="Kategori tamu (VIP / Keluarga / Sahabat / Reguler)">
+                        + {kategori}
+                    </button>
+                    <button type="button" @click="insertTag('{nomor-meja}')"
+                            class="px-2.5 py-1 text-xs font-mono font-medium bg-white border border-stone-300 rounded-lg hover:border-blue-500 hover:text-blue-700 transition-colors shadow-2xs"
+                            title="Nomor atau nama meja tamu">
+                        + {nomor-meja}
                     </button>
                     <button type="button" @click="insertTag('{link}')"
                             class="px-2.5 py-1 text-xs font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-lg hover:bg-emerald-100 transition-colors shadow-2xs"

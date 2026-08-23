@@ -42,25 +42,24 @@
             </div>
             @endif
 
-            @if($event->date)
-            @php
-                $startDate = $event->date->format('Ymd');
-                $startT = $event->start_time ? \Carbon\Carbon::parse($event->start_time)->format('His') : '090000';
-                $endT = $event->end_time ? \Carbon\Carbon::parse($event->end_time)->format('His') : '130000';
-                $calUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='.urlencode($event->title.' - '.$couple->bride_name.' & '.$couple->groom_name).'&dates='.$startDate.'T'.$startT.'/'.$startDate.'T'.$endT.'&details='.urlencode('Pernikahan '.$couple->bride_name.' & '.$couple->groom_name).'&location='.urlencode($event->location_name.' '.$event->address);
-            @endphp
-            <div class="mt-5">
-                <a href="{{ $calUrl }}"
+            <div class="mt-5 flex items-center justify-center gap-2 flex-wrap">
+                <a href="{{ $event->google_calendar_url }}"
                    target="_blank"
                    rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#c2410c]/40 bg-[#fdf0e6] hover:bg-[#c2410c] hover:text-white text-xs font-sans font-semibold text-[#c2410c] transition-all transform hover:scale-[1.02]">
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#c2410c]/40 bg-[#fdf0e6] hover:bg-[#c2410c] hover:text-white text-xs font-sans font-semibold text-[#c2410c] transition-all transform hover:scale-[1.02]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
-                    <span>Simpan ke Google Calendar</span>
+                    <span>Google Calendar</span>
+                </a>
+                <a href="{{ route('calendar.event', ['couple' => $couple->slug ?? 'preview', 'event' => $event->id ?? 1]) }}"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#c2410c]/40 bg-[#fdf0e6] hover:bg-[#c2410c] hover:text-white text-xs font-sans font-semibold text-[#c2410c] transition-all transform hover:scale-[1.02]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Apple / iCal (.ics)</span>
                 </a>
             </div>
-            @endif
         </div>
         @endforeach
     </div>

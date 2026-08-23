@@ -13,25 +13,32 @@
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
+           data-aos="fade-up">
             Tanda Kasih
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md">
+        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md"
+            data-aos="fade-up" data-aos-delay="100">
             {{ $couple->getSectionTitle('gift', 'Hadiah & Tanda Kasih') }}
         </h2>
-        <p class="font-content text-xs sm:text-sm text-white/90 max-w-md mx-auto mb-10 leading-relaxed">
+        <p class="font-content text-xs sm:text-sm text-white/90 max-w-md mx-auto mb-10 leading-relaxed"
+           data-aos="fade-up" data-aos-delay="150">
             Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui pilihan berikut:
         </p>
 
-        {{-- Gift Cards List --}}
+        {{-- Gift Cards List with 3D Scroll Parallax & AOS --}}
         <div class="space-y-5">
             @foreach($couple->giftAccounts as $index => $account)
-            <div class="p-6 sm:p-7 rounded-[28px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative text-left">
+            <div data-parallax-3d="card"
+                 data-tilt-3d
+                 data-aos="fade-up"
+                 data-aos-delay="{{ 200 + ($index * 100) }}"
+                 class="parallax-3d-card p-6 sm:p-7 rounded-[28px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative text-left group hover:shadow-[0_20px_45px_rgba(34,50,61,0.45)] transition-all">
                 
                 {{-- 1. QRIS CARD --}}
                 @if($account->isQris())
                 <div class="flex flex-col items-center text-center space-y-3">
-                    <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-xs uppercase tracking-wider shadow-sm">
+                    <span class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-xs uppercase tracking-wider shadow-sm border border-[#d4af37]/30">
                         📱 {{ $account->bank_name }}
                     </span>
                     @if($account->account_name)
@@ -41,7 +48,7 @@
                     @endif
 
                     @if($account->qr_code_url)
-                    <div class="p-3 bg-white rounded-2xl border-2 border-[#d4af37]/40 shadow-md inline-block my-2">
+                    <div class="p-3 bg-white rounded-2xl border-2 border-[#d4af37]/40 shadow-md inline-block my-2 transition-transform duration-500 group-hover:scale-105">
                         <img src="{{ $account->qr_code_url }}" alt="QRIS {{ $account->bank_name }}"
                              class="w-48 h-48 sm:w-56 sm:h-56 object-contain rounded-xl">
                     </div>
@@ -59,7 +66,7 @@
                 @elseif($account->isAddress())
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div class="space-y-1.5 flex-1">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-[11px] uppercase tracking-wider mb-1 shadow-sm">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-[11px] uppercase tracking-wider mb-1 shadow-sm border border-[#d4af37]/30">
                             📦 {{ $account->bank_name }}
                         </span>
                         <p class="font-content font-bold text-base text-[#22323d]">
@@ -106,7 +113,7 @@
                              class="w-14 h-14 object-contain rounded-xl border border-[#d4af37]/40 p-1 bg-white shrink-0 shadow-xs">
                         @endif
                         <div>
-                            <span class="inline-block px-3.5 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-[11px] uppercase tracking-wider mb-1 shadow-sm">
+                            <span class="inline-block px-3.5 py-1 rounded-full bg-gradient-to-r from-[#354a59] to-[#22323d] text-[#f5e6a3] font-serif-royal font-bold text-[11px] uppercase tracking-wider mb-1 shadow-sm border border-[#d4af37]/30">
                                 💳 {{ $account->bank_name }}
                             </span>
                             <p class="font-content font-extrabold text-xl sm:text-2xl text-[#22323d] font-mono tracking-wider">

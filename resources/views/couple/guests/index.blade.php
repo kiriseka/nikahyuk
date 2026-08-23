@@ -62,24 +62,53 @@
     </div>
 </div>
 
-{{-- Quick Filter Pills (Mobile friendly swipeable) --}}
-<div class="flex items-center gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
-    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'search' => request('search')]) }}"
-       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ !request('status') ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-        Semua ({{ $stats['total'] }})
-    </a>
-    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'attending', 'search' => request('search')]) }}"
-       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'attending' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-        Hadir ({{ $stats['attending'] }})
-    </a>
-    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'pending', 'search' => request('search')]) }}"
-       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-        Menunggu ({{ $stats['pending'] }})
-    </a>
-    <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'declined', 'search' => request('search')]) }}"
-       class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all {{ request('status') === 'declined' ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-        Tidak Hadir ({{ $stats['declined'] }})
-    </a>
+{{-- Quick Filter Pills (Category & RSVP) --}}
+<div class="space-y-2 mb-4">
+    {{-- Category Pills --}}
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+        <span class="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mr-1">Kategori:</span>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => request('status'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ !request('category') ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Semua ({{ $stats['total'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'category' => 'vip', 'status' => request('status'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('category') === 'vip' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-amber-800 border border-amber-200 hover:bg-amber-50' }}">
+            ⭐ VIP ({{ $stats['vip'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'category' => 'family', 'status' => request('status'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('category') === 'family' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50' }}">
+            🏡 Keluarga ({{ $stats['family'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'category' => 'close_friends', 'status' => request('status'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('category') === 'close_friends' ? 'bg-sky-600 text-white shadow-xs' : 'bg-white text-sky-800 border border-sky-200 hover:bg-sky-50' }}">
+            ✨ Sahabat ({{ $stats['close_friends'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'category' => 'regular', 'status' => request('status'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('category') === 'regular' ? 'bg-stone-700 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Reguler ({{ $stats['regular'] }})
+        </a>
+    </div>
+
+    {{-- RSVP Status Pills --}}
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+        <span class="text-[11px] font-semibold text-stone-400 uppercase tracking-wider mr-1">Status:</span>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'category' => request('category'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ !request('status') ? 'bg-stone-800 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Semua Status
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'attending', 'category' => request('category'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('status') === 'attending' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Hadir ({{ $stats['attending'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'pending', 'category' => request('category'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('status') === 'pending' ? 'bg-amber-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Menunggu ({{ $stats['pending'] }})
+        </a>
+        <a href="{{ route('couple.guests.index', ['couple' => $couple, 'status' => 'declined', 'category' => request('category'), 'search' => request('search')]) }}"
+           class="px-3 py-1 rounded-full font-medium whitespace-nowrap transition-all {{ request('status') === 'declined' ? 'bg-red-600 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
+            Tidak Hadir ({{ $stats['declined'] }})
+        </a>
+    </div>
 </div>
 
 {{-- Search Input --}}
@@ -88,18 +117,21 @@
         @if(request('status'))
             <input type="hidden" name="status" value="{{ request('status') }}">
         @endif
+        @if(request('category'))
+            <input type="hidden" name="category" value="{{ request('category') }}">
+        @endif
         <div class="relative flex-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
             <input type="text" name="search" value="{{ request('search') }}"
-                   placeholder="Cari nama tamu atau nomor HP..."
+                   placeholder="Cari nama tamu, nomor HP, atau meja..."
                    class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200/90 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:border-stone-500 transition-colors">
         </div>
         <button type="submit" class="px-4 py-2 bg-stone-800 text-white rounded-lg text-xs font-medium hover:bg-stone-700 transition-colors">
             Cari
         </button>
-        @if(request('search') || request('status'))
+        @if(request('search') || request('status') || request('category'))
         <a href="{{ route('couple.guests.index', $couple) }}" class="px-2 py-2 text-stone-400 hover:text-stone-700 text-xs">
             Reset
         </a>
@@ -114,12 +146,22 @@
     <div class="md:hidden space-y-3">
         @foreach($guests as $guest)
         @php
-            $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 'to' => $guest->name]);
+            $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 't' => $guest->unique_token, 'to' => $guest->name]);
         @endphp
         <div class="bg-white rounded-xl border border-stone-200/80 p-4 shadow-xs space-y-3">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <h2 class="text-sm font-semibold text-stone-900">{{ $guest->name }}</h2>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h2 class="text-sm font-semibold text-stone-900">{{ $guest->name }}</h2>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $guest->category_badge_class }}">
+                            {{ $guest->category_label }}
+                        </span>
+                        @if($guest->table_number)
+                        <span class="text-[10px] text-stone-600 font-medium bg-stone-100 px-1.5 py-0.5 rounded-md border border-stone-200">
+                            🪑 {{ $guest->table_number }}
+                        </span>
+                        @endif
+                    </div>
                     <p class="text-xs text-stone-400 mt-0.5 font-mono">
                         {{ $guest->phone ? $guest->phone : 'Tanpa nomor HP' }}
                     </p>
@@ -200,7 +242,8 @@
         <table class="w-full text-xs text-left">
             <thead>
                 <tr class="border-b border-stone-200/80 bg-stone-50/70 text-stone-500 uppercase tracking-wider font-medium">
-                    <th class="px-5 py-3.5">Nama Tamu</th>
+                    <th class="px-5 py-3.5">Nama Tamu & Kategori</th>
+                    <th class="px-5 py-3.5">Meja</th>
                     <th class="px-5 py-3.5">Status RSVP</th>
                     <th class="px-5 py-3.5">Pax</th>
                     <th class="px-5 py-3.5">Link Undangan & WA</th>
@@ -210,16 +253,30 @@
             <tbody class="divide-y divide-stone-100">
                 @foreach($guests as $guest)
                 @php
-                    $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 'to' => $guest->name]);
+                    $guestInviteUrl = route('invite.show', ['couple' => $couple->slug, 't' => $guest->unique_token, 'to' => $guest->name]);
                 @endphp
                 <tr class="hover:bg-stone-50/60 transition-colors">
                     <td class="px-5 py-4">
-                        <p class="font-semibold text-stone-900 text-sm">{{ $guest->name }}</p>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="font-semibold text-stone-900 text-sm">{{ $guest->name }}</p>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $guest->category_badge_class }}">
+                                {{ $guest->category_label }}
+                            </span>
+                        </div>
                         @if($guest->phone)
                         <p class="text-stone-400 mt-0.5 font-mono text-[11px]">{{ $guest->phone }}</p>
                         @endif
                         @if($guest->dietary_notes)
                         <p class="text-stone-500 mt-1 italic text-[11px]">🍽 {{ $guest->dietary_notes }}</p>
+                        @endif
+                    </td>
+                    <td class="px-5 py-4">
+                        @if($guest->table_number)
+                            <span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+                                🪑 {{ $guest->table_number }}
+                            </span>
+                        @else
+                            <span class="text-stone-400 italic text-[11px]">-</span>
                         @endif
                     </td>
                     <td class="px-5 py-4">

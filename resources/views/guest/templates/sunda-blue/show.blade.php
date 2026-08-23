@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $couple->bride_name }} & {{ $couple->groom_name }} — Undangan Pernikahan Tradisional Sunda</title>
-    <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} & {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
+    <title>{{ $couple->bride_name }} &amp; {{ $couple->groom_name }} — Undangan Pernikahan Tradisional Sunda</title>
+    <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} &amp; {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -14,11 +14,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Anek+Kannada:wght@300;400;500;600;700&family=Cinzel:wght@500;600;700;800;900&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+    {{-- AOS (Animate On Scroll) --}}
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
     {{-- Leaflet.js for Maps --}}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
-    {{-- Sunda Blue Custom Styles & Animations --}}
+    {{-- Sunda Blue Custom Styles, 3D Transforms, & Animations --}}
     <style>
         :root {
             --c-primary: #526f84;
@@ -45,6 +48,7 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
+            perspective: 1200px;
         }
 
         .font-title {
@@ -65,7 +69,24 @@
             font-family: var(--font-content);
         }
 
-        /* Gold Gradient Text & Elements */
+        /* 3D Hardware Accelerated Parallax Containers */
+        .parallax-container {
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .parallax-3d-card {
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .parallax-3d-hero {
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* Gold Gradient Text & Shimmer */
         .gold-gradient-text {
             background: linear-gradient(135deg, #fff2b2 0%, #d4af37 50%, #aa8010 100%);
             -webkit-background-clip: text;
@@ -73,12 +94,12 @@
         }
 
         .gold-border-glow {
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.25), inset 0 0 10px rgba(245, 230, 163, 0.15);
         }
 
         .gold-shimmer {
-            background: linear-gradient(90deg, rgba(212,175,55,0) 0%, rgba(245,230,163,0.4) 50%, rgba(212,175,55,0) 100%);
+            background: linear-gradient(90deg, rgba(212,175,55,0) 0%, rgba(245,230,163,0.5) 50%, rgba(212,175,55,0) 100%);
             background-size: 200% 100%;
             animation: shimmer 3s infinite linear;
         }
@@ -88,7 +109,25 @@
             100% { background-position: 200% 0; }
         }
 
-        /* 3D Butterfly Animations */
+        /* Pulsing Golden Aura */
+        .gold-aura-pulse {
+            box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6);
+            animation: auraPulse 2.4s infinite;
+        }
+
+        @keyframes auraPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 18px rgba(212, 175, 55, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+            }
+        }
+
+        /* 3D Butterfly Animations with Wing Depth */
         .kupu-kupu {
             width: 70px;
             position: absolute;
@@ -96,7 +135,7 @@
             left: -15%;
             z-index: 30;
             pointer-events: none;
-            animation: kupuPath1 22s infinite linear, butterflyBlink 1.2s infinite alternate;
+            animation: kupuPath1 24s infinite linear, butterflyBlink 1.2s infinite alternate;
         }
 
         .kupu-kupu-2 {
@@ -106,7 +145,7 @@
             left: -15%;
             z-index: 30;
             pointer-events: none;
-            animation: kupuPath2 26s 7s infinite linear, butterflyBlink 1s infinite alternate;
+            animation: kupuPath2 28s 8s infinite linear, butterflyBlink 1s infinite alternate;
         }
 
         .box-kupu {
@@ -122,9 +161,9 @@
             flex: 1;
             background-image: url("https://images.ctfassets.net/q40z6pfqje6o/Fntc43GndHl6LOSq21yB3/314cba68ce1d36b3ab99d4d4d59aa419/jkhjkh.png");
             background-size: 200% 100%;
-            animation: leftWing 0.4s ease-in-out infinite alternate;
+            animation: leftWing 0.35s ease-in-out infinite alternate;
             transform-origin: right center;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
         }
 
         .box-kupu::after {
@@ -135,45 +174,77 @@
 
         @keyframes leftWing {
             from { transform: rotateY(-15deg); }
-            to { transform: rotateY(65deg); }
+            to { transform: rotateY(70deg); }
         }
 
         @keyframes rightWing {
             from { transform: rotateY(15deg); }
-            to { transform: rotateY(-65deg); }
+            to { transform: rotateY(-70deg); }
         }
 
         @keyframes butterflyBlink {
             0% { transform: scale(1) translateY(0); }
-            100% { transform: scale(0.88) translateY(-6px); }
+            100% { transform: scale(0.88) translateY(-8px); }
         }
 
         @keyframes kupuPath1 {
-            0% { left: -15%; top: 18%; opacity: 0; transform: rotate(10deg); }
-            5% { opacity: 1; }
-            35% { top: 38%; transform: rotate(5deg); }
-            70% { top: 15%; transform: rotate(-5deg); }
-            95% { opacity: 1; }
+            0% { left: -15%; top: 18%; opacity: 0; transform: rotate(12deg); }
+            6% { opacity: 1; }
+            35% { top: 38%; transform: rotate(6deg); }
+            70% { top: 15%; transform: rotate(-6deg); }
+            94% { opacity: 1; }
             100% { left: 115%; top: 8%; opacity: 0; transform: rotate(0deg); }
         }
 
         @keyframes kupuPath2 {
             0% { left: -15%; top: 70%; opacity: 0; transform: rotate(-15deg); }
-            6% { opacity: 0.9; }
+            7% { opacity: 0.9; }
             45% { top: 48%; transform: rotate(10deg); }
             75% { top: 65%; transform: rotate(-8deg); }
-            94% { opacity: 0.9; }
+            93% { opacity: 0.9; }
             100% { left: 115%; top: 40%; opacity: 0; transform: rotate(5deg); }
+        }
+
+        /* Ambient Dynamic Particles (Roncean Melati & Sunda Sparkles) */
+        .sunda-particle {
+            position: fixed;
+            top: -30px;
+            z-index: 35;
+            pointer-events: none;
+            user-select: none;
+            animation: floatSundaParticle linear infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatSundaParticle {
+            0% {
+                transform: translateY(-5vh) translateX(0) rotate(0deg) scale(0.7);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.85;
+            }
+            50% {
+                transform: translateY(52vh) translateX(35px) rotate(180deg) scale(1.05);
+                opacity: 0.9;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(112vh) translateX(-25px) rotate(360deg) scale(0.6);
+                opacity: 0;
+            }
         }
 
         /* Drifting Jasmine Petals (Roncean Melati) */
         .jasmine-petal {
             position: absolute;
-            background: radial-gradient(circle at 30% 30%, #ffffff, #f4ece6 70%, #d8caa8 100%);
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f4ece6 65%, #d8caa8 100%);
             border-radius: 50% 0 50% 50%;
             pointer-events: none;
-            opacity: 0.75;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            opacity: 0.8;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.12);
             animation: fallAndSway linear infinite;
         }
 
@@ -183,13 +254,13 @@
                 opacity: 0;
             }
             10% {
-                opacity: 0.8;
+                opacity: 0.85;
             }
             50% {
-                transform: translate(35px, 50vh) rotate(180deg) scale(1);
+                transform: translate(35px, 50vh) rotate(180deg) scale(1.05);
             }
             90% {
-                opacity: 0.8;
+                opacity: 0.85;
             }
             100% {
                 transform: translate(-20px, 105vh) rotate(360deg) scale(0.7);
@@ -198,24 +269,22 @@
         }
 
         /* Megamendung Sways */
-        .animation-tree-left,
         .animation-megamendung-left {
-            animation: treeLeftSway 4s ease-in-out infinite alternate;
+            animation: megamendungLeftSway 4.5s ease-in-out infinite alternate;
         }
 
-        .animation-tree-right,
         .animation-megamendung-right {
-            animation: treeRightSway 3.6s ease-in-out infinite alternate;
+            animation: megamendungRightSway 4.2s ease-in-out infinite alternate;
         }
 
-        @keyframes treeLeftSway {
-            from { transform: rotate(0deg) translateY(0); }
-            to { transform: rotate(3.5deg) translateY(-4px); }
+        @keyframes megamendungLeftSway {
+            from { transform: rotate(0deg) translateY(0) scale(1); }
+            to { transform: rotate(4deg) translateY(-6px) scale(1.03); }
         }
 
-        @keyframes treeRightSway {
-            from { transform: scaleX(-1) rotate(0deg) translateY(0); }
-            to { transform: scaleX(-1) rotate(-3.5deg) translateY(-4px); }
+        @keyframes megamendungRightSway {
+            from { transform: scaleX(-1) rotate(0deg) translateY(0) scale(1); }
+            to { transform: scaleX(-1) rotate(-4deg) translateY(-6px) scale(1.03); }
         }
 
         @keyframes zoomOutIn {
@@ -227,51 +296,57 @@
             animation: zoomOutIn 2.5s ease-out;
         }
 
-        /* Smooth glassmorphic card */
-        .sunda-card {
-            background: #fbf7f4;
-            color: #37474f;
-            border-radius: 28px;
-            box-shadow: 0 20px 40px -15px rgba(26, 42, 53, 0.4), 0 0 0 1px rgba(212, 175, 55, 0.25);
-            position: relative;
-        }
-
         /* Ornate corner flourish */
         .corner-flourish {
             position: absolute;
             width: 32px;
             height: 32px;
             pointer-events: none;
-            opacity: 0.6;
+            opacity: 0.7;
+            transition: transform 0.4s ease, opacity 0.4s ease;
         }
         .corner-flourish-tl { top: 10px; left: 10px; }
         .corner-flourish-tr { top: 10px; right: 10px; transform: scaleX(-1); }
         .corner-flourish-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
         .corner-flourish-br { bottom: 10px; right: 10px; transform: scale(-1); }
+
+        /* Card Hover Flourish Reaction */
+        .group:hover .corner-flourish {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+        .group:hover .corner-flourish-tr {
+            transform: scaleX(-1) scale(1.15);
+        }
+        .group:hover .corner-flourish-bl {
+            transform: scaleY(-1) scale(1.15);
+        }
+        .group:hover .corner-flourish-br {
+            transform: scale(-1) scale(1.15);
+        }
     </style>
 </head>
 
 <body class="antialiased selection:bg-[#354a59] selection:text-white"
-      x-data="{
-          opened: false,
-          openInvitation() {
-              this.opened = true;
-              window.dispatchEvent(new CustomEvent('start-audio'));
-          }
-      }"
-      :class="{ 'overflow-hidden': !opened }">
+      x-data="sundaBlueController()"
+      x-init="init()"
+      :class="{ 'overflow-hidden max-h-screen': !opened, 'overflow-x-hidden': opened }">
+
+    {{-- ─── AMBIENT PARTICLE LAYER (Melati & Golden Sparkles) ─────── --}}
+    <div id="sunda-particles-container" class="fixed inset-0 pointer-events-none z-30 overflow-hidden"></div>
 
     {{-- ─── OPENING WELCOME COVER SCREEN (Mobile & Desktop Overlay) ── --}}
     @include('guest.templates.sunda-blue._cover', ['couple' => $couple, 'guestName' => $guestName])
 
     {{-- ─── MAIN INVITATION CONTENT CONTAINER ─────────────────────── --}}
-    <div class="min-h-screen flex flex-col lg:flex-row bg-[#526f84] text-white">
+    <div class="min-h-screen flex flex-col lg:flex-row bg-[#526f84] text-white parallax-container">
 
         {{-- ─── DESKTOP LEFT STICKY HERO (Visible on 1024px+) ──────── --}}
         <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 sticky top-0 h-screen bg-gradient-to-b from-[#354a59] via-[#526f84] to-[#354a59] flex-col justify-between p-12 overflow-hidden border-r border-[#d4af37]/30 text-center relative shadow-2xl">
             
             {{-- Background Texture & Batik Megamendung --}}
             <div class="absolute inset-0 opacity-15 pointer-events-none bg-cover bg-center mix-blend-overlay"
+                 data-parallax-depth="0.08"
                  style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/3oMlwtsh0bs1jUhtwciZj2/2c72522dd4632069357c668d07921551/Quote_6_-_Copy.jpg');"></div>
 
             {{-- Floating Jasmine Petals Animation in Left Banner --}}
@@ -285,11 +360,11 @@
             </div>
 
             {{-- Top Details with Siger Sunda Crest --}}
-            <div class="relative z-10 pt-4">
+            <div class="relative z-10 pt-4" data-parallax-3d="ornament">
                 {{-- Siger Sunda Minimal Vector Crest --}}
                 <div class="flex justify-center mb-3">
-                    <svg class="w-16 h-8 text-[#f5e6a3]" viewBox="0 0 100 45" fill="currentColor">
-                        <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.9"/>
+                    <svg class="w-16 h-8 text-[#f5e6a3] drop-shadow-md filter" viewBox="0 0 100 45" fill="currentColor">
+                        <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.95"/>
                         <circle cx="50" cy="10" r="3" fill="#ffffff"/>
                         <circle cx="35" cy="18" r="2" fill="#ffffff"/>
                         <circle cx="65" cy="18" r="2" fill="#ffffff"/>
@@ -297,26 +372,26 @@
                 </div>
 
                 <p class="text-xs uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold">
-                    Walimatul 'Ursy
+                    {{ $couple->greeting_badge_text }}
                 </p>
                 <h2 class="text-sm uppercase tracking-[0.25em] text-white/90 font-content font-semibold mt-1">
-                    The Wedding Of
+                    {{ $couple->cover_title_text }}
                 </h2>
             </div>
 
-            {{-- Center Portrait & Couple Name --}}
-            <div class="relative z-10 my-auto py-4">
-                <div class="relative mx-auto w-56 xl:w-64 mb-6">
+            {{-- Center Portrait & Couple Name with 3D Tilt --}}
+            <div class="relative z-10 my-auto py-4" data-parallax-3d="hero">
+                <div class="relative mx-auto w-56 xl:w-64 mb-6 group cursor-pointer">
                     {{-- Ornate Outer Glow Frame --}}
-                    <div class="absolute -inset-2 rounded-t-[999px] rounded-b-3xl border border-[#d4af37]/40 pointer-events-none"></div>
-                    <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-3 border-[#f5e6a3] shadow-2xl bg-[#354a59]/60 relative z-10">
+                    <div class="absolute -inset-2 rounded-t-[999px] rounded-b-3xl border border-[#d4af37]/40 pointer-events-none transition-all duration-500 group-hover:scale-105 group-hover:border-[#f5e6a3]/70 group-hover:shadow-[0_0_25px_rgba(212,175,55,0.4)]"></div>
+                    <div class="aspect-[3/4] rounded-t-[999px] rounded-b-2xl overflow-hidden border-3 border-[#f5e6a3] shadow-2xl bg-[#354a59]/60 relative z-10 transition-transform duration-700 group-hover:scale-[1.02]">
                         @if($couple->couple_photo_url)
                         <img src="{{ $couple->couple_photo_url }}"
-                             alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                             alt="{{ $couple->bride_name }} &amp; {{ $couple->groom_name }}"
                              class="w-full h-full object-cover">
                         @else
                         <img src="https://images.ctfassets.net/q40z6pfqje6o/7C7zA895X4sdWcuXGVArlu/4f510cd4b7c91657ba164a737239d231/framejv.png"
-                             alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
+                             alt="{{ $couple->bride_name }} &amp; {{ $couple->groom_name }}"
                              class="w-full h-full object-cover">
                         @endif
                     </div>
@@ -335,7 +410,7 @@
                 </h1>
 
                 @if($couple->wedding_date)
-                <div class="mt-4 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#22323d]/50 border border-[#d4af37]/40 shadow-inner">
+                <div class="mt-4 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#22323d]/60 border border-[#d4af37]/40 shadow-inner">
                     <svg class="w-3.5 h-3.5 text-[#f5e6a3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
@@ -347,8 +422,8 @@
             </div>
 
             {{-- Bottom Recipient Banner --}}
-            <div class="relative z-10 pb-4">
-                <div class="inline-block px-6 py-2.5 rounded-full bg-[#22323d]/60 border border-[#d4af37]/35 text-xs text-[#fbf7f4] font-content backdrop-blur-xs shadow-lg">
+            <div class="relative z-10 pb-4" data-parallax-3d="ornament">
+                <div class="inline-block px-6 py-2.5 rounded-full bg-[#22323d]/70 border border-[#d4af37]/40 text-xs text-[#fbf7f4] font-content backdrop-blur-sm shadow-lg">
                     <span class="text-white/70">Kepada Yth:</span>
                     <strong class="font-semibold text-[#f5e6a3] ml-1">{{ $guestName ?: 'Tamu Undangan' }}</strong>
                 </div>
@@ -360,7 +435,7 @@
         </div>
 
         {{-- ─── RIGHT SCROLLABLE INVITATION CANVAS ───────────────────── --}}
-        <div class="w-full lg:w-7/12 xl:w-1/2 min-h-screen relative overflow-x-hidden">
+        <div id="scrollCanvas" class="w-full lg:w-7/12 xl:w-1/2 min-h-screen relative overflow-x-hidden">
 
             {{-- Global Falling Jasmine Petals on Scroll Canvas --}}
             <div class="jasmine-petal" style="width: 12px; height: 15px; top: -5%; left: 15%; animation-duration: 10s; animation-delay: 1s;"></div>
@@ -439,6 +514,131 @@
     @include('guest.templates.sunda-blue._audio_player', ['couple' => $couple])
 
     @livewireScripts
+
+    {{-- AOS Script & Main Controller --}}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        function sundaBlueController() {
+            return {
+                opened: false,
+
+                init() {
+                    this.spawnParticles();
+                },
+
+                openInvitation() {
+                    this.opened = true;
+                    window.dispatchEvent(new CustomEvent('start-audio'));
+
+                    setTimeout(() => {
+                        AOS.init({
+                            duration: 900,
+                            once: true,
+                            easing: 'ease-out-cubic',
+                            offset: 40,
+                        });
+                        AOS.refresh();
+                        this.initParallax3D();
+                        this.initMouseTilt();
+                    }, 350);
+                },
+
+                spawnParticles() {
+                    const container = document.getElementById('sunda-particles-container');
+                    if (!container) return;
+
+                    const symbols = ['🌸', '✨', '🤍', '💫', '🌿', '✨'];
+                    const count = window.innerWidth < 768 ? 14 : 24;
+
+                    for (let i = 0; i < count; i++) {
+                        const el = document.createElement('div');
+                        el.className = 'sunda-particle';
+                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        el.style.left = (Math.random() * 96) + 'vw';
+                        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
+                        el.style.animationDuration = (Math.random() * 7 + 8) + 's';
+                        el.style.animationDelay = (Math.random() * 8) + 's';
+                        el.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))';
+                        container.appendChild(el);
+                    }
+                },
+
+                initParallax3D() {
+                    let ticking = false;
+
+                    const onScroll = () => {
+                        if (!ticking) {
+                            window.requestAnimationFrame(() => {
+                                const windowHeight = window.innerHeight;
+                                const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+                                // 1. 3D Card tilt on scroll
+                                document.querySelectorAll('[data-parallax-3d="card"]').forEach(card => {
+                                    const rect = card.getBoundingClientRect();
+                                    const cardCenter = rect.top + rect.height / 2;
+                                    const progress = (cardCenter - windowHeight / 2) / (windowHeight / 2);
+
+                                    if (rect.top < windowHeight + 100 && rect.bottom > -100) {
+                                        // Pitch angle between -6deg and 6deg
+                                        const rotateX = Math.max(-6, Math.min(6, -progress * 6));
+                                        const translateY = progress * -12;
+                                        const translateZ = Math.max(-20, (1 - Math.abs(progress)) * 15);
+                                        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) translateY(${translateY.toFixed(2)}px) translateZ(${translateZ.toFixed(2)}px)`;
+                                    }
+                                });
+
+                                // 2. 3D Cloud & ornament parallax on scroll
+                                document.querySelectorAll('[data-parallax-3d="cloud"]').forEach(cloud => {
+                                    const speed = parseFloat(cloud.getAttribute('data-parallax-speed') || '0.15');
+                                    const rect = cloud.getBoundingClientRect();
+                                    const progress = (rect.top - windowHeight / 2) / (windowHeight / 2);
+                                    const translateY = progress * (speed * 80);
+                                    const rotateZ = progress * 3;
+                                    cloud.style.transform = `translateY(${translateY.toFixed(2)}px) rotate(${rotateZ.toFixed(2)}deg)`;
+                                });
+
+                                // 3. Megamendung background texture parallax
+                                document.querySelectorAll('[data-parallax-depth]').forEach(bg => {
+                                    const depth = parseFloat(bg.getAttribute('data-parallax-depth') || '0.1');
+                                    bg.style.transform = `translateY(${(scrollY * depth).toFixed(2)}px)`;
+                                });
+
+                                ticking = false;
+                            });
+                            ticking = true;
+                        }
+                    };
+
+                    window.addEventListener('scroll', onScroll, { passive: true });
+                    onScroll();
+                },
+
+                initMouseTilt() {
+                    // 3D Mouse Tilt for desktop devices
+                    if (window.innerWidth < 1024) return;
+
+                    document.querySelectorAll('[data-tilt-3d]').forEach(element => {
+                        element.addEventListener('mousemove', (e) => {
+                            const rect = element.getBoundingClientRect();
+                            const x = e.clientX - rect.left;
+                            const y = e.clientY - rect.top;
+                            const centerX = rect.width / 2;
+                            const centerY = rect.height / 2;
+                            const rotateX = ((y - centerY) / centerY) * -8;
+                            const rotateY = ((x - centerX) / centerX) * 8;
+
+                            element.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+                        });
+
+                        element.addEventListener('mouseleave', () => {
+                            element.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                        });
+                    });
+                }
+            };
+        }
+    </script>
+
     @stack('scripts')
 </body>
 </html>

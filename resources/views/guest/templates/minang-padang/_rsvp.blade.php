@@ -1,6 +1,6 @@
 {{-- ─── MINANG PADANG RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="relative text-center" data-aos="fade-up">
-    <div class="mb-8">
+<section id="rsvp" class="mp-section" data-aos="fade-up">
+    <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
             {{ $couple->getSectionTitle('rsvp', 'Konfirmasi Kehadiran (RSVP)') }}

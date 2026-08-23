@@ -2,8 +2,8 @@
 <nav id="bottom-bar"
      x-show="opened"
      x-transition:enter="transition ease-out duration-500 delay-300"
-     x-transition:enter-start="opacity-0 translate-y-12"
-     x-transition:enter-end="opacity-100 translate-y-0"
+     x-transition:enter-start="opacity-0 translate-y-12 scale-90"
+     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-sm w-[92%] px-3 py-2 rounded-full bg-[#22323d]/90 text-white backdrop-blur-md shadow-2xl border-2 border-[#d4af37]/40 flex items-center justify-around">
     
     {{-- Home / Hero --}}

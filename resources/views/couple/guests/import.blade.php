@@ -37,7 +37,7 @@
                     </a>
                 </div>
                 <p class="text-xs text-stone-400 mb-4">
-                    Gunakan template resmi kami untuk hasil terbaik. Format kolom: <strong>Nama Tamu</strong>, <strong>No WhatsApp</strong>, <strong>Jumlah Pax</strong>, <strong>Catatan Makanan</strong>.
+                    Gunakan template resmi kami untuk hasil terbaik. Format kolom: <strong>Nama Tamu</strong>, <strong>No WhatsApp</strong>, <strong>Jumlah Pax</strong>, <strong>Catatan Makanan</strong>, <strong>Kategori</strong>, <strong>Nomor Meja</strong>.
                 </p>
 
                 <input type="file" name="excel_file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
@@ -53,11 +53,11 @@
                 <p class="text-xs text-stone-400 mb-4">
                     Ketik atau tempel 1 nama tamu per baris. Format: <br>
                     <code class="bg-stone-50 text-stone-600 px-1 py-0.5 rounded text-[11px]">Nama Tamu</code> atau <br>
-                    <code class="bg-stone-50 text-stone-600 px-1 py-0.5 rounded text-[11px]">Nama Tamu, Nomor HP, Jumlah Pax, Catatan</code>
+                    <code class="bg-stone-50 text-stone-600 px-1 py-0.5 rounded text-[11px]">Nama Tamu, Nomor HP, Jumlah Pax, Catatan, Kategori, Nomor Meja</code>
                 </p>
 
                 <textarea name="raw_text" rows="7"
-                          placeholder="Budi Santoso, 628123456789, 2, Halal&#10;Siti Aminah & Pasangan, 628987654321, 2, Vegetarian&#10;Keluarga Hendra Pratama, 628111222333, 4&#10;Ahmad Fauzi"
+                          placeholder="Budi Santoso, 628123456789, 2, Halal, Keluarga, Meja A-1&#10;Bpk. Ir. H. Bambang, 628987654321, 2, Vegetarian, VIP, VIP 01&#10;Siti Nurhaliza, 628111222333, 2, , Sahabat, Meja B-3&#10;Ahmad Fauzi"
                           class="w-full text-xs font-mono bg-stone-50 border border-stone-200 rounded-sm p-3 focus:outline-none focus:border-stone-400">{{ old('raw_text') }}</textarea>
                 @error('raw_text') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
             </div>
@@ -86,6 +86,8 @@
                         <li><strong>Kolom B:</strong> No WhatsApp (Opsional, format: 628...)</li>
                         <li><strong>Kolom C:</strong> Jumlah Pax (Default 1)</li>
                         <li><strong>Kolom D:</strong> Catatan Makanan (Opsional)</li>
+                        <li><strong>Kolom E:</strong> Kategori (VIP, Keluarga, Sahabat, Reguler)</li>
+                        <li><strong>Kolom F:</strong> Nomor / Nama Meja (Opsional)</li>
                     </ul>
                 </div>
                 <div class="pt-2 border-t border-stone-200">

@@ -1,13 +1,13 @@
 {{-- ─── MINANG PADANG BRIDE & GROOM PROFILE ────────────────────────── --}}
-<section id="profile" class="relative text-center" data-aos="fade-up">
+<section id="profile" class="mp-section" data-aos="fade-up">
     {{-- Section Header --}}
-    <div class="mb-8">
+    <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Mempelai Baralek</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">Kedua Mempelai</h2>
         <div class="w-16 h-0.5 bg-[#d4af37]/50 mx-auto mt-2"></div>
     </div>
 
-    <div class="space-y-10">
+    <div class="space-y-12 sm:space-y-16">
         {{-- Bride Profile Card --}}
         <div class="mp-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center relative" data-aos="fade-up" data-aos-delay="100">
             <div class="relative w-32 h-40 mb-4">

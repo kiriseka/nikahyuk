@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG FOOTER ────────────────────────── --}}
-<footer class="pt-10 pb-4 text-center text-xs text-[#e2d1c3] space-y-3" data-aos="fade-up">
+<footer class="pt-16 pb-28 text-center text-xs text-[#e2d1c3] space-y-3" data-aos="fade-up">
     <div class="w-16 h-0.5 bg-[#d4af37]/40 mx-auto"></div>
     <p class="font-minang text-lg text-[#fbf8f2]">Tarimo Kasih</p>
     <p class="text-xs font-cinzel text-[#d4af37] uppercase tracking-widest">

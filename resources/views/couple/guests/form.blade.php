@@ -38,6 +38,27 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Kategori Tamu *</label>
+                <select name="category" id="guest-category" required
+                        class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors">
+                    <option value="regular" {{ old('category', $guest->category ?? 'regular') === 'regular' ? 'selected' : '' }}>Tamu Reguler (Umum)</option>
+                    <option value="vip" {{ old('category', $guest->category ?? '') === 'vip' ? 'selected' : '' }}>⭐ Tamu VIP / VVIP</option>
+                    <option value="family" {{ old('category', $guest->category ?? '') === 'family' ? 'selected' : '' }}>🏡 Keluarga Besar</option>
+                    <option value="close_friends" {{ old('category', $guest->category ?? '') === 'close_friends' ? 'selected' : '' }}>✨ Sahabat Dekat / Bestie</option>
+                </select>
+                @error('category') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Nomor / Nama Meja (Opsional)</label>
+                <input type="text" name="table_number" id="guest-table-number" value="{{ old('table_number', $guest->table_number ?? '') }}"
+                       placeholder="Contoh: Meja 04 / VIP-A"
+                       class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors">
+                @error('table_number') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Jumlah Undangan (Pax) *</label>
                 <input type="number" name="party_size" id="guest-party-size" value="{{ old('party_size', $guest->party_size ?? 1) }}" required min="1" max="20"
                        class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors">
@@ -58,9 +79,17 @@
         <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Catatan Makanan / Khusus</label>
             <textarea name="dietary_notes" id="guest-dietary" rows="2"
-                      placeholder="Contoh: Vegetarian, Alergi kacang, Tamu VIP"
+                      placeholder="Contoh: Vegetarian, Alergi kacang..."
                       class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors resize-none">{{ old('dietary_notes', $guest->dietary_notes ?? '') }}</textarea>
             @error('dietary_notes') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">Salam / Catatan Personal (Opsional)</label>
+            <textarea name="custom_greeting" id="guest-custom-greeting" rows="2"
+                      placeholder="Catatan personal khusus untuk tamu ini saat membuka undangan..."
+                      class="w-full text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-stone-500 transition-colors resize-none">{{ old('custom_greeting', $guest->custom_greeting ?? '') }}</textarea>
+            @error('custom_greeting') <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
         </div>
 
         <button type="submit" id="save-guest"

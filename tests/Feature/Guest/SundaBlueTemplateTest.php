@@ -91,6 +91,11 @@ class SundaBlueTemplateTest extends TestCase
         $response->assertSee('1234567890');
         $response->assertSee('https://example.com/sunda-music.mp3');
         $response->assertSee('bg-music-sunda');
+        $response->assertSee('aos.css');
+        $response->assertSee('aos.js');
+        $response->assertSee('sunda-particles-container');
+        $response->assertSee('sundaBlueController');
+        $response->assertSee('data-parallax-3d');
     }
 
     public function test_sunda_blue_respects_modular_toggles(): void

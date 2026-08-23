@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG HERO SECTION ────────────────────────── --}}
-<section id="hero" class="relative pt-12 pb-8 text-center flex flex-col items-center" data-aos="fade-up">
+<section id="hero" class="mp-section pt-16 pb-12 flex flex-col items-center" data-aos="fade-up">
     {{-- Decorative Gonjong Crest --}}
     <div class="w-20 h-12 mb-3 text-[#d4af37] opacity-85">
         <svg viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">

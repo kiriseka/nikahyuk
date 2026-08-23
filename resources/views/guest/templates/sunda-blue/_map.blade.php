@@ -3,15 +3,21 @@
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
+           data-aos="fade-up">
             Peta Lokasi
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-8 drop-shadow-md">
+        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-8 drop-shadow-md"
+            data-aos="fade-up" data-aos-delay="100">
             {{ $couple->getSectionTitle('location', 'Lokasi Acara') }}
         </h2>
 
-        {{-- Map Card Container --}}
-        <div class="p-6 sm:p-8 rounded-[36px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative">
+        {{-- Map Card Container with 3D Scroll Parallax & Mouse Tilt --}}
+        <div data-parallax-3d="card"
+             data-tilt-3d
+             data-aos="zoom-in-up"
+             data-aos-delay="200"
+             class="parallax-3d-card p-6 sm:p-8 rounded-[36px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative group hover:shadow-[0_25px_50px_rgba(34,50,61,0.5)] transition-all">
             
             {{-- Corner Flourishes --}}
             <div class="corner-flourish corner-flourish-tl text-[#d4af37]">
@@ -46,7 +52,7 @@
             @if($couple->maps_url)
             <a href="{{ $couple->maps_url }}"
                target="_blank" rel="noopener"
-               class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-md">
+               class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#354a59] hover:bg-[#22323d] text-[#f5e6a3] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-md border border-[#d4af37]/30">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#f5e6a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>

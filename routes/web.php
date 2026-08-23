@@ -14,6 +14,7 @@ use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
+use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\InvitationController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,6 +71,16 @@ Route::prefix('admin')
 Route::post('admin/impersonate/leave', [ImpersonationController::class, 'leave'])
     ->name('admin.impersonate.leave')
     ->middleware('auth');
+
+/*
+|--------------------------------------------------------------------------
+| Calendar ICS Export Routes (public)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('{couple:slug}')->group(function () {
+    Route::get('calendar.ics', [CalendarController::class, 'downloadAllIcs'])->name('calendar.all');
+    Route::get('events/{event}/calendar.ics', [CalendarController::class, 'downloadEventIcs'])->name('calendar.event');
+});
 
 /*
 |--------------------------------------------------------------------------

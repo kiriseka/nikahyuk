@@ -31,43 +31,52 @@
              }
          }">
 
-        {{-- Siger Sunda Motif --}}
-        <div class="flex justify-center mb-2">
-            <svg class="w-12 h-6 text-[#f5e6a3]" viewBox="0 0 100 45" fill="currentColor">
-                <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.9"/>
+        {{-- Siger Sunda Motif with AOS --}}
+        <div class="flex justify-center mb-2" data-aos="zoom-in">
+            <svg class="w-14 h-7 text-[#f5e6a3] filter drop-shadow-md" viewBox="0 0 100 45" fill="currentColor">
+                <path d="M50 0 L58 18 L68 10 L64 26 L76 20 L70 34 L85 30 L74 42 L50 36 L26 42 L15 30 L30 34 L24 20 L36 26 L32 10 L42 18 Z" opacity="0.95"/>
                 <circle cx="50" cy="10" r="3" fill="#ffffff"/>
             </svg>
         </div>
 
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
+           data-aos="fade-up" data-aos-delay="100">
             Menuju Hari Bahagia
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md">
+        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md"
+            data-aos="fade-up" data-aos-delay="150">
             {{ $couple->getSectionTitle('countdown', 'Hitung Mundur') }}
         </h2>
 
         @if($couple->wedding_date)
-        <p class="font-content text-sm sm:text-base text-white/90 font-medium mb-8">
+        <p class="font-content text-sm sm:text-base text-white/90 font-medium mb-8"
+           data-aos="fade-up" data-aos-delay="200">
             {{ $couple->wedding_date->translatedFormat('l, d F Y') }}
         </p>
         @endif
 
-        {{-- 4-Col Luxury Countdown Badges --}}
-        <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-8">
-            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
-                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="days">00</span>
+        {{-- 4-Col Luxury Countdown Badges with Staggered AOS & 3D Tilt --}}
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mb-8"
+             data-parallax-3d="card"
+             data-tilt-3d>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md transition-all duration-300 hover:border-[#f5e6a3] hover:scale-105"
+                 data-aos="zoom-in" data-aos-delay="250">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none drop-shadow-sm" x-text="days">00</span>
                 <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Hari</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
-                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="hours">00</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md transition-all duration-300 hover:border-[#f5e6a3] hover:scale-105"
+                 data-aos="zoom-in" data-aos-delay="300">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none drop-shadow-sm" x-text="hours">00</span>
                 <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Jam</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
-                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="minutes">00</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md transition-all duration-300 hover:border-[#f5e6a3] hover:scale-105"
+                 data-aos="zoom-in" data-aos-delay="350">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none drop-shadow-sm" x-text="minutes">00</span>
                 <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Menit</span>
             </div>
-            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md">
-                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none" x-text="seconds">00</span>
+            <div class="p-3 sm:p-4 rounded-2xl bg-gradient-to-b from-[#354a59] to-[#22323d] border-2 border-[#d4af37]/50 text-center shadow-xl backdrop-blur-md transition-all duration-300 hover:border-[#f5e6a3] hover:scale-105"
+                 data-aos="zoom-in" data-aos-delay="400">
+                <span class="block font-serif-royal font-bold text-2xl sm:text-3xl text-[#f5e6a3] leading-none drop-shadow-sm animate-pulse" x-text="seconds">00</span>
                 <span class="block font-content text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mt-2">Detik</span>
             </div>
         </div>
@@ -82,13 +91,15 @@
             $calLocation = urlencode($couple->venue_name . ', ' . $couple->venue_address);
             $googleCalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text={$calTitle}&dates={$calStart}/{$calEnd}&details={$calDetails}&location={$calLocation}";
         @endphp
-        <a href="{{ $googleCalUrl }}" target="_blank" rel="noopener"
-           class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-white hover:to-[#f5e6a3] text-[#22323d] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-xl border border-[#fff2b2]/40">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-            <span>Simpan ke Google Calendar</span>
-        </a>
+        <div data-aos="fade-up" data-aos-delay="450">
+            <a href="{{ $googleCalUrl }}" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-white hover:to-[#f5e6a3] text-[#22323d] text-xs font-content font-bold transition-all transform hover:scale-105 shadow-xl border border-[#fff2b2]/40 gold-aura-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>Simpan ke Google Calendar</span>
+            </a>
+        </div>
         @endif
     </div>
 </section>

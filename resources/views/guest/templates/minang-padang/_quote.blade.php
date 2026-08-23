@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG QUOTE SECTION ────────────────────────── --}}
-<section id="quote" class="relative" data-aos="fade-up">
+<section id="quote" class="mp-section" data-aos="fade-up">
     <div class="mp-card rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
         <h2 class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-4">
             {{ $couple->getSectionTitle('quote', 'Kutipan & Ayat Suci') }}

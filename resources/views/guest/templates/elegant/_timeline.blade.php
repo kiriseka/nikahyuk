@@ -31,24 +31,25 @@
                 </p>
                 @endif
 
-                {{-- Add to calendar link --}}
-                @php
-                    $startStr = $event->start_time->format('Ymd\THis');
-                    $endStr = $event->end_time ? $event->end_time->format('Ymd\THis') : $event->start_time->addHour()->format('Ymd\THis');
-                    $calUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE"
-                        . "&text=" . urlencode($event->title . ' – ' . $couple->bride_name . ' & ' . $couple->groom_name)
-                        . "&dates={$startStr}/{$endStr}"
-                        . "&details=" . urlencode($event->description ?? '')
-                        . "&location=" . urlencode($event->location ?? '');
-                @endphp
-                <a href="{{ $calUrl }}" target="_blank" rel="noopener"
-                   class="mt-3 inline-flex items-center gap-1.5 font-sans text-xs border rounded-full px-4 py-1.5 transition-colors hover:bg-primary hover:text-white"
-                   style="border-color: var(--c-primary); color: var(--c-primary);">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    Add to Calendar
-                </a>
+                {{-- Add to calendar links --}}
+                <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+                    <a href="{{ $event->google_calendar_url }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1.5 font-sans text-xs border rounded-full px-3.5 py-1.5 transition-colors hover:opacity-80"
+                       style="border-color: var(--c-primary); color: var(--c-primary);">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Google Calendar</span>
+                    </a>
+                    <a href="{{ route('calendar.event', ['couple' => $couple->slug ?? 'preview', 'event' => $event->id ?? 1]) }}"
+                       class="inline-flex items-center gap-1.5 font-sans text-xs border rounded-full px-3.5 py-1.5 transition-colors hover:opacity-80"
+                       style="border-color: var(--c-primary); color: var(--c-primary);">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Apple / iCal (.ics)</span>
+                    </a>
+                </div>
 
                 {{-- Connector line between events --}}
                 @if(! $loop->last)

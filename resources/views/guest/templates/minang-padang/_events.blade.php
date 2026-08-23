@@ -1,6 +1,6 @@
 {{-- ─── MINANG PADANG EVENTS SECTION ────────────────────────── --}}
-<section id="events" class="relative text-center" data-aos="fade-up">
-    <div class="mb-8">
+<section id="events" class="mp-section" data-aos="fade-up">
+    <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Rangkaian Acara</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
             {{ $couple->getSectionTitle('events', 'Agenda Baralek') }}
@@ -8,7 +8,7 @@
         <div class="w-16 h-0.5 bg-[#d4af37]/50 mx-auto mt-2"></div>
     </div>
 
-    <div class="space-y-6">
+    <div class="space-y-8 sm:space-y-10">
         @foreach($couple->events as $event)
         <div class="mp-card rounded-3xl p-6 sm:p-8 relative text-center" data-aos="fade-up" data-aos-delay="{{ $loop->iteration * 100 }}">
             <span class="inline-block px-4 py-1 rounded-full border border-[#d4af37]/40 bg-[#200408] text-xs font-cinzel text-[#d4af37] font-semibold tracking-wider uppercase mb-3">

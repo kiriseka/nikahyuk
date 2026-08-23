@@ -9,11 +9,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['couple_id', 'name', 'phone', 'unique_token', 'rsvp_status', 'party_size', 'dietary_notes', 'responded_at'])]
+#[Fillable([
+    'couple_id',
+    'name',
+    'phone',
+    'unique_token',
+    'rsvp_status',
+    'party_size',
+    'dietary_notes',
+    'category',
+    'table_number',
+    'custom_greeting',
+    'responded_at',
+])]
 class Guest extends Model
 {
     /** @use HasFactory<GuestFactory> */
     use HasFactory;
+
+    public const CATEGORIES = [
+        'regular' => 'Reguler',
+        'vip' => 'VIP',
+        'family' => 'Keluarga',
+        'close_friends' => 'Sahabat',
+    ];
 
     protected function casts(): array
     {
@@ -30,12 +49,60 @@ class Guest extends Model
             if (empty($guest->unique_token)) {
                 $guest->unique_token = Str::random(32);
             }
+            if (empty($guest->category)) {
+                $guest->category = 'regular';
+            }
         });
     }
 
     public function couple(): BelongsTo
     {
         return $this->belongsTo(Couple::class);
+    }
+
+    /**
+     * Determine if guest is VIP.
+     */
+    public function isVip(): bool
+    {
+        return $this->category === 'vip';
+    }
+
+    /**
+     * Determine if guest is Family.
+     */
+    public function isFamily(): bool
+    {
+        return $this->category === 'family';
+    }
+
+    /**
+     * Determine if guest is Close Friends / Sahabat.
+     */
+    public function isCloseFriend(): bool
+    {
+        return $this->category === 'close_friends';
+    }
+
+    /**
+     * Get human-readable category label.
+     */
+    public function getCategoryLabelAttribute(): string
+    {
+        return self::CATEGORIES[$this->category] ?? ucfirst($this->category ?? 'Reguler');
+    }
+
+    /**
+     * Get category badge Tailwind classes.
+     */
+    public function getCategoryBadgeClassAttribute(): string
+    {
+        return match ($this->category) {
+            'vip' => 'bg-amber-100 text-amber-800 border-amber-200',
+            'family' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            'close_friends' => 'bg-sky-100 text-sky-800 border-sky-200',
+            default => 'bg-stone-100 text-stone-700 border-stone-200',
+        };
     }
 
     /**

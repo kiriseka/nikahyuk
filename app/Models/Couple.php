@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\CoupleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -194,6 +195,25 @@ class Couple extends Model
         return route('invite.show', ['couple' => $this->slug]);
     }
 
+    public const GUEST_CATEGORIES = [
+        'regular' => 'Tamu Reguler',
+        'vip' => 'Tamu VIP',
+        'family' => 'Keluarga Besar',
+        'close_friends' => 'Sahabat Dekat',
+    ];
+
+    /**
+     * Get list of events accessible/visible to the given guest.
+     *
+     * @return Collection<int, Event>
+     */
+    public function getEventsForGuest(?Guest $guest = null): Collection
+    {
+        return $this->events->filter(function (Event $event) use ($guest) {
+            return $event->isVisibleTo($guest);
+        })->values();
+    }
+
     /**
      * Get default WhatsApp template text.
      */
@@ -210,12 +230,21 @@ class Couple extends Model
         $text = $template ?? ($this->whatsapp_template ?: self::getDefaultWhatsappTemplate());
 
         $guestName = $guest ? $guest->name : ($customGuestName ?: 'Bapak/Ibu/Saudara/i');
+        $params = ['couple' => $this->slug];
+        if ($guest) {
+            $params['t'] = $guest->unique_token;
+            $params['to'] = $guest->name;
+        } elseif ($customGuestName) {
+            $params['to'] = $customGuestName;
+        }
         $inviteUrl = ($guest || $customGuestName)
-            ? route('invite.show', ['couple' => $this->slug, 'to' => $guestName])
+            ? route('invite.show', $params)
             : route('invite.show', ['couple' => $this->slug]);
 
         $formattedDate = $this->wedding_date ? $this->wedding_date->translatedFormat('l, d F Y') : '-';
         $venue = $this->venue_name ?? $this->venue_address ?? '-';
+        $categoryLabel = $guest ? $guest->category_label : 'Tamu Reguler';
+        $tableNumber = $guest && $guest->table_number ? $guest->table_number : '-';
 
         $replacements = [
             '{guest-name}' => $guestName,
@@ -228,6 +257,12 @@ class Couple extends Model
             '{venue}' => $venue,
             '{lokasi}' => $venue,
             '{link}' => $inviteUrl,
+            '{category}' => $categoryLabel,
+            '{kategori}' => $categoryLabel,
+            '{table}' => $tableNumber,
+            '{table-number}' => $tableNumber,
+            '{meja}' => $tableNumber,
+            '{nomor-meja}' => $tableNumber,
         ];
 
         return strtr($text, $replacements);
