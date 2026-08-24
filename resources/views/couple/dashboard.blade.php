@@ -110,10 +110,11 @@
     </a>
 
     {{-- Ucapan & Doa --}}
-    <div class="bg-white p-4 sm:p-5 rounded-xl border border-stone-200/80 shadow-xs">
+    <a href="{{ route('couple.guestbook.index', $couple) }}"
+       class="bg-white p-4 sm:p-5 rounded-xl border border-stone-200/80 shadow-xs hover:border-stone-400 transition-all group">
         <div class="flex items-center justify-between text-stone-400 mb-2">
             <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-stone-500">Ucapan Masuk</span>
-            <div class="p-2 rounded-lg bg-stone-100 text-stone-600">
+            <div class="p-2 rounded-lg bg-stone-100 text-stone-600 group-hover:bg-stone-900 group-hover:text-white transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                 </svg>
@@ -123,7 +124,7 @@
             {{ $stats['totalMessages'] }}
         </p>
         <p class="text-[11px] text-stone-400 mt-1">Doa restu di buku tamu</p>
-    </div>
+    </a>
 </div>
 
 {{-- 3. Share Link & Quick Actions Grid --}}

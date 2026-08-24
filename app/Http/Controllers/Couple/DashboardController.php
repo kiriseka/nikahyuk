@@ -21,7 +21,7 @@ class DashboardController extends Controller
             'attendingGuests' => $couple->guests()->where('rsvp_status', 'attending')->sum('party_size'),
             'pendingGuests' => $couple->guests()->where('rsvp_status', 'pending')->count(),
             'declinedGuests' => $couple->guests()->where('rsvp_status', 'declined')->count(),
-            'totalMessages' => $couple->guestbookMessages()->count(),
+            'totalMessages' => $couple->allGuestbookMessages()->count(),
         ];
 
         return view('couple.dashboard', compact('couple', 'stats'));

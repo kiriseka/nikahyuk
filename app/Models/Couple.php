@@ -109,6 +109,11 @@ class Couple extends Model
         return $this->hasMany(GuestbookMessage::class)->where('is_approved', true)->latest();
     }
 
+    public function allGuestbookMessages(): HasMany
+    {
+        return $this->hasMany(GuestbookMessage::class);
+    }
+
     public function galleryPhotos(): HasMany
     {
         return $this->hasMany(GalleryPhoto::class)->orderBy('sort_order');

@@ -14,6 +14,7 @@ use App\Http\Controllers\Couple\EventController;
 use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
 use App\Http\Controllers\Couple\GiftRegistryController;
+use App\Http\Controllers\Couple\GuestbookController as CoupleGuestbookController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
 use App\Http\Controllers\Couple\LoveStoryController;
@@ -177,6 +178,11 @@ Route::prefix('{couple:slug}')
         Route::post('guests/import', [GuestController::class, 'import'])->name('guests.import.process');
         Route::get('guests/export', [GuestController::class, 'export'])->name('guests.export');
         Route::resource('guests', GuestController::class)->except(['show']);
+
+        // Doa & Ucapan Tamu (Guestbook Wishes Moderation)
+        Route::get('guestbook', [CoupleGuestbookController::class, 'index'])->name('guestbook.index');
+        Route::post('guestbook/{guestbookMessage}/toggle-approval', [CoupleGuestbookController::class, 'toggleApproval'])->name('guestbook.toggle-approval');
+        Route::delete('guestbook/{guestbookMessage}', [CoupleGuestbookController::class, 'destroy'])->name('guestbook.destroy');
 
         // Reception & Digital Guestbook Dashboard (Live Day-of Attendance)
         Route::get('reception', [ReceptionController::class, 'index'])->name('reception.index');
