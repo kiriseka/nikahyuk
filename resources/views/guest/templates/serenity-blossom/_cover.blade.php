@@ -1,5 +1,5 @@
 {{-- ─── COVER ENVELOPE / OPENING SCREEN ──────────────────────── --}}
-<div x-show="!opened"
+<div id="invitation-cover" x-show="!opened"
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 translate-y-0 scale-100"
      x-transition:leave-end="opacity-0 -translate-y-full scale-105"
@@ -88,7 +88,7 @@
 
         {{-- Open Invitation Button --}}
         <button type="button"
-                @click="openInvitation()"
+                @click="openInvitation()" onclick="typeof openInvitationGlobal === 'function' && openInvitationGlobal()"
                 class="group relative w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#d87a88] via-[#e28e9b] to-[#537a99] text-white text-xs font-semibold uppercase tracking-widest shadow-lg shadow-pink-900/15 hover:shadow-xl hover:scale-[1.02] active:scale-95 transition-all duration-300 cursor-pointer overflow-hidden">
             
             {{-- Button Shimmer Animation --}}

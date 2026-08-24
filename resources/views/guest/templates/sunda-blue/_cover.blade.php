@@ -1,5 +1,5 @@
 {{-- ─── WELCOME / OPENING COVER SCREEN ────────────────────────── --}}
-<div id="welcome"
+<div id="invitation-cover" id="welcome"
      x-show="!opened"
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
@@ -113,7 +113,7 @@
             {{-- Open Invitation Golden Button with Aura Glow --}}
             <button type="button"
                     id="button-open"
-                    @click="openInvitation()"
+                    @click="openInvitation()" onclick="typeof openInvitationGlobal === 'function' && openInvitationGlobal()"
                     class="w-full py-3.5 px-6 rounded-2xl font-content font-bold text-sm text-[#22323d] bg-gradient-to-r from-[#f7e7a9] via-[#d4af37] to-[#caa02b] hover:from-[#ffffff] hover:to-[#f5e6a3] transition-all transform hover:scale-[1.03] active:scale-[0.98] shadow-xl flex items-center justify-center gap-2.5 group cursor-pointer border border-[#fff2b2]/60 gold-aura-pulse">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#22323d] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>

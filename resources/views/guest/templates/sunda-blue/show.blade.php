@@ -501,6 +501,36 @@
             };
         }
     </script>
+
+    <script>
+        function openInvitationGlobal() {
+            try {
+                if (window.Alpine) {
+                    const bodyEl = document.querySelector('body[x-data]');
+                    if (bodyEl && bodyEl._x_dataStack) {
+                        bodyEl._x_dataStack[0].opened = true;
+                    }
+                }
+            } catch(e) {}
+            const cover = document.getElementById('invitation-cover') || document.getElementById('welcome');
+            if (cover) {
+                cover.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                cover.style.opacity = '0';
+                cover.style.transform = 'translateY(-100%) scale(1.05)';
+                setTimeout(() => { cover.style.display = 'none'; }, 800);
+            }
+            document.body.classList.remove('overflow-hidden', 'max-h-screen');
+            document.body.classList.add('overflow-auto', 'overflow-x-hidden');
+            const audio = document.getElementById('ambient-audio');
+            if (audio) {
+                audio.play().catch(() => {});
+            }
+            if (typeof AOS !== 'undefined') {
+                AOS.init({ duration: 900, once: true });
+                AOS.refresh();
+            }
+        }
+    </script>
 </head>
 
 <body class="antialiased selection:bg-[#354a59] selection:text-white"

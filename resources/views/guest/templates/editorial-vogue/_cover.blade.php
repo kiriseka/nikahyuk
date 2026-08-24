@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE OPENING COVER SCREEN ────────────────────────── --}}
-<div id="welcome"
+<div id="invitation-cover" id="welcome"
      x-show="!opened"
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
@@ -77,7 +77,7 @@
             </div>
 
             <button type="button"
-                    @click="openInvitation()"
+                    @click="openInvitation()" onclick="typeof openInvitationGlobal === 'function' && openInvitationGlobal()"
                     class="w-full py-3.5 px-6 font-cinzel font-bold text-xs text-[#0a0a0a] bg-[#e2d9cc] hover:bg-white transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-xl flex items-center justify-center gap-2 cursor-pointer border border-[#e2d9cc]">
                 <span class="tracking-[0.25em] uppercase">Open The Invitation</span>
                 <span>&rarr;</span>

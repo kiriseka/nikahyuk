@@ -1,5 +1,5 @@
 {{-- ─── CELESTIAL STARLIGHT OPENING COVER SCREEN ────────────────────────── --}}
-<div id="welcome"
+<div id="invitation-cover" id="welcome"
      x-show="!opened"
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
@@ -84,7 +84,7 @@
             </div>
 
             <button type="button"
-                    @click="openInvitation()"
+                    @click="openInvitation()" onclick="typeof openInvitationGlobal === 'function' && openInvitationGlobal()"
                     class="w-full py-3.5 px-6 rounded-xl font-celestial font-bold text-sm text-[#070913] bg-gradient-to-r from-[#fde047] via-[#fef9c3] to-[#2dd4bf] hover:brightness-110 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-xl flex items-center justify-center gap-2 cursor-pointer border border-[#fef9c3]/60">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#070913]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>

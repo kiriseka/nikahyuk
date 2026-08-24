@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON OPENING COVER SCREEN ────────────────────────── --}}
-<div id="welcome"
+<div id="invitation-cover" id="welcome"
      x-show="!opened"
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
@@ -82,7 +82,7 @@
             </div>
 
             <button type="button"
-                    @click="openInvitation()"
+                    @click="openInvitation()" onclick="typeof openInvitationGlobal === 'function' && openInvitationGlobal()"
                     class="w-full py-3.5 px-6 rounded-2xl font-fredoka font-bold text-sm text-white bg-gradient-to-r from-[#f472b6] via-[#c084fc] to-[#7dd3fc] hover:brightness-105 transition-all transform hover:scale-[1.03] active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 cursor-pointer border border-white">
                 <span class="text-base">💌</span>
                 <span class="tracking-wide">Buka Undangan</span>
