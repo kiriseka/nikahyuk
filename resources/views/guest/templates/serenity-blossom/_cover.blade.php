@@ -11,16 +11,16 @@
         <div class="absolute top-1/4 -left-20 w-72 h-72 rounded-full bg-pink-200/40 blur-3xl animate-pulse"></div>
         <div class="absolute bottom-1/4 -right-20 w-80 h-80 rounded-full bg-sky-200/40 blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
         
-        {{-- Decorative SVG Blossoms in Corners --}}
-        <div class="absolute top-4 left-4 opacity-40 animate-float-slow">
-            <svg class="w-16 h-16 text-[#d87a88]" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 0 C60 30 70 40 100 50 C70 60 60 70 50 100 C40 70 30 60 0 50 C30 40 40 30 50 0 Z" opacity="0.6"/>
-            </svg>
+        {{-- Decorative Animated Pink Blossom Flowers in Corners --}}
+        <div class="absolute -top-3 -left-3 sm:top-2 sm:left-2 pointer-events-none opacity-90 animate-flower-sway-left z-0">
+            <img src="{{ asset('assets/templates/serenity-blossom/pink_flower.png') }}"
+                 alt="Pink Blossom"
+                 class="w-24 h-24 sm:w-32 sm:h-32 object-contain filter drop-shadow-md">
         </div>
-        <div class="absolute bottom-4 right-4 opacity-40 animate-float-slow" style="animation-delay: 1.5s;">
-            <svg class="w-16 h-16 text-[#537a99]" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M50 0 C60 30 70 40 100 50 C70 60 60 70 50 100 C40 70 30 60 0 50 C30 40 40 30 50 0 Z" opacity="0.6"/>
-            </svg>
+        <div class="absolute -bottom-3 -right-3 sm:bottom-2 sm:right-2 pointer-events-none opacity-90 animate-flower-sway-right z-0" style="animation-delay: 1.5s;">
+            <img src="{{ asset('assets/templates/serenity-blossom/pink_flower.png') }}"
+                 alt="Pink Blossom"
+                 class="w-24 h-24 sm:w-32 sm:h-32 object-contain filter drop-shadow-md">
         </div>
     </div>
 

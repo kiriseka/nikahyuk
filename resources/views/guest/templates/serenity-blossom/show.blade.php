@@ -119,7 +119,27 @@
 
         .animate-spin-slow {
             animation: spinSlow 12s linear infinite;
-        }        /* Falling Blossom Petals & Sparkles */
+        }
+
+        @keyframes flowerSwayLeft {
+            0%, 100% { transform: translateY(0px) rotate(-12deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(-4deg) scale(1.06); }
+        }
+
+        @keyframes flowerSwayRight {
+            0%, 100% { transform: translateY(0px) rotate(168deg) scaleX(-1) scale(1); }
+            50% { transform: translateY(-10px) rotate(176deg) scaleX(-1) scale(1.06); }
+        }
+
+        .animate-flower-sway-left {
+            animation: flowerSwayLeft 5s ease-in-out infinite;
+        }
+
+        .animate-flower-sway-right {
+            animation: flowerSwayRight 5.5s ease-in-out infinite;
+        }
+
+        /* Falling Blossom Petals & Sparkles */
         .blossom-particle {
             position: fixed;
             top: -30px;
