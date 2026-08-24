@@ -366,9 +366,7 @@
     </nav>
 </div>
 
-<div data-cfasync="false">
-    @livewireScripts
-</div>
+@livewireScriptConfig
 @stack('scripts')
 </body>
 </html>

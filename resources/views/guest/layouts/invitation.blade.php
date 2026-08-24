@@ -55,7 +55,7 @@
     @yield('content')
     @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
     @include('guest.components.watermark', ['couple' => $couple])
-    @livewireScripts
+    @livewireScriptConfig
     @stack('scripts')
 </body>
 </html>

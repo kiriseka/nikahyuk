@@ -741,7 +741,7 @@
     {{-- ─── FLOATING AUDIO PLAYER ─────────────────────────────────── --}}
     @include('guest.templates.sunda-blue._audio_player', ['couple' => $couple])
 
-    @livewireScripts
+    @livewireScriptConfig
 
     {{-- AOS Script & Main Controller --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>

@@ -338,7 +338,7 @@
     {{-- Mobile Floating Navigation Dock --}}
     @include('guest.templates.editorial-vogue._floating_dock', ['couple' => $couple])
 
-    @livewireScripts
+    @livewireScriptConfig
 
     {{-- AOS Script & Main Alpine Controller --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>

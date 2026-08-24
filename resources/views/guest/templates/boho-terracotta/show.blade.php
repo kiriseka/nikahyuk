@@ -328,7 +328,7 @@
     {{-- Mobile Floating Navigation Dock --}}
     @include('guest.templates.boho-terracotta._floating_dock', ['couple' => $couple])
 
-    @livewireScripts
+    @livewireScriptConfig
 
     {{-- AOS Script --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>

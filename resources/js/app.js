@@ -1,3 +1,8 @@
+import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
+
+window.Alpine = Alpine;
+window.Livewire = Livewire;
+
 /**
  * NikahYuk - Global Application Script
  * Universal Alpine.js components, toast notifications, modals, and animation utilities.
@@ -356,13 +361,11 @@ window.openInvitationGlobal = function () {
     }
 };
 
-// 6. Hook into Alpine init if present
-document.addEventListener('alpine:init', () => {
-    if (window.Alpine) {
-        window.Alpine.data('toastComponent', window.toastComponent);
-        window.Alpine.data('upsellModalComponent', window.upsellModalComponent);
-        window.Alpine.data('qrPassDownloader', window.qrPassDownloader);
-        window.Alpine.data('countdownTimer', window.countdownTimer);
-    }
-});
+// 6. Register Alpine components & Start Livewire
+Alpine.data('toastComponent', window.toastComponent);
+Alpine.data('upsellModalComponent', window.upsellModalComponent);
+Alpine.data('qrPassDownloader', window.qrPassDownloader);
+Alpine.data('countdownTimer', window.countdownTimer);
+
+Livewire.start();
 

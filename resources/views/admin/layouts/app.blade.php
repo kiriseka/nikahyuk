@@ -416,8 +416,6 @@
 
 @include('components.toast')
 
-<div data-cfasync="false">
-    @livewireScripts
-</div>
+@livewireScriptConfig
 </body>
 </html>

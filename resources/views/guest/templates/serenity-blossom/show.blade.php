@@ -381,7 +381,7 @@
     {{-- Mobile Floating Navigation Dock --}}
     @include('guest.templates.serenity-blossom._floating_dock', ['couple' => $couple])
 
-    @livewireScripts
+    @livewireScriptConfig
 
     {{-- AOS Script --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>

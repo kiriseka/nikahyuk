@@ -348,7 +348,7 @@
     {{-- Mobile Floating Navigation Dock --}}
     @include('guest.templates.javanese-keraton._floating_dock', ['couple' => $couple])
 
-    @livewireScripts
+    @livewireScriptConfig
 
     {{-- AOS Script & Main Alpine Controller --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
