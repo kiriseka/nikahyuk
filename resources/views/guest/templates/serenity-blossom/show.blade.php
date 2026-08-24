@@ -147,89 +147,8 @@
             }
         }
     </style>
-</head>
-<body x-data="serenityBlossom()"
-      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
-      class="antialiased selection:bg-pink-100 selection:text-pink-900">
 
-    {{-- Ambient Falling Blossom & Sparkle Particles Container --}}
-    <div id="blossom-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
-
-    {{-- 1. Opening Cover Envelope --}}
-    @include('guest.templates.serenity-blossom._cover', ['couple' => $couple, 'guestName' => $guestName])
-
-    {{-- Main Content Container (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen">
-        
-        {{-- 2. Hero Section --}}
-        @include('guest.templates.serenity-blossom._hero', ['couple' => $couple])
-
-        {{-- 3. Holy Verse / Quote Section --}}
-        @if($couple->hasSection('quote'))
-            @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
-        @endif
-
-        {{-- 4. Bride & Groom Profile Section --}}
-        @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])
-
-        {{-- 5. Countdown Section --}}
-        @if($couple->hasSection('countdown'))
-            @include('guest.templates.serenity-blossom._countdown', ['couple' => $couple])
-        @endif
-
-        {{-- 6. Events / Schedule Section --}}
-        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
-            @include('guest.templates.serenity-blossom._events', ['couple' => $couple])
-        @endif
-
-        {{-- 7. Location & Map Section --}}
-        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
-            @include('guest.templates.serenity-blossom._map', ['couple' => $couple])
-        @endif
-
-        {{-- 8. Love Story Section --}}
-        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
-            @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
-        @endif
-
-        {{-- 9. Photo Gallery Section --}}
-        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
-            @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
-        @endif
-
-        {{-- 10. Gift & Tanda Kasih Section --}}
-        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
-            @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
-        @endif
-
-        {{-- 11. RSVP Section --}}
-        @if($couple->hasSection('rsvp'))
-            @include('guest.templates.serenity-blossom._rsvp', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- 12. Guestbook / Doa Restu Section --}}
-        @if($couple->hasSection('guestbook'))
-            @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- QR Code Check-in Pass --}}
-        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
-
-        {{-- 13. Footer Section --}}
-        @include('guest.templates.serenity-blossom._footer', ['couple' => $couple])
-
-    </main>
-
-    {{-- Floating Audio Player --}}
-    @include('guest.templates.serenity-blossom._audio_player', ['couple' => $couple])
-
-    {{-- Mobile Floating Navigation Dock --}}
-    @include('guest.templates.serenity-blossom._floating_dock', ['couple' => $couple])
-
-    @livewireScripts
-
-    {{-- AOS Script & Main Controller --}}
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    {{-- Pre-initialize Alpine Data Controllers --}}
     <script>
         function serenityBlossom() {
             return {
@@ -243,18 +162,18 @@
                 openInvitation() {
                     this.opened = true;
                     
-                    // Initialize AOS with smooth spring timing
                     setTimeout(() => {
-                        AOS.init({
-                            duration: 1000,
-                            once: true,
-                            easing: 'ease-out-cubic',
-                            offset: 60,
-                        });
-                        AOS.refresh();
+                        if (typeof AOS !== 'undefined') {
+                            AOS.init({
+                                duration: 1000,
+                                once: true,
+                                easing: 'ease-out-cubic',
+                                offset: 60,
+                            });
+                            AOS.refresh();
+                        }
                     }, 400);
 
-                    // Auto-play ambient music if available
                     this.playAudio();
                 },
 
@@ -337,6 +256,89 @@
             };
         }
     </script>
+</head>
+<body x-data="serenityBlossom()"
+      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
+      class="antialiased selection:bg-pink-100 selection:text-pink-900">
+
+    {{-- Ambient Falling Blossom & Sparkle Particles Container --}}
+    <div id="blossom-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+
+    {{-- 1. Opening Cover Envelope --}}
+    @include('guest.templates.serenity-blossom._cover', ['couple' => $couple, 'guestName' => $guestName])
+
+    {{-- Main Content Container (Revealed After Opening) --}}
+    <main class="relative z-10 w-full min-h-screen">
+        
+        {{-- 2. Hero Section --}}
+        @include('guest.templates.serenity-blossom._hero', ['couple' => $couple])
+
+        {{-- 3. Holy Verse / Quote Section --}}
+        @if($couple->hasSection('quote'))
+            @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
+        @endif
+
+        {{-- 4. Bride & Groom Profile Section --}}
+        @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])
+
+        {{-- 5. Countdown Section --}}
+        @if($couple->hasSection('countdown'))
+            @include('guest.templates.serenity-blossom._countdown', ['couple' => $couple])
+        @endif
+
+        {{-- 6. Events / Schedule Section --}}
+        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
+            @include('guest.templates.serenity-blossom._events', ['couple' => $couple])
+        @endif
+
+        {{-- 7. Location & Map Section --}}
+        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
+            @include('guest.templates.serenity-blossom._map', ['couple' => $couple])
+        @endif
+
+        {{-- 8. Love Story Section --}}
+        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
+            @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
+        @endif
+
+        {{-- 9. Photo Gallery Section --}}
+        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
+            @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
+        @endif
+
+        {{-- 10. Gift & Tanda Kasih Section --}}
+        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+            @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
+        @endif
+
+        {{-- 11. RSVP Section --}}
+        @if($couple->hasSection('rsvp'))
+            @include('guest.templates.serenity-blossom._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 12. Guestbook / Doa Restu Section --}}
+        @if($couple->hasSection('guestbook'))
+            @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- QR Code Check-in Pass --}}
+        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
+
+        {{-- 13. Footer Section --}}
+        @include('guest.templates.serenity-blossom._footer', ['couple' => $couple])
+
+    </main>
+
+    {{-- Floating Audio Player --}}
+    @include('guest.templates.serenity-blossom._audio_player', ['couple' => $couple])
+
+    {{-- Mobile Floating Navigation Dock --}}
+    @include('guest.templates.serenity-blossom._floating_dock', ['couple' => $couple])
+
+    @livewireScripts
+
+    {{-- AOS Script --}}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
 
     @stack('scripts')
 </body>

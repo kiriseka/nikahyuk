@@ -93,89 +93,8 @@
             }
         }
     </style>
-</head>
-<body x-data="emeraldBotanical()"
-      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
-      class="antialiased selection:bg-emerald-800 selection:text-emerald-100">
 
-    {{-- Ambient Falling Leaves Container --}}
-    <div id="eb-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
-
-    {{-- 1. Opening Cover Envelope Screen --}}
-    @include('guest.templates.emerald-botanical._cover', ['couple' => $couple, 'guestName' => $guestName])
-
-    {{-- Main Invitation Content (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">
-        
-        {{-- 2. Hero Section --}}
-        @include('guest.templates.emerald-botanical._hero', ['couple' => $couple])
-
-        {{-- 3. Holy Verse / Quote Section --}}
-        @if($couple->hasSection('quote'))
-            @include('guest.templates.emerald-botanical._quote', ['couple' => $couple])
-        @endif
-
-        {{-- 4. Bride & Groom Profile Section --}}
-        @include('guest.templates.emerald-botanical._profile', ['couple' => $couple])
-
-        {{-- 5. Live Countdown Section --}}
-        @if($couple->hasSection('countdown'))
-            @include('guest.templates.emerald-botanical._countdown', ['couple' => $couple])
-        @endif
-
-        {{-- 6. Events / Schedule Section --}}
-        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
-            @include('guest.templates.emerald-botanical._events', ['couple' => $couple])
-        @endif
-
-        {{-- 7. Location & Interactive Map Section --}}
-        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
-            @include('guest.templates.emerald-botanical._map', ['couple' => $couple])
-        @endif
-
-        {{-- 8. Love Story Section --}}
-        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
-            @include('guest.templates.emerald-botanical._story', ['couple' => $couple])
-        @endif
-
-        {{-- 9. Photo Gallery Section --}}
-        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
-            @include('guest.templates.emerald-botanical._gallery', ['couple' => $couple])
-        @endif
-
-        {{-- 10. Gift & Tanda Kasih Section --}}
-        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
-            @include('guest.templates.emerald-botanical._gift', ['couple' => $couple])
-        @endif
-
-        {{-- 11. RSVP Section --}}
-        @if($couple->hasSection('rsvp'))
-            @include('guest.templates.emerald-botanical._rsvp', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- 12. Guestbook / Doa Restu Section --}}
-        @if($couple->hasSection('guestbook'))
-            @include('guest.templates.emerald-botanical._guestbook', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- QR Code Check-in Pass --}}
-        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
-
-        {{-- 13. Footer Section --}}
-        @include('guest.templates.emerald-botanical._footer', ['couple' => $couple])
-
-    </main>
-
-    {{-- Floating Audio Player --}}
-    @include('guest.templates.emerald-botanical._audio_player', ['couple' => $couple])
-
-    {{-- Mobile Floating Navigation Dock --}}
-    @include('guest.templates.emerald-botanical._floating_dock', ['couple' => $couple])
-
-    @livewireScripts
-
-    {{-- AOS Script & Main Alpine Controller --}}
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    {{-- Pre-initialize Alpine Data Controllers --}}
     <script>
         function emeraldBotanical() {
             return {
@@ -281,7 +200,89 @@
             };
         }
     </script>
+</head>
+<body x-data="emeraldBotanical()"
+      :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
+      class="antialiased selection:bg-emerald-800 selection:text-emerald-100">
 
+    {{-- Ambient Falling Leaves Container --}}
+    <div id="eb-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+
+    {{-- 1. Opening Cover Envelope Screen --}}
+    @include('guest.templates.emerald-botanical._cover', ['couple' => $couple, 'guestName' => $guestName])
+
+    {{-- Main Invitation Content (Revealed After Opening) --}}
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">
+        
+        {{-- 2. Hero Section --}}
+        @include('guest.templates.emerald-botanical._hero', ['couple' => $couple])
+
+        {{-- 3. Holy Verse / Quote Section --}}
+        @if($couple->hasSection('quote'))
+            @include('guest.templates.emerald-botanical._quote', ['couple' => $couple])
+        @endif
+
+        {{-- 4. Bride & Groom Profile Section --}}
+        @include('guest.templates.emerald-botanical._profile', ['couple' => $couple])
+
+        {{-- 5. Live Countdown Section --}}
+        @if($couple->hasSection('countdown'))
+            @include('guest.templates.emerald-botanical._countdown', ['couple' => $couple])
+        @endif
+
+        {{-- 6. Events / Schedule Section --}}
+        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
+            @include('guest.templates.emerald-botanical._events', ['couple' => $couple])
+        @endif
+
+        {{-- 7. Location & Interactive Map Section --}}
+        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
+            @include('guest.templates.emerald-botanical._map', ['couple' => $couple])
+        @endif
+
+        {{-- 8. Love Story Section --}}
+        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
+            @include('guest.templates.emerald-botanical._story', ['couple' => $couple])
+        @endif
+
+        {{-- 9. Photo Gallery Section --}}
+        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
+            @include('guest.templates.emerald-botanical._gallery', ['couple' => $couple])
+        @endif
+
+        {{-- 10. Gift & Tanda Kasih Section --}}
+        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+            @include('guest.templates.emerald-botanical._gift', ['couple' => $couple])
+        @endif
+
+        {{-- 11. RSVP Section --}}
+        @if($couple->hasSection('rsvp'))
+            @include('guest.templates.emerald-botanical._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- 12. Guestbook / Doa Restu Section --}}
+        @if($couple->hasSection('guestbook'))
+            @include('guest.templates.emerald-botanical._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+        @endif
+
+        {{-- QR Code Check-in Pass --}}
+        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
+
+        {{-- 13. Footer Section --}}
+        @include('guest.templates.emerald-botanical._footer', ['couple' => $couple])
+
+    </main>
+
+    {{-- Floating Audio Player --}}
+    @include('guest.templates.emerald-botanical._audio_player', ['couple' => $couple])
+
+    {{-- Mobile Floating Navigation Dock --}}
+    @include('guest.templates.emerald-botanical._floating_dock', ['couple' => $couple])
+
+    @livewireScripts
+
+    {{-- AOS Script & Main Alpine Controller --}}
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     @stack('scripts')
 </body>
 </html>

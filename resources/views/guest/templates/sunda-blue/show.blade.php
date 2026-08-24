@@ -378,6 +378,129 @@
             transform: scale(-1) scale(1.15);
         }
     </style>
+
+    {{-- Pre-initialize Alpine Data Controllers --}}
+    <script>
+        function sundaBlueController() {
+            return {
+                opened: false,
+
+                init() {
+                    this.spawnParticles();
+                },
+
+                openInvitation() {
+                    this.opened = true;
+                    window.dispatchEvent(new CustomEvent('start-audio'));
+
+                    setTimeout(() => {
+                        AOS.init({
+                            duration: 900,
+                            once: true,
+                            easing: 'ease-out-cubic',
+                            offset: 40,
+                        });
+                        AOS.refresh();
+                        this.initParallax3D();
+                        this.initMouseTilt();
+                    }, 350);
+                },
+
+                spawnParticles() {
+                    const container = document.getElementById('sunda-particles-container');
+                    if (!container) return;
+
+                    const symbols = ['🌸', '✨', '🤍', '💫', '🌿', '✨'];
+                    const count = window.innerWidth < 768 ? 14 : 24;
+
+                    for (let i = 0; i < count; i++) {
+                        const el = document.createElement('div');
+                        el.className = 'sunda-particle';
+                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        el.style.left = (Math.random() * 96) + 'vw';
+                        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
+                        el.style.animationDuration = (Math.random() * 7 + 8) + 's';
+                        el.style.animationDelay = (Math.random() * 8) + 's';
+                        el.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))';
+                        container.appendChild(el);
+                    }
+                },
+
+                initParallax3D() {
+                    let ticking = false;
+
+                    const onScroll = () => {
+                        if (!ticking) {
+                            window.requestAnimationFrame(() => {
+                                const windowHeight = window.innerHeight;
+                                const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+                                // 1. 3D Card tilt on scroll
+                                document.querySelectorAll('[data-parallax-3d="card"]').forEach(card => {
+                                    const rect = card.getBoundingClientRect();
+                                    const cardCenter = rect.top + rect.height / 2;
+                                    const progress = (cardCenter - windowHeight / 2) / (windowHeight / 2);
+
+                                    if (rect.top < windowHeight + 100 && rect.bottom > -100) {
+                                        // Pitch angle between -6deg and 6deg
+                                        const rotateX = Math.max(-6, Math.min(6, -progress * 6));
+                                        const translateY = progress * -12;
+                                        const translateZ = Math.max(-20, (1 - Math.abs(progress)) * 15);
+                                        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) translateY(${translateY.toFixed(2)}px) translateZ(${translateZ.toFixed(2)}px)`;
+                                    }
+                                });
+
+                                // 2. 3D Cloud & ornament parallax on scroll
+                                document.querySelectorAll('[data-parallax-3d="cloud"]').forEach(cloud => {
+                                    const speed = parseFloat(cloud.getAttribute('data-parallax-speed') || '0.15');
+                                    const rect = cloud.getBoundingClientRect();
+                                    const progress = (rect.top - windowHeight / 2) / (windowHeight / 2);
+                                    const translateY = progress * (speed * 80);
+                                    const rotateZ = progress * 3;
+                                    cloud.style.transform = `translateY(${translateY.toFixed(2)}px) rotate(${rotateZ.toFixed(2)}deg)`;
+                                });
+
+                                // 3. Megamendung background texture parallax
+                                document.querySelectorAll('[data-parallax-depth]').forEach(bg => {
+                                    const depth = parseFloat(bg.getAttribute('data-parallax-depth') || '0.1');
+                                    bg.style.transform = `translateY(${(scrollY * depth).toFixed(2)}px)`;
+                                });
+
+                                ticking = false;
+                            });
+                            ticking = true;
+                        }
+                    };
+
+                    window.addEventListener('scroll', onScroll, { passive: true });
+                    onScroll();
+                },
+
+                initMouseTilt() {
+                    // 3D Mouse Tilt for desktop devices
+                    if (window.innerWidth < 1024) return;
+
+                    document.querySelectorAll('[data-tilt-3d]').forEach(element => {
+                        element.addEventListener('mousemove', (e) => {
+                            const rect = element.getBoundingClientRect();
+                            const x = e.clientX - rect.left;
+                            const y = e.clientY - rect.top;
+                            const centerX = rect.width / 2;
+                            const centerY = rect.height / 2;
+                            const rotateX = ((y - centerY) / centerY) * -8;
+                            const rotateY = ((x - centerX) / centerX) * 8;
+
+                            element.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+                        });
+
+                        element.addEventListener('mouseleave', () => {
+                            element.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                        });
+                    });
+                }
+            };
+        }
+    </script>
 </head>
 
 <body class="antialiased selection:bg-[#354a59] selection:text-white"
@@ -573,128 +696,6 @@
 
     {{-- AOS Script & Main Controller --}}
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-    <script>
-        function sundaBlueController() {
-            return {
-                opened: false,
-
-                init() {
-                    this.spawnParticles();
-                },
-
-                openInvitation() {
-                    this.opened = true;
-                    window.dispatchEvent(new CustomEvent('start-audio'));
-
-                    setTimeout(() => {
-                        AOS.init({
-                            duration: 900,
-                            once: true,
-                            easing: 'ease-out-cubic',
-                            offset: 40,
-                        });
-                        AOS.refresh();
-                        this.initParallax3D();
-                        this.initMouseTilt();
-                    }, 350);
-                },
-
-                spawnParticles() {
-                    const container = document.getElementById('sunda-particles-container');
-                    if (!container) return;
-
-                    const symbols = ['🌸', '✨', '🤍', '💫', '🌿', '✨'];
-                    const count = window.innerWidth < 768 ? 14 : 24;
-
-                    for (let i = 0; i < count; i++) {
-                        const el = document.createElement('div');
-                        el.className = 'sunda-particle';
-                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                        el.style.left = (Math.random() * 96) + 'vw';
-                        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
-                        el.style.animationDuration = (Math.random() * 7 + 8) + 's';
-                        el.style.animationDelay = (Math.random() * 8) + 's';
-                        el.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))';
-                        container.appendChild(el);
-                    }
-                },
-
-                initParallax3D() {
-                    let ticking = false;
-
-                    const onScroll = () => {
-                        if (!ticking) {
-                            window.requestAnimationFrame(() => {
-                                const windowHeight = window.innerHeight;
-                                const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-
-                                // 1. 3D Card tilt on scroll
-                                document.querySelectorAll('[data-parallax-3d="card"]').forEach(card => {
-                                    const rect = card.getBoundingClientRect();
-                                    const cardCenter = rect.top + rect.height / 2;
-                                    const progress = (cardCenter - windowHeight / 2) / (windowHeight / 2);
-
-                                    if (rect.top < windowHeight + 100 && rect.bottom > -100) {
-                                        // Pitch angle between -6deg and 6deg
-                                        const rotateX = Math.max(-6, Math.min(6, -progress * 6));
-                                        const translateY = progress * -12;
-                                        const translateZ = Math.max(-20, (1 - Math.abs(progress)) * 15);
-                                        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) translateY(${translateY.toFixed(2)}px) translateZ(${translateZ.toFixed(2)}px)`;
-                                    }
-                                });
-
-                                // 2. 3D Cloud & ornament parallax on scroll
-                                document.querySelectorAll('[data-parallax-3d="cloud"]').forEach(cloud => {
-                                    const speed = parseFloat(cloud.getAttribute('data-parallax-speed') || '0.15');
-                                    const rect = cloud.getBoundingClientRect();
-                                    const progress = (rect.top - windowHeight / 2) / (windowHeight / 2);
-                                    const translateY = progress * (speed * 80);
-                                    const rotateZ = progress * 3;
-                                    cloud.style.transform = `translateY(${translateY.toFixed(2)}px) rotate(${rotateZ.toFixed(2)}deg)`;
-                                });
-
-                                // 3. Megamendung background texture parallax
-                                document.querySelectorAll('[data-parallax-depth]').forEach(bg => {
-                                    const depth = parseFloat(bg.getAttribute('data-parallax-depth') || '0.1');
-                                    bg.style.transform = `translateY(${(scrollY * depth).toFixed(2)}px)`;
-                                });
-
-                                ticking = false;
-                            });
-                            ticking = true;
-                        }
-                    };
-
-                    window.addEventListener('scroll', onScroll, { passive: true });
-                    onScroll();
-                },
-
-                initMouseTilt() {
-                    // 3D Mouse Tilt for desktop devices
-                    if (window.innerWidth < 1024) return;
-
-                    document.querySelectorAll('[data-tilt-3d]').forEach(element => {
-                        element.addEventListener('mousemove', (e) => {
-                            const rect = element.getBoundingClientRect();
-                            const x = e.clientX - rect.left;
-                            const y = e.clientY - rect.top;
-                            const centerX = rect.width / 2;
-                            const centerY = rect.height / 2;
-                            const rotateX = ((y - centerY) / centerY) * -8;
-                            const rotateY = ((x - centerX) / centerX) * 8;
-
-                            element.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
-                        });
-
-                        element.addEventListener('mouseleave', () => {
-                            element.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
-                        });
-                    });
-                }
-            };
-        }
-    </script>
-
     @stack('scripts')
 </body>
 </html>
