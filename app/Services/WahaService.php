@@ -20,7 +20,7 @@ class WahaService
     /**
      * Build HTTP client with base configuration.
      */
-    protected function client()
+    protected function client(int $timeout = 25)
     {
         $headers = [
             'Accept' => 'application/json',
@@ -31,7 +31,7 @@ class WahaService
             $headers['X-Api-Key'] = $this->apiKey;
         }
 
-        return Http::withHeaders($headers)->timeout(10);
+        return Http::withHeaders($headers)->timeout($timeout);
     }
 
     /**
@@ -309,7 +309,7 @@ class WahaService
         $chatId = "{$cleanPhone}@c.us";
 
         try {
-            $response = $this->client()->post("{$this->baseUrl}/api/sendText", [
+            $response = $this->client(50)->post("{$this->baseUrl}/api/sendText", [
                 'session' => $sessionName,
                 'chatId' => $chatId,
                 'text' => $message,

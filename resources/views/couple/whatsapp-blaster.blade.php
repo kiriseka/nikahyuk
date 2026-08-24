@@ -936,15 +936,16 @@ function whatsappBlasterApp() {
                             if (unsentEl && data.total_unsent !== undefined) unsentEl.textContent = data.total_unsent;
                         } else {
                             this.autoFailedCount++;
-                            this.addLog(`✕ Gagal mengirim ke ${guest.name}: ${data.message || data.error}`, 'error');
+                            this.addLog(`✕ Gagal mengirim ke ${guest.name}: ${data.message || data.error || 'Respons tidak valid'}`, 'error');
                         }
                     } else {
+                        const errData = await res.json().catch(() => null);
                         this.autoFailedCount++;
-                        this.addLog(`✕ Gagal mengirim ke ${guest.name} (HTTP Error)`, 'error');
+                        this.addLog(`✕ Gagal mengirim ke ${guest.name}: ${errData?.message || errData?.error || 'Server Timeout / Error'}`, 'error');
                     }
                 } catch (err) {
                     this.autoFailedCount++;
-                    this.addLog(`✕ Gagal koneksi saat mengirim ke ${guest.name}`, 'error');
+                    this.addLog(`✕ Gagal koneksi saat mengirim ke ${guest.name}: ${err.message || 'Network timeout'}`, 'error');
                 }
 
                 this.autoProcessedCount++;
