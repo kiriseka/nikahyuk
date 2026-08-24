@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Storage;
     'venue_lat',
     'venue_lng',
     'story',
+    'story_mode',
     'quote_arabic',
     'quote_content',
     'quote_source',
@@ -695,6 +696,25 @@ class Couple extends Model
         }
 
         return max(0, $limit - $this->loveStories()->count());
+    }
+
+    public function isTimelineStory(): bool
+    {
+        return ($this->story_mode ?? 'timeline') === 'timeline';
+    }
+
+    public function isNarrativeStory(): bool
+    {
+        return ($this->story_mode ?? 'timeline') === 'narrative';
+    }
+
+    public function hasLoveStoryContent(): bool
+    {
+        if ($this->isNarrativeStory()) {
+            return ! empty(trim((string) $this->story));
+        }
+
+        return $this->loveStories->isNotEmpty() || ! empty(trim((string) $this->story));
     }
 
     public function canUseCustomMusic(): bool

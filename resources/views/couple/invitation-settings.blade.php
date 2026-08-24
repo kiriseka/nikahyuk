@@ -24,32 +24,6 @@
     </div>
 </div>
 
-{{-- 1. Assigned Template Notice (Admin Managed) --}}
-<div class="bg-gradient-to-r from-stone-900 to-stone-800 text-white rounded-2xl p-5 sm:p-6 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-start gap-4">
-        <div class="p-3 bg-white/10 rounded-xl shrink-0 text-amber-300">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
-            </svg>
-        </div>
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Tema Desain Aktif</span>
-                <span class="px-2 py-0.5 text-[10px] font-semibold bg-white/15 rounded-full text-stone-200">Dikelola Admin</span>
-            </div>
-            <h2 class="text-xl font-light text-white mt-1" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
-                {{ $couple->template?->name ?? 'Default Elegant' }}
-            </h2>
-            <p class="text-xs text-stone-300 mt-1 max-w-xl">
-                {{ $couple->template?->description ?? 'Tema undangan visual terpilih untuk pernikahan Anda.' }}
-            </p>
-        </div>
-    </div>
-    <div class="text-xs text-stone-400 sm:text-right bg-white/5 sm:bg-transparent p-3 sm:p-0 rounded-xl">
-        <p class="text-[11px] text-stone-300">Ingin mengganti gaya desain tema?</p>
-        <p class="text-[11px] text-amber-200/80 mt-0.5">Silakan hubungi Admin NikahYuk.</p>
-    </div>
-</div>
 
 @if ($errors->any())
 <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-2xl text-xs space-y-1">
@@ -776,38 +750,21 @@
                            value="{{ old('section_titles.'.$key, $title) }}"
                            placeholder="{{ $section['title'] }}"
                            class="w-full text-xs bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 focus:border-stone-900 focus:outline-none">
+                    @if($key === 'story')
+                        <div class="mt-2 pt-2 border-t border-stone-200/40 flex items-center justify-between">
+                            <span class="text-[10px] text-stone-400">Kelola teks/babak:</span>
+                            <a href="{{ route('couple.love-story.index', $couple) }}"
+                               class="text-[11px] font-semibold text-amber-700 hover:text-amber-900 flex items-center gap-1">
+                                <span>Kisah Cinta &amp; Timeline</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
             @endforeach
         </div>
     </div>
-
-    {{-- 5. Love Story Editor (Shown only if allowed by Admin) --}}
-    @if($couple->isSectionAllowed('story'))
-    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/80 shadow-xs" id="story-section">
-        <div class="mb-4">
-            <h2 class="text-base font-semibold text-stone-900">Cerita Cinta (Love Story)</h2>
-            <p class="text-xs text-stone-500 mt-0.5">
-                Tuliskan kisah awal perjumpaan, momen berkesan, hingga keputusan untuk melangkah ke pelaminan.
-            </p>
-        </div>
-
-        <div x-data="{ count: {{ strlen($couple->story ?? '') }} }">
-            <textarea name="story" rows="6"
-                      x-on:input="count = $event.target.value.length"
-                      placeholder="Contoh: Pertemuan pertama kami berawal di tahun 2020 saat menghadiri sebuah seminar... Seiring berjalannya waktu, kami menyadari bahwa kami saling melengkapi..."
-                      class="w-full text-xs sm:text-sm text-stone-800 bg-stone-50/50 border border-stone-200 rounded-xl p-4 focus:bg-white focus:border-stone-900 focus:outline-none transition-colors leading-relaxed">{{ old('story', $couple->story) }}</textarea>
-
-            <div class="flex items-center justify-between text-[11px] text-stone-400 mt-1.5 px-1">
-                <span>💡 Bagian ini hanya muncul di undangan jika diaktifkan pada opsi modul di atas dan teks tidak kosong.</span>
-                <span><span x-text="count"></span> / 5000 karakter</span>
-            </div>
-            @error('story')
-                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-            @enderror
-        </div>
-    </div>
-    @endif
 
     {{-- 6. Background Music --}}
     @if($couple->isSectionAllowed('music'))

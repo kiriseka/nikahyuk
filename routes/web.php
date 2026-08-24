@@ -245,6 +245,8 @@ Route::prefix('{couple:slug}')
         // Interactive Love Story & Milestones Timeline
         Route::get('love-story', [LoveStoryController::class, 'index'])->name('love-story.index');
         Route::post('love-story', [LoveStoryController::class, 'store'])->name('love-story.store');
+        Route::put('love-story/narrative', [LoveStoryController::class, 'updateNarrative'])->name('love-story.narrative.update');
+        Route::post('love-story/switch-mode', [LoveStoryController::class, 'switchMode'])->name('love-story.switch-mode');
         Route::put('love-story/{loveStory}', [LoveStoryController::class, 'update'])->name('love-story.update');
         Route::delete('love-story/{loveStory}', [LoveStoryController::class, 'destroy'])->name('love-story.destroy');
         Route::post('love-story/reorder', [LoveStoryController::class, 'reorder'])->name('love-story.reorder');

@@ -32,7 +32,6 @@ class InvitationSettingsTest extends TestCase
         $response->assertSee('Mempelai Pria (Groom)');
         $response->assertSee('Nama Orang Tua / Keterangan Keluarga');
         $response->assertSee('Akun Instagram');
-        $response->assertSee('Elegant');
     }
 
     public function test_couple_can_update_profile_parents_instagram_and_photos(): void
@@ -44,6 +43,7 @@ class InvitationSettingsTest extends TestCase
         $couple = Couple::factory()->create([
             'user_id' => $user->id,
             'template_id' => $template->id,
+            'story' => 'Ini adalah kisah cinta kami yang sangat indah.',
         ]);
 
         $brideFile = UploadedFile::fake()->image('bride.jpg', 600, 800);

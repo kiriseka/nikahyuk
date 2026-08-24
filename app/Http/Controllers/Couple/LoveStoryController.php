@@ -137,4 +137,41 @@ class LoveStoryController extends Controller
         return redirect()->route('couple.love-story.index', $couple)
             ->with('success', 'Urutan cerita cinta berhasil diperbarui.');
     }
+
+    /**
+     * Update single paragraph narrative story.
+     */
+    public function updateNarrative(Request $request, Couple $couple): RedirectResponse
+    {
+        $validated = $request->validate([
+            'story' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $couple->update([
+            'story' => $validated['story'] ?? null,
+            'story_mode' => 'narrative',
+        ]);
+
+        return redirect()->route('couple.love-story.index', $couple)
+            ->with('success', 'Cerita narasi singkat berhasil disimpan.');
+    }
+
+    /**
+     * Switch love story display format mode (timeline vs narrative).
+     */
+    public function switchMode(Request $request, Couple $couple): RedirectResponse
+    {
+        $validated = $request->validate([
+            'story_mode' => ['required', 'in:timeline,narrative'],
+        ]);
+
+        $couple->update([
+            'story_mode' => $validated['story_mode'],
+        ]);
+
+        $modeLabel = $validated['story_mode'] === 'timeline' ? 'Linimasa Interaktif (Timeline Babak)' : 'Cerita Singkat (Narasi 1 Paragraf)';
+
+        return redirect()->route('couple.love-story.index', $couple)
+            ->with('success', "Format tampilan cerita cinta diubah ke {$modeLabel}.");
+    }
 }
