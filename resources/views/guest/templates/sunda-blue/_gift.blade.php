@@ -10,6 +10,18 @@
              }
          }">
 
+    {{-- Background Megamendung Clouds for 3D Depth --}}
+    <div class="absolute top-8 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+    <div class="absolute top-12 -right-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-right">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
@@ -18,7 +30,7 @@
             Tanda Kasih
         </p>
         <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-4 drop-shadow-md"
-            data-aos="fade-up" data-aos-delay="100">
+           data-aos="fade-up" data-aos-delay="100">
             {{ $couple->getSectionTitle('gift', 'Hadiah & Tanda Kasih') }}
         </h2>
         <p class="font-content text-xs sm:text-sm text-white/90 max-w-md mx-auto mb-10 leading-relaxed"
@@ -26,14 +38,26 @@
             Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui pilihan berikut:
         </p>
 
-        {{-- Gift Cards List with 3D Scroll Parallax & AOS --}}
-        <div class="space-y-5">
-            @foreach($couple->giftAccounts as $index => $account)
-            <div data-parallax-3d="card"
-                 data-tilt-3d
-                 data-aos="fade-up"
-                 data-aos-delay="{{ 200 + ($index * 100) }}"
-                 class="parallax-3d-card p-6 sm:p-7 rounded-[28px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative text-left group hover:shadow-[0_20px_45px_rgba(34,50,61,0.45)] transition-all">
+        {{-- Gift Cards Wrapper with 3D Overlapping Layers --}}
+        <div class="relative">
+            {{-- Floral Stem Behind Left --}}
+            <img src="{{ asset('assets/templates/sunda-blue/flower_pink_stem.png') }}" 
+                 alt="Flower Stem" 
+                 class="absolute -top-16 -left-6 sm:-left-10 w-20 sm:w-28 pointer-events-none z-0 opacity-90 animation-stem-sway-left filter drop-shadow-md">
+            
+            {{-- Floral Stem Behind Right --}}
+            <img src="{{ asset('assets/templates/sunda-blue/flower_pink_stem.png') }}" 
+                 alt="Flower Stem" 
+                 class="absolute -top-16 -right-6 sm:-right-10 w-20 sm:w-28 pointer-events-none z-0 opacity-90 animation-stem-sway-right filter drop-shadow-md">
+
+            {{-- Gift Cards List with 3D Scroll Parallax & AOS --}}
+            <div class="space-y-5 relative z-10">
+                @foreach($couple->giftAccounts as $index => $account)
+                <div data-parallax-3d="card"
+                     data-tilt-3d
+                     data-aos="fade-up"
+                     data-aos-delay="{{ 200 + ($index * 100) }}"
+                     class="parallax-3d-card p-6 sm:p-7 rounded-[28px] bg-[#fbf7f4] text-[#37474f] shadow-2xl border-2 border-[#d4af37]/40 relative text-left group hover:shadow-[0_20px_45px_rgba(34,50,61,0.45)] transition-all">
                 
                 {{-- 1. QRIS CARD --}}
                 @if($account->isQris())
@@ -151,5 +175,14 @@
             </div>
             @endforeach
         </div>
+
+        {{-- 3D Foreground Overlapping Botanical Bushes at Bottom Corners --}}
+        <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+             alt="Botanical Bush" 
+             class="absolute -bottom-8 -left-6 sm:-left-10 w-32 sm:w-44 pointer-events-none z-20 opacity-95 animation-flora-sway-left filter drop-shadow-2xl">
+        <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+             alt="Botanical Bush" 
+             class="absolute -bottom-8 -right-6 sm:-right-10 w-32 sm:w-44 pointer-events-none z-20 opacity-95 animation-flora-sway-right filter drop-shadow-2xl">
     </div>
+</div>
 </section>

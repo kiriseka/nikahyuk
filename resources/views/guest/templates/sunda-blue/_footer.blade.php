@@ -10,6 +10,25 @@
     <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-10 opacity-70 bg-repeat-x bg-bottom"
          style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/7E9r8DQIacHcVcxCCs2Lo3/62f3197fb320a270fa750e0238505cd1/rmputblu.png'); background-size: contain;"></div>
 
+    {{-- Megamendung Clouds Sways --}}
+    <div class="absolute top-6 -left-10 w-44 sm:w-60 pointer-events-none z-0 opacity-75 animation-megamendung-left">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+    <div class="absolute top-10 -right-10 w-44 sm:w-60 pointer-events-none z-0 opacity-75 animation-megamendung-right">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+
+    {{-- Royal Blue Peacock (Merak Sunda) Perched --}}
+    <div class="relative z-10 flex justify-center mb-6" data-aos="zoom-in" data-aos-duration="1000">
+        <img src="{{ asset('assets/templates/sunda-blue/peacock_sunda.png') }}" 
+             alt="Burung Merak Sunda" 
+             class="w-48 sm:w-60 object-contain animation-peacock-breathing filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)]">
+    </div>
+
     <div class="relative z-10 max-w-lg mx-auto">
         
         {{-- Siger Sunda Crest with AOS --}}
@@ -33,7 +52,7 @@
         </p>
 
         <h3 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] drop-shadow-md mb-1"
-            data-aos="fade-up" data-aos-delay="300">
+           data-aos="fade-up" data-aos-delay="300">
             {{ $couple->bride_name }}
         </h3>
         <div class="flex items-center justify-center gap-3 my-1"
@@ -43,7 +62,7 @@
             <span class="h-px w-8 bg-[#d4af37]/60"></span>
         </div>
         <h3 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] drop-shadow-md mb-3"
-            data-aos="fade-up" data-aos-delay="400">
+           data-aos="fade-up" data-aos-delay="400">
             {{ $couple->groom_name }}
         </h3>
 
@@ -51,6 +70,16 @@
            data-aos="fade-up" data-aos-delay="450">
             Beserta Keluarga Besar Kedua Mempelai
         </p>
+    </div>
+
+    {{-- Foreground Botanical Bushes at Base --}}
+    <div class="absolute bottom-0 left-0 right-0 pointer-events-none z-20 overflow-hidden flex justify-between items-end">
+        <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+             alt="Botanical Bush" 
+             class="w-36 sm:w-52 -mb-6 -ml-8 animation-flora-sway-left filter drop-shadow-2xl opacity-90">
+        <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+             alt="Botanical Bush" 
+             class="w-36 sm:w-52 -mb-6 -mr-8 animation-flora-sway-right filter drop-shadow-2xl opacity-90">
     </div>
 </section>
 

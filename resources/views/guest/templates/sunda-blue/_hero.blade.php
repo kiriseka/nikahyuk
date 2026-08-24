@@ -6,19 +6,17 @@
          style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/7E9r8DQIacHcVcxCCs2Lo3/62f3197fb320a270fa750e0238505cd1/rmputblu.png'); background-size: contain;"></div>
 
     {{-- Megamendung Clouds Sways with 3D Parallax --}}
-    <div class="absolute top-8 -left-10 w-44 pointer-events-none z-0 opacity-70 animation-megamendung-left"
+    <div class="absolute top-6 -left-12 sm:-left-6 w-40 sm:w-56 pointer-events-none z-0 opacity-80 animation-megamendung-left"
          data-parallax-3d="cloud" data-parallax-speed="0.2">
-        <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full filter drop-shadow-md">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.7"/>
-            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f5e6a3" opacity="0.45"/>
-        </svg>
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
     </div>
-    <div class="absolute top-12 -right-10 w-44 pointer-events-none z-0 opacity-70 animation-megamendung-right transform scale-x-[-1]"
+    <div class="absolute top-10 -right-12 sm:-right-6 w-40 sm:w-56 pointer-events-none z-0 opacity-80 animation-megamendung-right"
          data-parallax-3d="cloud" data-parallax-speed="-0.2">
-        <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full filter drop-shadow-md">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.7"/>
-            <path d="M25,75 Q45,45 70,62 Q95,30 130,55 Q160,40 175,72 C150,90 50,90 25,75 Z" fill="#f5e6a3" opacity="0.45"/>
-        </svg>
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
     </div>
 
     <div class="relative z-10 max-w-lg mx-auto">

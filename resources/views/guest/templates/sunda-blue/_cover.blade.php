@@ -24,30 +24,22 @@
     </div>
 
     {{-- Gebyok Arch Header Decoration --}}
-    <div class="absolute top-0 left-0 right-0 h-44 pointer-events-none z-10 flex justify-center">
-        <svg class="w-full max-w-xl h-32 opacity-80 filter drop-shadow-md" viewBox="0 0 500 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,0 L500,0 L500,65 C400,110 350,125 250,125 C150,125 100,110 0,65 Z" fill="#22323d" opacity="0.75"/>
-            <path d="M0,0 L500,0 L500,45 C380,85 330,95 250,95 C170,95 120,85 0,45 Z" fill="#354a59" opacity="0.85"/>
-            <circle cx="250" cy="55" r="30" fill="#d4af37" opacity="0.15"/>
-            <path d="M220,55 Q250,25 280,55 Q250,85 220,55" stroke="#f5e6a3" stroke-width="2" fill="none" opacity="0.8"/>
-            <circle cx="250" cy="55" r="5" fill="#f5e6a3" opacity="0.9"/>
-        </svg>
+    <div class="absolute top-0 left-0 right-0 h-36 sm:h-44 pointer-events-none z-10 flex justify-center items-start overflow-hidden">
+        <img src="{{ asset('assets/templates/sunda-blue/gebyok_arch.png') }}" 
+             alt="Gebyok Sunda" 
+             class="w-full max-w-2xl object-contain -mt-4 opacity-90 filter drop-shadow-2xl">
     </div>
 
     {{-- Megamendung Clouds (Left & Right Sways) --}}
-    <div class="absolute top-1/3 -left-10 w-48 sm:w-56 pointer-events-none z-10 opacity-75 animation-megamendung-left">
-        <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full filter drop-shadow-md">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.7"/>
-            <path d="M20,75 Q42,42 70,60 Q98,28 132,54 Q162,38 178,72 C150,90 48,90 20,75 Z" fill="#526f84" opacity="0.6"/>
-            <path d="M30,70 Q50,46 76,62 Q102,36 132,58 Q158,45 168,72 C142,85 54,85 30,70 Z" fill="#f5e6a3" opacity="0.45"/>
-        </svg>
+    <div class="absolute top-1/3 -left-12 sm:-left-8 w-44 sm:w-60 pointer-events-none z-10 opacity-85 animation-megamendung-left">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-xl">
     </div>
-    <div class="absolute top-1/3 -right-10 w-48 sm:w-56 pointer-events-none z-10 opacity-75 animation-megamendung-right transform scale-x-[-1]">
-        <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full filter drop-shadow-md">
-            <path d="M10,80 Q30,40 60,60 Q90,20 130,50 Q170,30 190,70 C160,95 40,95 10,80 Z" fill="#22323d" opacity="0.7"/>
-            <path d="M20,75 Q42,42 70,60 Q98,28 132,54 Q162,38 178,72 C150,90 48,90 20,75 Z" fill="#526f84" opacity="0.6"/>
-            <path d="M30,70 Q50,46 76,62 Q102,36 132,58 Q158,45 168,72 C142,85 54,85 30,70 Z" fill="#f5e6a3" opacity="0.45"/>
-        </svg>
+    <div class="absolute top-1/3 -right-12 sm:-right-8 w-44 sm:w-60 pointer-events-none z-10 opacity-85 animation-megamendung-right">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-xl">
     </div>
 
     {{-- Central Arched Royal Card with 3D Mouse Tilt & Glow --}}
@@ -131,7 +123,30 @@
         </div>
     </div>
 
-    {{-- Bottom Floral Grass Base Decoration --}}
-    <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-10 opacity-80 bg-repeat-x bg-bottom"
+    {{-- 3D Foreground Layered Botanical Bushes & Flowers --}}
+    <div class="absolute bottom-0 left-0 right-0 pointer-events-none z-30 overflow-hidden flex justify-between items-end">
+        {{-- Left Bush & Flower Stem --}}
+        <div class="relative flex items-end -mb-4 -ml-6 sm:-ml-4">
+            <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+                 alt="Botanical Bush" 
+                 class="w-36 sm:w-52 object-contain animation-flora-sway-left filter drop-shadow-2xl opacity-95">
+            <img src="{{ asset('assets/templates/sunda-blue/flower_pink_stem.png') }}" 
+                 alt="Flower Stem" 
+                 class="absolute -top-16 left-16 sm:left-24 w-16 sm:w-24 object-contain animation-stem-sway-left filter drop-shadow-xl opacity-90">
+        </div>
+
+        {{-- Right Bush & Flower Stem --}}
+        <div class="relative flex items-end -mb-4 -mr-6 sm:-mr-4">
+            <img src="{{ asset('assets/templates/sunda-blue/flower_pink_stem.png') }}" 
+                 alt="Flower Stem" 
+                 class="absolute -top-16 right-16 sm:right-24 w-16 sm:w-24 object-contain animation-stem-sway-right filter drop-shadow-xl opacity-90">
+            <img src="{{ asset('assets/templates/sunda-blue/bush_white_rose.png') }}" 
+                 alt="Botanical Bush" 
+                 class="w-36 sm:w-52 object-contain animation-flora-sway-right filter drop-shadow-2xl opacity-95">
+        </div>
+    </div>
+
+    {{-- Bottom Floral Grass Base Divider --}}
+    <div class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none z-10 opacity-75 bg-repeat-x bg-bottom"
          style="background-image: url('https://images.ctfassets.net/q40z6pfqje6o/7E9r8DQIacHcVcxCCs2Lo3/62f3197fb320a270fa750e0238505cd1/rmputblu.png'); background-size: contain;"></div>
 </div>
