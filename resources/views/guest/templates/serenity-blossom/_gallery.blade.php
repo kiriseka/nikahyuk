@@ -79,7 +79,7 @@
          @keydown.escape.window="closeLightbox()"
          @keydown.right.window="next()"
          @keydown.left.window="prev()"
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
          style="display: none;">
         
         {{-- Close Button --}}

@@ -139,29 +139,36 @@
             animation: flowerSwayRight 5.5s ease-in-out infinite;
         }
 
-        /* Falling Blossom Petals & Sparkles */
+        /* Falling Blossom Petals & Hearts (Pink Blossom, Blue Blossom, White Heart) */
         .blossom-particle {
             position: fixed;
             top: -30px;
-            z-index: 55;
+            z-index: 20;
             pointer-events: none;
             user-select: none;
             animation: floatBlossom linear infinite;
             will-change: transform, opacity;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .blossom-particle svg {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
         }
 
         @keyframes floatBlossom {
             0% {
                 transform: translateY(-5vh) translateX(0) rotate(0deg);
-                opacity: 0.9;
+                opacity: 0.75;
             }
             50% {
-                transform: translateY(50vh) translateX(25px) rotate(180deg);
-                opacity: 0.7;
+                transform: translateY(50vh) translateX(15px) rotate(160deg);
+                opacity: 0.6;
             }
             100% {
-                transform: translateY(110vh) translateX(-20px) rotate(360deg);
-                opacity: 0.1;
+                transform: translateY(110vh) translateX(-12px) rotate(320deg);
+                opacity: 0.08;
             }
         }
     </style>
@@ -229,17 +236,34 @@
                     const container = document.getElementById('blossom-particles-container');
                     if (!container || container.children.length > 0) return;
 
-                    const symbols = ['🌸', '✨', '🦋', '🌸', '🍃', '🤍'];
-                    const count = window.innerWidth < 640 ? 14 : 24;
+                    const pinkFlowerSvg = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12 C12 6, 7 3, 4 7 C1 11, 7 12, 12 12 Z" fill="#f48fb1"/><path d="M12 12 C17 12, 21 7, 17 4 C13 1, 12 7, 12 12 Z" fill="#f06292"/><path d="M12 12 C12 17, 17 21, 20 17 C23 13, 17 12, 12 12 Z" fill="#f48fb1"/><path d="M12 12 C7 12, 3 17, 7 20 C11 23, 12 17, 12 12 Z" fill="#f8bbd0"/><path d="M12 12 C7 7, 3 12, 4 16 C5 20, 10 16, 12 12 Z" fill="#f48fb1"/><circle cx="12" cy="12" r="2.6" fill="#ffd54f"/></svg>`;
+
+                    const blueFlowerSvg = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12 C12 6, 7 3, 4 7 C1 11, 7 12, 12 12 Z" fill="#64b5f6"/><path d="M12 12 C17 12, 21 7, 17 4 C13 1, 12 7, 12 12 Z" fill="#42a5f5"/><path d="M12 12 C12 17, 17 21, 20 17 C23 13, 17 12, 12 12 Z" fill="#64b5f6"/><path d="M12 12 C7 12, 3 17, 7 20 C11 23, 12 17, 12 12 Z" fill="#90caf9"/><path d="M12 12 C7 7, 3 12, 4 16 C5 20, 10 16, 12 12 Z" fill="#64b5f6"/><circle cx="12" cy="12" r="2.6" fill="#ffd54f"/></svg>`;
+
+                    const whiteHeartSvg = `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ffffff" stroke="#f8bbd0" stroke-width="1"/></svg>`;
+
+                    const items = [
+                        pinkFlowerSvg,
+                        blueFlowerSvg,
+                        whiteHeartSvg,
+                        pinkFlowerSvg,
+                        blueFlowerSvg,
+                        whiteHeartSvg
+                    ];
+
+                    // Subtle, non-distracting ambient count
+                    const count = window.innerWidth < 640 ? 5 : 8;
 
                     for (let i = 0; i < count; i++) {
                         const el = document.createElement('div');
                         el.className = 'blossom-particle';
-                        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                        el.style.left = (Math.random() * 95) + 'vw';
-                        el.style.fontSize = (Math.random() * 10 + 14) + 'px';
-                        el.style.animationDuration = (Math.random() * 6 + 7) + 's';
-                        el.style.animationDelay = (Math.random() * 8) + 's';
+                        el.innerHTML = items[Math.floor(Math.random() * items.length)];
+                        el.style.left = (Math.random() * 92 + 3) + 'vw';
+                        const size = Math.floor(Math.random() * 6 + 15);
+                        el.style.width = size + 'px';
+                        el.style.height = size + 'px';
+                        el.style.animationDuration = (Math.random() * 8 + 12) + 's';
+                        el.style.animationDelay = (Math.random() * 10) + 's';
                         container.appendChild(el);
                     }
                 }
@@ -314,8 +338,8 @@
       :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
       class="antialiased selection:bg-pink-100 selection:text-pink-900">
 
-    {{-- Ambient Falling Blossom & Sparkle Particles Container --}}
-    <div id="blossom-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 55;"></div>
+    {{-- Ambient Falling Blossom & Hearts Particles Container (Beneath Modals) --}}
+    <div id="blossom-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 20;"></div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
