@@ -12,6 +12,27 @@
     <style>
         [x-cloak] { display: none !important; }
     </style>
+    <script data-cfasync="false">
+        window.toggleAdminSidebar = function(open) {
+            try {
+                const body = document.querySelector('body[x-data]');
+                if (body && body._x_dataStack && body._x_dataStack[0]) {
+                    body._x_dataStack[0].sidebarOpen = (open !== undefined ? open : !body._x_dataStack[0].sidebarOpen);
+                    return;
+                }
+            } catch(e) {}
+            const drawer = document.getElementById('admin-mobile-drawer');
+            if (drawer) {
+                if (open) {
+                    drawer.classList.remove('hidden');
+                    drawer.style.display = 'block';
+                } else {
+                    drawer.classList.add('hidden');
+                    drawer.style.display = 'none';
+                }
+            }
+        };
+    </script>
 </head>
 <body class="h-full text-stone-800 antialiased selection:bg-amber-600 selection:text-white"
       style="font-family: 'Instrument Sans', sans-serif;"
@@ -131,7 +152,8 @@
     </aside>
 
     {{-- 2. Mobile Drawer Slide-over (Only rendered when sidebarOpen is true on mobile) --}}
-    <div x-show="sidebarOpen"
+    <div id="admin-mobile-drawer"
+         x-show="sidebarOpen"
          x-cloak
          class="fixed inset-0 z-50 md:hidden"
          role="dialog"
@@ -147,6 +169,7 @@
              x-transition:leave-end="opacity-0"
              class="fixed inset-0 bg-stone-950/75 backdrop-blur-xs"
              @click="sidebarOpen = false"
+             onclick="typeof toggleAdminSidebar === 'function' && toggleAdminSidebar(false)"
              aria-hidden="true"></div>
 
         {{-- Slide-over Panel --}}
@@ -178,6 +201,7 @@
 
                 <button type="button"
                         @click="sidebarOpen = false"
+                        onclick="typeof toggleAdminSidebar === 'function' && toggleAdminSidebar(false)"
                         class="text-stone-400 hover:text-white p-2 rounded-xl hover:bg-stone-800 transition-colors cursor-pointer"
                         aria-label="Tutup Menu">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -290,8 +314,9 @@
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-xs">
             <div class="flex items-center gap-2.5 sm:gap-3">
                 <button @click="sidebarOpen = true"
+                        onclick="typeof toggleAdminSidebar === 'function' && toggleAdminSidebar(true)"
                         type="button"
-                        class="md:hidden text-stone-600 hover:text-stone-900 p-1.5 rounded-lg hover:bg-stone-100 transition-colors"
+                        class="md:hidden text-stone-600 hover:text-stone-900 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
                         aria-label="Buka Navigasi">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -378,6 +403,7 @@
         </a>
 
         <button @click="sidebarOpen = true"
+                onclick="typeof toggleAdminSidebar === 'function' && toggleAdminSidebar(true)"
                 type="button"
                 class="flex flex-col items-center gap-1 py-1 px-2 rounded-lg text-[10px] font-medium text-stone-400 hover:text-amber-400 transition-colors cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -390,6 +416,8 @@
 
 @include('components.toast')
 
-@livewireScripts
+<div data-cfasync="false">
+    @livewireScripts
+</div>
 </body>
 </html>

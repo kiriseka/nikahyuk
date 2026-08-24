@@ -12,6 +12,27 @@
     <style>
         [x-cloak] { display: none !important; }
     </style>
+    <script data-cfasync="false">
+        window.toggleCoupleSidebar = function(open) {
+            try {
+                const body = document.querySelector('body[x-data]');
+                if (body && body._x_dataStack && body._x_dataStack[0]) {
+                    body._x_dataStack[0].mobileMenuOpen = (open !== undefined ? open : !body._x_dataStack[0].mobileMenuOpen);
+                    return;
+                }
+            } catch(e) {}
+            const drawer = document.getElementById('couple-mobile-drawer');
+            if (drawer) {
+                if (open) {
+                    drawer.classList.remove('hidden');
+                    drawer.style.display = 'block';
+                } else {
+                    drawer.classList.add('hidden');
+                    drawer.style.display = 'none';
+                }
+            }
+        };
+    </script>
 </head>
 <body class="h-full text-stone-800 antialiased selection:bg-stone-800 selection:text-white"
       style="font-family: 'Instrument Sans', sans-serif;"
@@ -155,7 +176,8 @@
         </aside>
 
         {{-- Mobile Drawer Slide-over --}}
-        <div x-show="mobileMenuOpen"
+        <div id="couple-mobile-drawer"
+             x-show="mobileMenuOpen"
              x-cloak
              x-transition:enter="transition-opacity ease-linear duration-200"
              x-transition:enter-start="opacity-0"
@@ -164,7 +186,8 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm md:hidden"
-             @click="mobileMenuOpen = false">
+             @click="mobileMenuOpen = false"
+             onclick="typeof toggleCoupleSidebar === 'function' && toggleCoupleSidebar(false)">
             
             <div @click.stop
                  x-show="mobileMenuOpen"
@@ -181,7 +204,11 @@
                         <span class="text-xl font-light tracking-widest text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
                             NikahYuk
                         </span>
-                        <button @click="mobileMenuOpen = false" class="p-2 text-stone-400 hover:text-stone-700 rounded-lg">
+                        <button type="button"
+                                @click="mobileMenuOpen = false"
+                                onclick="typeof toggleCoupleSidebar === 'function' && toggleCoupleSidebar(false)"
+                                class="p-2 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer"
+                                aria-label="Tutup Menu">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -328,8 +355,9 @@
         </a>
 
         <button @click="mobileMenuOpen = true"
+                onclick="typeof toggleCoupleSidebar === 'function' && toggleCoupleSidebar(true)"
                 type="button"
-                class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium text-stone-400 hover:text-stone-700">
+                class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium text-stone-400 hover:text-stone-700 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
@@ -338,7 +366,9 @@
     </nav>
 </div>
 
-@livewireScripts
+<div data-cfasync="false">
+    @livewireScripts
+</div>
 @stack('scripts')
 </body>
 </html>
