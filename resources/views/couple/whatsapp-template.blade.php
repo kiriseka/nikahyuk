@@ -3,22 +3,43 @@
 
 @section('dashboard-content')
 
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <div>
-        <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
-            Template Pesan WhatsApp
-        </h1>
-        <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Sesuaikan kata-kata pembuka, salam, dan format pesan yang dikirimkan saat membagikan undangan via WhatsApp.
-        </p>
+<div class="mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif; font-weight: 600;">
+                Template Pesan WhatsApp
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+                Sesuaikan kata-kata pembuka, salam, dan format pesan yang dikirimkan saat membagikan undangan via WhatsApp.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{{ route('couple.whatsapp-blaster.index', $couple) }}"
+               class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+                <span>🚀 Buka Broadcast Blaster</span>
+            </a>
+
+            <form method="POST" action="{{ route('couple.whatsapp.reset', $couple) }}" onsubmit="return confirm('Kembalikan template ke format standar?')">
+                @csrf
+                <button type="submit" class="px-3 py-2 bg-white border border-stone-200 text-stone-600 hover:text-stone-900 rounded-xl text-xs font-medium transition-colors">
+                    Reset ke Standar
+                </button>
+            </form>
+        </div>
     </div>
 
-    <form method="POST" action="{{ route('couple.whatsapp.reset', $couple) }}" onsubmit="return confirm('Kembalikan template ke format standar?')">
-        @csrf
-        <button type="submit" class="text-xs text-stone-500 hover:text-stone-800 underline font-medium">
-            Reset ke Standar
-        </button>
-    </form>
+    {{-- Tabs Navigation --}}
+    <div class="flex items-center gap-2 border-b border-stone-200">
+        <a href="{{ route('couple.whatsapp-blaster.index', $couple) }}"
+           class="px-4 py-2.5 text-xs font-medium text-stone-500 hover:text-stone-900 transition-colors flex items-center gap-1.5">
+            <span>🚀 Antrean Broadcast (Blaster)</span>
+        </a>
+        <a href="{{ route('couple.whatsapp.edit', $couple) }}"
+           class="px-4 py-2.5 text-xs font-bold border-b-2 border-emerald-600 text-emerald-800 flex items-center gap-1.5">
+            <span>✍️ Template Pesan WhatsApp</span>
+        </a>
+    </div>
 </div>
 
 {{-- Main Editor Card with Live Preview --}}

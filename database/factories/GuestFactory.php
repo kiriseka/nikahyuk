@@ -67,4 +67,13 @@ class GuestFactory extends Factory
             'souvenir_claimed_at' => now(),
         ]);
     }
+
+    public function whatsappSent(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'whatsapp_sent_at' => now(),
+            'whatsapp_send_status' => 'sent',
+            'whatsapp_sent_count' => 1,
+        ]);
+    }
 }

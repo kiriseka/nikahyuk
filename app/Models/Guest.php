@@ -21,6 +21,9 @@ use Illuminate\Support\Str;
     'table_number',
     'seating_table_id',
     'custom_greeting',
+    'whatsapp_sent_at',
+    'whatsapp_send_status',
+    'whatsapp_sent_count',
     'responded_at',
     'checkin_status',
     'checked_in_at',
@@ -43,9 +46,18 @@ class Guest extends Model
         'close_friends' => 'Sahabat',
     ];
 
+    public const WHATSAPP_STATUSES = [
+        'unsent' => 'Belum Dikirim',
+        'sent' => 'Terkirim',
+        'skipped' => 'Dilewati',
+        'failed' => 'Gagal',
+    ];
+
     protected function casts(): array
     {
         return [
+            'whatsapp_sent_at' => 'datetime',
+            'whatsapp_sent_count' => 'integer',
             'responded_at' => 'datetime',
             'checked_in_at' => 'datetime',
             'souvenir_claimed_at' => 'datetime',
@@ -169,5 +181,65 @@ class Guest extends Model
     public function getQrCodeDataAttribute(): string
     {
         return "NIKAHYUK:CHECKIN:{$this->couple->slug}:{$this->unique_token}";
+    }
+
+    /**
+     * Check if WhatsApp message has been marked as sent.
+     */
+    public function isWhatsappSent(): bool
+    {
+        return $this->whatsapp_send_status === 'sent' || $this->whatsapp_sent_at !== null;
+    }
+
+    /**
+     * Mark this guest's invitation as sent via WhatsApp.
+     */
+    public function markWhatsappSent(): void
+    {
+        $this->update([
+            'whatsapp_sent_at' => now(),
+            'whatsapp_send_status' => 'sent',
+            'whatsapp_sent_count' => ($this->whatsapp_sent_count ?? 0) + 1,
+        ]);
+    }
+
+    /**
+     * Reset this guest's WhatsApp status to unsent.
+     */
+    public function markWhatsappUnsent(): void
+    {
+        $this->update([
+            'whatsapp_sent_at' => null,
+            'whatsapp_send_status' => 'unsent',
+        ]);
+    }
+
+    /**
+     * Get WhatsApp status label.
+     */
+    public function getWhatsappStatusLabelAttribute(): string
+    {
+        return self::WHATSAPP_STATUSES[$this->whatsapp_send_status] ?? 'Belum Dikirim';
+    }
+
+    /**
+     * Get WhatsApp status badge Tailwind classes.
+     */
+    public function getWhatsappStatusBadgeClassAttribute(): string
+    {
+        return match ($this->whatsapp_send_status) {
+            'sent' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+            'skipped' => 'bg-amber-100 text-amber-800 border-amber-300',
+            'failed' => 'bg-rose-100 text-rose-800 border-rose-300',
+            default => 'bg-stone-100 text-stone-600 border-stone-200',
+        };
+    }
+
+    /**
+     * Formatted sent timestamp.
+     */
+    public function getWhatsappSentFormattedAttribute(): ?string
+    {
+        return $this->whatsapp_sent_at?->translatedFormat('d M Y, H:i');
     }
 }

@@ -313,6 +313,14 @@ class Couple extends Model
     }
 
     /**
+     * Get the isolated WAHA WhatsApp session name for this couple.
+     */
+    public function getWahaSessionNameAttribute(): string
+    {
+        return 'nikahyuk_couple_'.$this->id;
+    }
+
+    /**
      * Get the resolved Google Maps directions or search URL.
      */
     public function getMapsUrlAttribute(): ?string
@@ -745,6 +753,37 @@ class Couple extends Model
     public function canUseWhatsappBlaster(): bool
     {
         return (bool) $this->tierSetting()->can_whatsapp_blaster;
+    }
+
+    public function getWhatsappBlastBatchLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_whatsapp_blast_batch;
+    }
+
+    public function canBlastWhatsappBatch(int $count = 1): bool
+    {
+        if (! $this->canUseWhatsappBlaster()) {
+            return false;
+        }
+
+        $limit = $this->whatsapp_blast_batch_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return $count <= $limit;
+    }
+
+    public function totalGuestsWhatsappSent(): int
+    {
+        return $this->guests()->where('whatsapp_send_status', 'sent')->orWhereNotNull('whatsapp_sent_at')->where('couple_id', $this->id)->count();
+    }
+
+    public function totalGuestsWhatsappUnsent(): int
+    {
+        return $this->guests()->where(function ($q) {
+            $q->where('whatsapp_send_status', 'unsent')->orWhereNull('whatsapp_send_status');
+        })->whereNull('whatsapp_sent_at')->where('couple_id', $this->id)->count();
     }
 
     public function canRemoveWatermark(): bool

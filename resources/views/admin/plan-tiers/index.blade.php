@@ -146,6 +146,11 @@
                                 <input type="number" name="max_bulk_download_photos" value="{{ old('max_bulk_download_photos', $tier->max_bulk_download_photos) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. WA Blast/Sesi</label>
+                                <input type="number" name="max_whatsapp_blast_batch" value="{{ old('max_whatsapp_blast_batch', $tier->max_whatsapp_blast_batch) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
                         </div>
                     </div>
 

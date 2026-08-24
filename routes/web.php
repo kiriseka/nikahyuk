@@ -23,6 +23,7 @@ use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
 use App\Http\Controllers\Couple\WeddingArchiveController;
+use App\Http\Controllers\Couple\WhatsappBlasterController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\GiftRegistryClaimController;
@@ -232,7 +233,15 @@ Route::prefix('{couple:slug}')
         Route::delete('love-story/{loveStory}', [LoveStoryController::class, 'destroy'])->name('love-story.destroy');
         Route::post('love-story/reorder', [LoveStoryController::class, 'reorder'])->name('love-story.reorder');
 
-        // WhatsApp Message Template Settings
+        // WhatsApp Broadcast Blaster & WAHA Automated Gateway
+        Route::get('whatsapp-blaster', [WhatsappBlasterController::class, 'index'])->name('whatsapp-blaster.index');
+        Route::post('whatsapp-blaster/waha/start', [WhatsappBlasterController::class, 'wahaStart'])->name('whatsapp-blaster.waha.start');
+        Route::get('whatsapp-blaster/waha/status', [WhatsappBlasterController::class, 'wahaStatus'])->name('whatsapp-blaster.waha.status');
+        Route::post('whatsapp-blaster/waha/logout', [WhatsappBlasterController::class, 'wahaLogout'])->name('whatsapp-blaster.waha.logout');
+        Route::post('whatsapp-blaster/waha/send/{guest}', [WhatsappBlasterController::class, 'wahaSendSingle'])->name('whatsapp-blaster.waha.send');
+        Route::post('whatsapp-blaster/guests/{guest}/sent', [WhatsappBlasterController::class, 'markSent'])->name('whatsapp-blaster.mark-sent');
+        Route::post('whatsapp-blaster/guests/{guest}/unsent', [WhatsappBlasterController::class, 'markUnsent'])->name('whatsapp-blaster.mark-unsent');
+        Route::post('whatsapp-blaster/bulk-action', [WhatsappBlasterController::class, 'bulkAction'])->name('whatsapp-blaster.bulk-action');
         Route::get('whatsapp-template', [WhatsappTemplateController::class, 'edit'])->name('whatsapp.edit');
         Route::put('whatsapp-template', [WhatsappTemplateController::class, 'update'])->name('whatsapp.update');
         Route::post('whatsapp-template/reset', [WhatsappTemplateController::class, 'reset'])->name('whatsapp.reset');

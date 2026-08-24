@@ -31,6 +31,7 @@ class PlanTierFactory extends Factory
             'can_calendar_sync' => fake()->boolean(75),
             'can_guest_segmentation' => fake()->boolean(50),
             'can_whatsapp_blaster' => fake()->boolean(50),
+            'max_whatsapp_blast_batch' => fake()->randomElement([0, 50, 100, null]),
             'can_qr_checkin' => fake()->boolean(50),
             'can_photobooth' => fake()->boolean(50),
             'max_photobooth_frames' => fake()->randomElement([0, 3, null]),

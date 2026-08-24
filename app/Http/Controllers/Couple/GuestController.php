@@ -46,6 +46,20 @@ class GuestController extends Controller
             $query->where('category', $request->get('category'));
         }
 
+        if ($request->filled('wa_status')) {
+            if ($request->get('wa_status') === 'sent') {
+                $query->where(function ($q) {
+                    $q->where('whatsapp_send_status', 'sent')
+                        ->orWhereNotNull('whatsapp_sent_at');
+                });
+            } elseif ($request->get('wa_status') === 'unsent') {
+                $query->where(function ($q) {
+                    $q->where('whatsapp_send_status', 'unsent')
+                        ->orWhereNull('whatsapp_send_status');
+                })->whereNull('whatsapp_sent_at');
+            }
+        }
+
         $guests = $query->paginate(20)->withQueryString();
 
         $stats = [
@@ -60,6 +74,8 @@ class GuestController extends Controller
             'regular' => $couple->guests()->where(function ($q) {
                 $q->where('category', 'regular')->orWhereNull('category');
             })->count(),
+            'whatsapp_sent' => $couple->totalGuestsWhatsappSent(),
+            'whatsapp_unsent' => $couple->totalGuestsWhatsappUnsent(),
         ];
 
         return view('couple.guests.index', compact('couple', 'guests', 'stats'));
