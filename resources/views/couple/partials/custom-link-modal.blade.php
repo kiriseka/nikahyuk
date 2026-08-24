@@ -81,10 +81,10 @@
 
     {{-- Main Modal Container --}}
     <div x-show="open"
+         x-cloak
          class="fixed inset-0 z-50 overflow-y-auto"
          role="dialog"
-         aria-modal="true"
-         style="display: none;">
+         aria-modal="true">
         
         {{-- Background Backdrop (Clicking backdrop closes modal) --}}
         <div x-show="open"
@@ -94,7 +94,7 @@
              x-transition:leave="ease-in duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity"
+             class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity"
              @click="open = false"
              aria-hidden="true"></div>
 

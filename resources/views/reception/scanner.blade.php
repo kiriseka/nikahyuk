@@ -26,6 +26,309 @@
             border-radius: 1.25rem !important;
         }
     </style>
+
+    <script>
+    function receptionScannerComponent(config) {
+        return {
+            mode: 'scanner', // 'scanner' or 'search'
+            html5QrCode: null,
+            currentCameraFacing: 'environment', // 'environment' (back) or 'user' (front)
+            availableCameras: [],
+            currentCameraIndex: 0,
+            cameraActive: false,
+            cameraErrorTitle: '',
+            cameraErrorMessage: '',
+            isProcessing: false,
+            modalOpen: false,
+            modalState: 'SUCCESS', // 'SUCCESS', 'ALREADY_CHECKED_IN', 'ERROR', 'NOT_FOUND'
+            modalMessage: '',
+            scannedGuest: {},
+            formSouvenir: true,
+            formGift: false,
+            searchQuery: '',
+            searchResults: [],
+            isSearching: false,
+            
+            // Counters
+            checkedInCount: config.initialCheckedIn,
+            totalGuests: config.initialTotal,
+            remainingSouvenirs: config.initialSouvenirs,
+            enableSouvenirs: config.enableSouvenirs,
+            enableGifts: config.enableGifts,
+
+            initComponent() {
+                this.$nextTick(() => {
+                    this.startCamera();
+                });
+            },
+
+            async startCamera() {
+                this.cameraErrorTitle = '';
+                this.cameraErrorMessage = '';
+
+                // Verify Secure Context (WebRTC / Camera requirements)
+                if (window.isSecureContext === false && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                    console.warn("Camera WebRTC requires HTTPS or localhost.");
+                    this.cameraErrorTitle = 'Kamera Butuh Akses HTTPS / Localhost';
+                    this.cameraErrorMessage = 'Browser membatasi akses kamera pada IP HTTP biasa (' + location.hostname + '). Gunakan Scan dari Galeri Foto di bawah atau jalankan dengan HTTPS/Ngrok.';
+                }
+
+                try {
+                    if (typeof Html5Qrcode === 'undefined') {
+                        throw new Error('Html5Qrcode scanner library belum termuat.');
+                    }
+
+                    if (this.html5QrCode) {
+                        try {
+                            await this.html5QrCode.stop();
+                        } catch (e) {}
+                    }
+
+                    this.html5QrCode = new Html5Qrcode("qr-reader");
+
+                    // Try Camera Enumeration first
+                    try {
+                        const devices = await Html5Qrcode.getCameras();
+                        if (devices && devices.length > 0) {
+                            this.availableCameras = devices;
+                            // Prefer back / environment camera
+                            const backIndex = devices.findIndex(d => 
+                                d.label.toLowerCase().includes('back') || 
+                                d.label.toLowerCase().includes('rear') || 
+                                d.label.toLowerCase().includes('environment') ||
+                                d.label.toLowerCase().includes('belakang')
+                            );
+                            this.currentCameraIndex = backIndex !== -1 ? backIndex : 0;
+                            const selectedId = devices[this.currentCameraIndex].id;
+
+                            await this.html5QrCode.start(
+                                selectedId,
+                                {
+                                    fps: 15,
+                                    qrbox: (viewfinderWidth, viewfinderHeight) => {
+                                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                                        const qrEdge = Math.floor(minEdge * 0.75);
+                                        return { width: qrEdge, height: qrEdge };
+                                    },
+                                    aspectRatio: 1.0
+                                },
+                                (decodedText) => this.onQrScanned(decodedText),
+                                (errorMessage) => {}
+                            );
+
+                            this.cameraActive = true;
+                            return;
+                        }
+                    } catch (enumErr) {
+                        console.warn("Camera enum error, falling back to facingMode:", enumErr);
+                    }
+
+                    // Fallback to facingMode directly
+                    await this.html5QrCode.start(
+                        { facingMode: this.currentCameraFacing },
+                        {
+                            fps: 15,
+                            qrbox: (viewfinderWidth, viewfinderHeight) => {
+                                const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                                const qrEdge = Math.floor(minEdge * 0.75);
+                                return { width: qrEdge, height: qrEdge };
+                            },
+                            aspectRatio: 1.0
+                        },
+                        (decodedText) => this.onQrScanned(decodedText),
+                        (errorMessage) => {}
+                    );
+
+                    this.cameraActive = true;
+
+                } catch (err) {
+                    console.error("Camera start exception:", err);
+                    this.cameraActive = false;
+                    this.cameraErrorTitle = 'Tidak Dapat Membuka Kamera';
+                    this.cameraErrorMessage = err.message || 'Mohon izinkan akses kamera pada browser Anda, atau gunakan Scan dari Foto/Cari Tamu.';
+                }
+            },
+
+            async toggleCamera() {
+                if (this.availableCameras.length > 1) {
+                    this.currentCameraIndex = (this.currentCameraIndex + 1) % this.availableCameras.length;
+                    const selectedId = this.availableCameras[this.currentCameraIndex].id;
+                    try {
+                        if (this.html5QrCode) {
+                            await this.html5QrCode.stop();
+                            await this.html5QrCode.start(
+                                selectedId,
+                                { fps: 15, qrbox: { width: 250, height: 250 } },
+                                (decodedText) => this.onQrScanned(decodedText),
+                                (err) => {}
+                            );
+                        }
+                    } catch (e) {
+                        this.startCamera();
+                    }
+                } else {
+                    this.currentCameraFacing = this.currentCameraFacing === 'environment' ? 'user' : 'environment';
+                    this.startCamera();
+                }
+            },
+
+            async scanFromFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (!this.html5QrCode) {
+                    this.html5QrCode = new Html5Qrcode("qr-reader");
+                }
+
+                this.isProcessing = true;
+                try {
+                    const decodedText = await this.html5QrCode.scanFile(file, true);
+                    this.onQrScanned(decodedText);
+                } catch (err) {
+                    this.playSound('error');
+                    this.modalState = 'NOT_FOUND';
+                    this.modalMessage = 'QR Code tidak terdeteksi pada gambar yang diunggah. Pastikan gambar jelas dan tidak buram.';
+                    this.scannedGuest = {};
+                    this.modalOpen = true;
+                } finally {
+                    this.isProcessing = false;
+                    event.target.value = '';
+                }
+            },
+
+            toggleMode() {
+                this.mode = this.mode === 'scanner' ? 'search' : 'scanner';
+                if (this.mode === 'scanner') {
+                    this.startCamera();
+                } else if (this.html5QrCode && this.cameraActive) {
+                    this.html5QrCode.stop().catch(() => {});
+                    this.cameraActive = false;
+                }
+            },
+
+            async onQrScanned(decodedText) {
+                if (this.isProcessing || this.modalOpen) return;
+                this.isProcessing = true;
+
+                try {
+                    const res = await fetch(config.checkinUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': config.csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            qr_data: decodedText,
+                            souvenir_claimed: this.formSouvenir,
+                            physical_gift_received: this.formGift
+                        })
+                    });
+
+                    const data = await res.json();
+                    this.handleCheckinResult(data);
+                } catch (err) {
+                    this.playSound('error');
+                    this.modalState = 'ERROR';
+                    this.modalMessage = 'Terjadi gangguan koneksi internet saat memproses check-in.';
+                    this.scannedGuest = {};
+                    this.modalOpen = true;
+                } finally {
+                    this.isProcessing = false;
+                }
+            },
+
+            async processManualCheckin(guest) {
+                this.onQrScanned(guest.qr_data);
+            },
+
+            handleCheckinResult(data) {
+                this.modalState = data.status || 'ERROR';
+                this.modalMessage = data.message || '';
+                this.scannedGuest = data.guest || {};
+                
+                if (data.status === 'SUCCESS') {
+                    this.playSound('success');
+                    if (data.stats) {
+                        this.checkedInCount = data.stats.total_checked_in;
+                        this.remainingSouvenirs = data.stats.remaining_souvenirs;
+                    }
+                } else if (data.status === 'ALREADY_CHECKED_IN') {
+                    this.playSound('warning');
+                } else {
+                    this.playSound('error');
+                }
+
+                this.modalOpen = true;
+            },
+
+            async performSearch() {
+                if (this.searchQuery.trim().length < 2) {
+                    this.searchResults = [];
+                    return;
+                }
+                this.isSearching = true;
+                try {
+                    const res = await fetch(`${config.searchUrl}?q=${encodeURIComponent(this.searchQuery.trim())}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    const data = await res.json();
+                    this.searchResults = data.guests || [];
+                } catch (e) {
+                    this.searchResults = [];
+                } finally {
+                    this.isSearching = false;
+                }
+            },
+
+            closeModal() {
+                this.modalOpen = false;
+            },
+
+            confirmAndNext() {
+                this.modalOpen = false;
+                this.scannedGuest = {};
+                if (this.mode === 'search') {
+                    this.performSearch();
+                }
+            },
+
+            playSound(type) {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    if (type === 'success') {
+                        // High chime
+                        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                        osc.start(ctx.currentTime);
+                        osc.stop(ctx.currentTime + 0.35);
+                    } else if (type === 'warning') {
+                        // Low double buzz
+                        osc.frequency.setValueAtTime(329.63, ctx.currentTime); // E4
+                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                        osc.start(ctx.currentTime);
+                        osc.stop(ctx.currentTime + 0.4);
+                    } else {
+                        // Error buzz
+                        osc.frequency.setValueAtTime(196, ctx.currentTime); // G3
+                        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                        osc.start(ctx.currentTime);
+                        osc.stop(ctx.currentTime + 0.3);
+                    }
+                } catch (e) {}
+            }
+        };
+    }
+    </script>
 </head>
 <body class="h-full flex flex-col antialiased select-none"
       x-data="receptionScannerComponent({
@@ -349,308 +652,5 @@
 
         </div>
     </div>
-
-    <script>
-    function receptionScannerComponent(config) {
-        return {
-            mode: 'scanner', // 'scanner' or 'search'
-            html5QrCode: null,
-            currentCameraFacing: 'environment', // 'environment' (back) or 'user' (front)
-            availableCameras: [],
-            currentCameraIndex: 0,
-            cameraActive: false,
-            cameraErrorTitle: '',
-            cameraErrorMessage: '',
-            isProcessing: false,
-            modalOpen: false,
-            modalState: 'SUCCESS', // 'SUCCESS', 'ALREADY_CHECKED_IN', 'ERROR', 'NOT_FOUND'
-            modalMessage: '',
-            scannedGuest: {},
-            formSouvenir: true,
-            formGift: false,
-            searchQuery: '',
-            searchResults: [],
-            isSearching: false,
-            
-            // Counters
-            checkedInCount: config.initialCheckedIn,
-            totalGuests: config.initialTotal,
-            remainingSouvenirs: config.initialSouvenirs,
-            enableSouvenirs: config.enableSouvenirs,
-            enableGifts: config.enableGifts,
-
-            initComponent() {
-                this.$nextTick(() => {
-                    this.startCamera();
-                });
-            },
-
-            async startCamera() {
-                this.cameraErrorTitle = '';
-                this.cameraErrorMessage = '';
-
-                // Verify Secure Context (WebRTC / Camera requirements)
-                if (window.isSecureContext === false && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-                    console.warn("Camera WebRTC requires HTTPS or localhost.");
-                    this.cameraErrorTitle = 'Kamera Butuh Akses HTTPS / Localhost';
-                    this.cameraErrorMessage = 'Browser membatasi akses kamera pada IP HTTP biasa (' + location.hostname + '). Gunakan Scan dari Galeri Foto di bawah atau jalankan dengan HTTPS/Ngrok.';
-                }
-
-                try {
-                    if (typeof Html5Qrcode === 'undefined') {
-                        throw new Error('Html5Qrcode scanner library belum termuat.');
-                    }
-
-                    if (this.html5QrCode) {
-                        try {
-                            await this.html5QrCode.stop();
-                        } catch (e) {}
-                    }
-
-                    this.html5QrCode = new Html5Qrcode("qr-reader");
-
-                    // Try Camera Enumeration first
-                    try {
-                        const devices = await Html5Qrcode.getCameras();
-                        if (devices && devices.length > 0) {
-                            this.availableCameras = devices;
-                            // Prefer back / environment camera
-                            const backIndex = devices.findIndex(d => 
-                                d.label.toLowerCase().includes('back') || 
-                                d.label.toLowerCase().includes('rear') || 
-                                d.label.toLowerCase().includes('environment') ||
-                                d.label.toLowerCase().includes('belakang')
-                            );
-                            this.currentCameraIndex = backIndex !== -1 ? backIndex : 0;
-                            const selectedId = devices[this.currentCameraIndex].id;
-
-                            await this.html5QrCode.start(
-                                selectedId,
-                                {
-                                    fps: 15,
-                                    qrbox: (viewfinderWidth, viewfinderHeight) => {
-                                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                                        const qrEdge = Math.floor(minEdge * 0.75);
-                                        return { width: qrEdge, height: qrEdge };
-                                    },
-                                    aspectRatio: 1.0
-                                },
-                                (decodedText) => this.onQrScanned(decodedText),
-                                (errorMessage) => {}
-                            );
-
-                            this.cameraActive = true;
-                            return;
-                        }
-                    } catch (enumErr) {
-                        console.warn("Camera enum error, falling back to facingMode:", enumErr);
-                    }
-
-                    // Fallback to facingMode directly
-                    await this.html5QrCode.start(
-                        { facingMode: this.currentCameraFacing },
-                        {
-                            fps: 15,
-                            qrbox: (viewfinderWidth, viewfinderHeight) => {
-                                const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                                const qrEdge = Math.floor(minEdge * 0.75);
-                                return { width: qrEdge, height: qrEdge };
-                            },
-                            aspectRatio: 1.0
-                        },
-                        (decodedText) => this.onQrScanned(decodedText),
-                        (errorMessage) => {}
-                    );
-
-                    this.cameraActive = true;
-
-                } catch (err) {
-                    console.error("Camera start exception:", err);
-                    this.cameraActive = false;
-                    this.cameraErrorTitle = 'Tidak Dapat Membuka Kamera';
-                    this.cameraErrorMessage = err.message || 'Mohon izinkan akses kamera pada browser Anda, atau gunakan Scan dari Foto/Cari Tamu.';
-                }
-            },
-
-            async toggleCamera() {
-                if (this.availableCameras.length > 1) {
-                    this.currentCameraIndex = (this.currentCameraIndex + 1) % this.availableCameras.length;
-                    const selectedId = this.availableCameras[this.currentCameraIndex].id;
-                    try {
-                        if (this.html5QrCode) {
-                            await this.html5QrCode.stop();
-                            await this.html5QrCode.start(
-                                selectedId,
-                                { fps: 15, qrbox: { width: 250, height: 250 } },
-                                (decodedText) => this.onQrScanned(decodedText),
-                                (err) => {}
-                            );
-                        }
-                    } catch (e) {
-                        this.startCamera();
-                    }
-                } else {
-                    this.currentCameraFacing = this.currentCameraFacing === 'environment' ? 'user' : 'environment';
-                    this.startCamera();
-                }
-            },
-
-            async scanFromFile(event) {
-                const file = event.target.files[0];
-                if (!file) return;
-
-                if (!this.html5QrCode) {
-                    this.html5QrCode = new Html5Qrcode("qr-reader");
-                }
-
-                this.isProcessing = true;
-                try {
-                    const decodedText = await this.html5QrCode.scanFile(file, true);
-                    this.onQrScanned(decodedText);
-                } catch (err) {
-                    this.playSound('error');
-                    this.modalState = 'NOT_FOUND';
-                    this.modalMessage = 'QR Code tidak terdeteksi pada gambar yang diunggah. Pastikan gambar jelas dan tidak buram.';
-                    this.scannedGuest = {};
-                    this.modalOpen = true;
-                } finally {
-                    this.isProcessing = false;
-                    event.target.value = '';
-                }
-            },
-
-            toggleMode() {
-                this.mode = this.mode === 'scanner' ? 'search' : 'scanner';
-                if (this.mode === 'scanner') {
-                    this.startCamera();
-                } else if (this.html5QrCode && this.cameraActive) {
-                    this.html5QrCode.stop().catch(() => {});
-                    this.cameraActive = false;
-                }
-            },
-
-            async onQrScanned(decodedText) {
-                if (this.isProcessing || this.modalOpen) return;
-                this.isProcessing = true;
-
-                try {
-                    const res = await fetch(config.checkinUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': config.csrfToken,
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            qr_data: decodedText,
-                            souvenir_claimed: this.formSouvenir,
-                            physical_gift_received: this.formGift
-                        })
-                    });
-
-                    const data = await res.json();
-                    this.handleCheckinResult(data);
-                } catch (err) {
-                    this.playSound('error');
-                    this.modalState = 'ERROR';
-                    this.modalMessage = 'Terjadi gangguan koneksi internet saat memproses check-in.';
-                    this.scannedGuest = {};
-                    this.modalOpen = true;
-                } finally {
-                    this.isProcessing = false;
-                }
-            },
-
-            async processManualCheckin(guest) {
-                this.onQrScanned(guest.qr_data);
-            },
-
-            handleCheckinResult(data) {
-                this.modalState = data.status || 'ERROR';
-                this.modalMessage = data.message || '';
-                this.scannedGuest = data.guest || {};
-                
-                if (data.status === 'SUCCESS') {
-                    this.playSound('success');
-                    if (data.stats) {
-                        this.checkedInCount = data.stats.total_checked_in;
-                        this.remainingSouvenirs = data.stats.remaining_souvenirs;
-                    }
-                } else if (data.status === 'ALREADY_CHECKED_IN') {
-                    this.playSound('warning');
-                } else {
-                    this.playSound('error');
-                }
-
-                this.modalOpen = true;
-            },
-
-            async performSearch() {
-                if (this.searchQuery.trim().length < 2) {
-                    this.searchResults = [];
-                    return;
-                }
-                this.isSearching = true;
-                try {
-                    const res = await fetch(`${config.searchUrl}?q=${encodeURIComponent(this.searchQuery.trim())}`, {
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    const data = await res.json();
-                    this.searchResults = data.guests || [];
-                } catch (e) {
-                    this.searchResults = [];
-                } finally {
-                    this.isSearching = false;
-                }
-            },
-
-            closeModal() {
-                this.modalOpen = false;
-            },
-
-            confirmAndNext() {
-                this.modalOpen = false;
-                this.scannedGuest = {};
-                if (this.mode === 'search') {
-                    this.performSearch();
-                }
-            },
-
-            playSound(type) {
-                try {
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-
-                    if (type === 'success') {
-                        // High chime
-                        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-                        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
-                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-                        osc.start(ctx.currentTime);
-                        osc.stop(ctx.currentTime + 0.35);
-                    } else if (type === 'warning') {
-                        // Low double buzz
-                        osc.frequency.setValueAtTime(329.63, ctx.currentTime); // E4
-                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-                        osc.start(ctx.currentTime);
-                        osc.stop(ctx.currentTime + 0.4);
-                    } else {
-                        // Error buzz
-                        osc.frequency.setValueAtTime(196, ctx.currentTime); // G3
-                        gain.gain.setValueAtTime(0.4, ctx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-                        osc.start(ctx.currentTime);
-                        osc.stop(ctx.currentTime + 0.3);
-                    }
-                } catch (e) {}
-            }
-        };
-    }
-    </script>
 </body>
 </html>

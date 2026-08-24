@@ -7,8 +7,7 @@
      x-cloak
      class="fixed inset-0 z-50 overflow-y-auto"
      role="dialog"
-     aria-modal="true"
-     style="display: none;">
+     aria-modal="true">
 
     {{-- Background Backdrop (Click to close) --}}
     <div x-show="isOpen"
@@ -18,7 +17,7 @@
          x-transition:leave="ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity"
+         class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity"
          @click="closeModal()"
          aria-hidden="true"></div>
 

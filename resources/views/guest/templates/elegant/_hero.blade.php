@@ -48,7 +48,7 @@
                     @endif
                 </div>
                 @if($guest->custom_greeting)
-                    <p class="mt-3 text-xs italic font-sans text-stone-600 bg-white/70 backdrop-blur-xs p-2.5 rounded-xl border border-stone-200/60 max-w-sm mx-auto">
+                    <p class="mt-3 text-xs italic font-sans text-stone-600 bg-white/70 backdrop-blur-sm p-2.5 rounded-xl border border-stone-200/60 max-w-sm mx-auto">
                         "{{ $guest->custom_greeting }}"
                     </p>
                 @endif

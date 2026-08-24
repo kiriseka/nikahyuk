@@ -50,14 +50,14 @@
 
                 {{-- Status Overlay Badge --}}
                 <div class="absolute top-3 left-3">
-                    <span class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-full shadow-xs {{ $template->is_active ? 'bg-emerald-500/90 text-white backdrop-blur-xs' : 'bg-rose-500/90 text-white backdrop-blur-xs' }}">
+                    <span class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-full shadow-xs {{ $template->is_active ? 'bg-emerald-500/90 text-white backdrop-blur-sm' : 'bg-rose-500/90 text-white backdrop-blur-sm' }}">
                         {{ $template->is_active ? 'Aktif' : 'Nonaktif' }}
                     </span>
                 </div>
 
                 {{-- Usage Badge --}}
                 <div class="absolute top-3 right-3">
-                    <span class="px-2.5 py-1 text-[10px] font-medium text-stone-200 bg-stone-900/80 backdrop-blur-xs rounded-full border border-stone-700/50">
+                    <span class="px-2.5 py-1 text-[10px] font-medium text-stone-200 bg-stone-900/80 backdrop-blur-sm rounded-full border border-stone-700/50">
                         {{ $template->couples_count }} Pengguna
                     </span>
                 </div>

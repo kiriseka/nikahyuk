@@ -7,6 +7,9 @@
     <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} & {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

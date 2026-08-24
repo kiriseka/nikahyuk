@@ -15,7 +15,7 @@
         </h2>
 
         {{-- NikahYuk Branding Badge --}}
-        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-xs border border-pink-100/80 text-[11px] text-[#7b9eb8] shadow-2xs">
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-sm border border-pink-100/80 text-[11px] text-[#7b9eb8] shadow-xs">
             <span>Dibuat dengan cinta di</span>
             <a href="/" target="_blank" class="font-bold text-[#d87a88] hover:underline">NikahYuk</a>
         </div>

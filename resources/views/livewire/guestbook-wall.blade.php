@@ -57,11 +57,11 @@
     <div class="space-y-3 text-left scroll-smooth pr-1"
          style="max-height: 380px !important; overflow-y: auto !important; scrollbar-width: thin; -webkit-overflow-scrolling: touch;">
         @forelse($messages as $msg)
-        <div class="p-3.5 sm:p-4 rounded-2xl border backdrop-blur-xs transition-all hover:bg-white/60"
+        <div class="p-3.5 sm:p-4 rounded-2xl border backdrop-blur-sm transition-all hover:bg-white/60"
              style="border-color: rgba(120, 120, 120, 0.15); background-color: rgba(255, 255, 255, 0.5);">
             <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs"
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 shadow-xs"
                          style="background-color: var(--c-primary, #d4af37); color: white;">
                         {{ strtoupper(mb_substr($msg->guest_name, 0, 1)) }}
                     </div>

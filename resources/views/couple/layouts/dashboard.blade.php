@@ -9,10 +9,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @livewireStyles
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
 <body class="h-full text-stone-800 antialiased selection:bg-stone-800 selection:text-white"
       style="font-family: 'Instrument Sans', sans-serif;"
-      x-data="{ mobileMenuOpen: false, moreMenuOpen: false }">
+      x-data="{ mobileMenuOpen: false, moreMenuOpen: false }"
+      @keydown.escape.window="mobileMenuOpen = false; moreMenuOpen = false">
 
 <div class="min-h-full flex flex-col">
 
@@ -152,17 +156,25 @@
 
         {{-- Mobile Drawer Slide-over --}}
         <div x-show="mobileMenuOpen"
-             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-cloak
+             x-transition:enter="transition-opacity ease-linear duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave="transition-opacity ease-linear duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs md:hidden"
-             style="display: none;">
+             class="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm md:hidden"
+             @click="mobileMenuOpen = false">
             
-            <div @click.away="mobileMenuOpen = false"
-                 class="fixed inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl p-6 flex flex-col justify-between">
+            <div @click.stop
+                 x-show="mobileMenuOpen"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="-translate-x-full"
+                 x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transition ease-in duration-200 transform"
+                 x-transition:leave-start="translate-x-0"
+                 x-transition:leave-end="-translate-x-full"
+                 class="fixed inset-y-0 left-0 w-4/5 max-w-xs bg-white shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
                 
                 <div>
                     <div class="flex items-center justify-between pb-4 mb-4 border-b border-stone-100">

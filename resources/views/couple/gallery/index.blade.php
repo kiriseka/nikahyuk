@@ -252,7 +252,7 @@
 
             {{-- Hover Overlay with Number & Zoom --}}
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none p-3 flex flex-col justify-between">
-                <span class="text-[10px] font-mono text-white/90 bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-xs self-start">
+                <span class="text-[10px] font-mono text-white/90 bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm self-start">
                     #{{ $index + 1 }}
                 </span>
                 <span class="text-[11px] text-white flex items-center gap-1 self-center mb-4">

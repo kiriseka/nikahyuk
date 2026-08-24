@@ -124,7 +124,7 @@
                             </span>
                         </div>
 
-                        <div class="text-center py-2 bg-stone-950/60 backdrop-blur-xs rounded-xl text-white">
+                        <div class="text-center py-2 bg-stone-950/60 backdrop-blur-sm rounded-xl text-white">
                             <span class="text-xs font-bold uppercase tracking-wider block">🔒 Tema Terkunci</span>
                             <span class="text-[10px] text-stone-300">Khusus {{ $template->tier_label }}</span>
                         </div>

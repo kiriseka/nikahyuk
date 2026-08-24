@@ -79,7 +79,7 @@
         </h1>
 
         @if($couple->wedding_date)
-        <div class="mt-5 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#22323d]/70 border border-[#d4af37]/40 text-xs font-content text-[#f5e6a3] shadow-lg backdrop-blur-xs"
+        <div class="mt-5 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#22323d]/70 border border-[#d4af37]/40 text-xs font-content text-[#f5e6a3] shadow-lg backdrop-blur-sm"
              data-aos="fade-up" data-aos-delay="600">
             <svg class="w-3.5 h-3.5 text-[#f5e6a3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>

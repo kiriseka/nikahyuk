@@ -57,7 +57,7 @@
 
                 {{-- Zoom Icon Overlay --}}
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div class="w-9 h-9 rounded-full bg-white/80 backdrop-blur-xs flex items-center justify-center text-[#223547] shadow-sm">
+                    <div class="w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-[#223547] shadow-sm">
                         🔍
                     </div>
                 </div>

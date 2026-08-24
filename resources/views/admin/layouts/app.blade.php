@@ -9,28 +9,33 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Instrument+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @livewireStyles
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
 <body class="h-full text-stone-800 antialiased selection:bg-amber-600 selection:text-white"
       style="font-family: 'Instrument Sans', sans-serif;"
-      x-data="{ sidebarOpen: false }">
+      x-data="{ sidebarOpen: false }"
+      @keydown.escape.window="sidebarOpen = false">
 
 <div class="min-h-full flex flex-col md:flex-row">
 
     {{-- Mobile Sidebar Backdrop --}}
     <div x-show="sidebarOpen"
+         x-cloak
          x-transition:enter="transition-opacity ease-linear duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          x-transition:leave="transition-opacity ease-linear duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-40 bg-stone-900/60 backdrop-blur-xs md:hidden"
-         @click="sidebarOpen = false"
-         style="display: none;"></div>
+         class="fixed inset-0 z-40 bg-stone-950/70 backdrop-blur-sm md:hidden"
+         @click="sidebarOpen = false"></div>
 
     {{-- Sidebar --}}
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-           class="fixed md:sticky top-0 z-50 md:z-30 h-screen w-72 bg-stone-900 text-stone-300 flex flex-col border-r border-stone-800 transition-transform duration-300 ease-in-out">
+           class="fixed md:sticky top-0 z-50 md:z-30 h-screen w-72 bg-stone-900 text-stone-300 flex flex-col border-r border-stone-800 transition-transform duration-300 ease-in-out -translate-x-full md:translate-x-0">
+
         
         {{-- Brand & Header --}}
         <div class="p-6 border-b border-stone-800 flex items-center justify-between">

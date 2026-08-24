@@ -43,8 +43,7 @@
     <div x-show="modalOpen"
          x-cloak
          @keydown.escape.window="closeModal()"
-         class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md overflow-y-auto"
-         style="display: none;">
+         class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md overflow-y-auto">
         
         <div x-show="modalOpen"
              x-transition:enter="ease-out duration-300"
