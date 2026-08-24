@@ -70,7 +70,7 @@
         .cc-particle {
             position: fixed;
             top: -20px;
-            z-index: 30;
+            z-index: 55;
             pointer-events: none;
             user-select: none;
             animation: floatCartoon linear infinite;
@@ -106,15 +106,22 @@
 
                 openInvitation() {
                     this.opened = true;
+                    this.spawnParticles();
                     
                     setTimeout(() => {
-                        AOS.init({
-                            duration: 900,
-                            once: true,
-                            easing: 'ease-out-cubic',
-                            offset: 50,
-                        });
-                        AOS.refresh();
+                        if (typeof AOS !== 'undefined') {
+                            AOS.init({
+                                duration: 900,
+                                once: true,
+                                easing: 'ease-out-cubic',
+                                offset: 30,
+                            });
+                            if (typeof AOS.refreshHard === 'function') {
+                                AOS.refreshHard();
+                            } else {
+                                AOS.refresh();
+                            }
+                        }
                     }, 400);
 
                     this.playAudio();
@@ -147,10 +154,10 @@
 
                 spawnParticles() {
                     const container = document.getElementById('cc-particles-container');
-                    if (!container) return;
+                    if (!container || container.children.length > 0) return;
 
                     const symbols = ['💖', '☁️', '⭐', '🎀', '✨', '💛', '🌸'];
-                    const count = window.innerWidth < 640 ? 12 : 22;
+                    const count = window.innerWidth < 640 ? 14 : 24;
 
                     for (let i = 0; i < count; i++) {
                         const el = document.createElement('div');
@@ -235,7 +242,19 @@
       class="antialiased selection:bg-pink-200 selection:text-pink-900">
 
     {{-- Ambient Cute Floating Particles Container --}}
-    <div id="cc-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+    <div id="cc-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 55;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const c = document.getElementById('cc-particles-container');
+                if (c && c.children.length === 0 && typeof cuteCartoon === 'function') {
+                    const inst = cuteCartoon();
+                    if (inst && typeof inst.spawnParticles === 'function') inst.spawnParticles();
+                }
+            }, 100);
+        });
+    </script>
 
     {{-- 1. Opening Cover Envelope Screen --}}
     @include('guest.templates.cute-cartoon._cover', ['couple' => $couple, 'guestName' => $guestName])

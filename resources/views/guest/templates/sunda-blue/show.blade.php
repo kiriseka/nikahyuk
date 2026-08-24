@@ -208,8 +208,8 @@
         /* Ambient Dynamic Particles (Roncean Melati & Sunda Sparkles) */
         .sunda-particle {
             position: fixed;
-            top: -30px;
-            z-index: 35;
+            top: -40px;
+            z-index: 55;
             pointer-events: none;
             user-select: none;
             animation: floatSundaParticle linear infinite;
@@ -392,36 +392,43 @@
                 openInvitation() {
                     this.opened = true;
                     window.dispatchEvent(new CustomEvent('start-audio'));
+                    this.spawnParticles();
 
                     setTimeout(() => {
-                        AOS.init({
-                            duration: 900,
-                            once: true,
-                            easing: 'ease-out-cubic',
-                            offset: 40,
-                        });
-                        AOS.refresh();
+                        if (typeof AOS !== 'undefined') {
+                            AOS.init({
+                                duration: 900,
+                                once: true,
+                                easing: 'ease-out-cubic',
+                                offset: 30,
+                            });
+                            if (typeof AOS.refreshHard === 'function') {
+                                AOS.refreshHard();
+                            } else {
+                                AOS.refresh();
+                            }
+                        }
                         this.initParallax3D();
                         this.initMouseTilt();
-                    }, 350);
+                    }, 400);
                 },
 
                 spawnParticles() {
                     const container = document.getElementById('sunda-particles-container');
-                    if (!container) return;
+                    if (!container || container.children.length > 0) return;
 
                     const symbols = ['🌸', '✨', '🤍', '💫', '🌿', '✨'];
-                    const count = window.innerWidth < 768 ? 14 : 24;
+                    const count = window.innerWidth < 768 ? 16 : 28;
 
                     for (let i = 0; i < count; i++) {
                         const el = document.createElement('div');
                         el.className = 'sunda-particle';
                         el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                        el.style.left = (Math.random() * 96) + 'vw';
-                        el.style.fontSize = (Math.random() * 12 + 12) + 'px';
-                        el.style.animationDuration = (Math.random() * 7 + 8) + 's';
+                        el.style.left = (Math.random() * 95) + 'vw';
+                        el.style.fontSize = (Math.random() * 10 + 14) + 'px';
+                        el.style.animationDuration = (Math.random() * 6 + 7) + 's';
                         el.style.animationDelay = (Math.random() * 8) + 's';
-                        el.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))';
+                        el.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))';
                         container.appendChild(el);
                     }
                 },
@@ -539,7 +546,19 @@
       :class="{ 'overflow-hidden max-h-screen': !opened, 'overflow-x-hidden': opened }">
 
     {{-- ─── AMBIENT PARTICLE LAYER (Melati & Golden Sparkles) ─────── --}}
-    <div id="sunda-particles-container" class="fixed inset-0 pointer-events-none z-30 overflow-hidden"></div>
+    <div id="sunda-particles-container" class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index: 55;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const c = document.getElementById('sunda-particles-container');
+                if (c && c.children.length === 0 && typeof sundaBlueController === 'function') {
+                    const inst = sundaBlueController();
+                    if (inst && typeof inst.spawnParticles === 'function') inst.spawnParticles();
+                }
+            }, 100);
+        });
+    </script>
 
     {{-- ─── OPENING WELCOME COVER SCREEN (Mobile & Desktop Overlay) ── --}}
     @include('guest.templates.sunda-blue._cover', ['couple' => $couple, 'guestName' => $guestName])

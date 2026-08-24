@@ -71,7 +71,7 @@
         .bt-particle {
             position: fixed;
             top: -20px;
-            z-index: 30;
+            z-index: 55;
             pointer-events: none;
             user-select: none;
             animation: floatBoho linear infinite;
@@ -107,6 +107,7 @@
 
                 openInvitation() {
                     this.opened = true;
+                    this.spawnParticles();
                     
                     setTimeout(() => {
                         if (typeof AOS !== 'undefined') {
@@ -114,9 +115,13 @@
                                 duration: 900,
                                 once: true,
                                 easing: 'ease-out-cubic',
-                                offset: 50,
+                                offset: 30,
                             });
-                            AOS.refresh();
+                            if (typeof AOS.refreshHard === 'function') {
+                                AOS.refreshHard();
+                            } else {
+                                AOS.refresh();
+                            }
                         }
                     }, 400);
 
@@ -150,10 +155,10 @@
 
                 spawnParticles() {
                     const container = document.getElementById('bt-particles-container');
-                    if (!container) return;
+                    if (!container || container.children.length > 0) return;
 
                     const symbols = ['☀️', '🌾', '✨', '🍂', '🌾', '✨'];
-                    const count = window.innerWidth < 640 ? 12 : 20;
+                    const count = window.innerWidth < 640 ? 14 : 24;
 
                     for (let i = 0; i < count; i++) {
                         const el = document.createElement('div');
@@ -238,7 +243,19 @@
       class="antialiased selection:bg-orange-200 selection:text-orange-950">
 
     {{-- Ambient Falling Sun Dust & Pampas Particles Container --}}
-    <div id="bt-particles-container" class="pointer-events-none fixed inset-0 z-30 overflow-hidden"></div>
+    <div id="bt-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 55;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const c = document.getElementById('bt-particles-container');
+                if (c && c.children.length === 0 && typeof bohoTerracotta === 'function') {
+                    const inst = bohoTerracotta();
+                    if (inst && typeof inst.spawnParticles === 'function') inst.spawnParticles();
+                }
+            }, 100);
+        });
+    </script>
 
     {{-- 1. Opening Cover Envelope Screen --}}
     @include('guest.templates.boho-terracotta._cover', ['couple' => $couple, 'guestName' => $guestName])
