@@ -119,6 +119,41 @@ class Couple extends Model
         return $this->hasMany(GiftAccount::class)->orderBy('sort_order');
     }
 
+    public function loveStories(): HasMany
+    {
+        return $this->hasMany(LoveStory::class)->orderBy('order')->orderBy('id');
+    }
+
+    public function photoboothFrames(): HasMany
+    {
+        return $this->hasMany(PhotoboothFrame::class)->orderBy('order')->orderBy('id');
+    }
+
+    public function photoboothPhotos(): HasMany
+    {
+        return $this->hasMany(PhotoboothPhoto::class)->latest();
+    }
+
+    public function seatingTables(): HasMany
+    {
+        return $this->hasMany(SeatingTable::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function giftRegistries(): HasMany
+    {
+        return $this->hasMany(GiftRegistry::class)->orderBy('order')->orderBy('id');
+    }
+
+    public function budgetCategories(): HasMany
+    {
+        return $this->hasMany(BudgetCategory::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function budgetExpenses(): HasMany
+    {
+        return $this->hasMany(BudgetExpense::class)->latest();
+    }
+
     /**
      * Default modular section configuration.
      *
@@ -584,6 +619,11 @@ class Couple extends Model
         return $this->tierSetting()->max_gift_accounts;
     }
 
+    public function getLoveStoriesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_love_stories;
+    }
+
     public function canAddGuest(int $count = 1): bool
     {
         $limit = $this->guests_limit;
@@ -624,6 +664,26 @@ class Couple extends Model
         return $this->giftAccounts()->count() < $limit;
     }
 
+    public function canAddLoveStory(int $count = 1): bool
+    {
+        $limit = $this->love_stories_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->loveStories()->count() + $count) <= $limit;
+    }
+
+    public function remainingLoveStories(): ?int
+    {
+        $limit = $this->love_stories_limit;
+        if ($limit === null) {
+            return null; // unlimited
+        }
+
+        return max(0, $limit - $this->loveStories()->count());
+    }
+
     public function canUseCustomMusic(): bool
     {
         return (bool) $this->tierSetting()->can_custom_music;
@@ -637,6 +697,49 @@ class Couple extends Model
     public function canUseSegmentation(): bool
     {
         return (bool) $this->tierSetting()->can_guest_segmentation;
+    }
+
+    public function canUsePhotobooth(): bool
+    {
+        return (bool) $this->tierSetting()->can_photobooth;
+    }
+
+    public function getPhotoboothFramesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_photobooth_frames;
+    }
+
+    public function getPhotoboothPhotosLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_photobooth_photos;
+    }
+
+    public function canAddPhotoboothFrame(int $count = 1): bool
+    {
+        if (! $this->canUsePhotobooth()) {
+            return false;
+        }
+
+        $limit = $this->photobooth_frames_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->photoboothFrames()->count() + $count) <= $limit;
+    }
+
+    public function canReceivePhotoboothPhoto(int $count = 1): bool
+    {
+        if (! $this->canUsePhotobooth()) {
+            return false;
+        }
+
+        $limit = $this->photobooth_photos_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->photoboothPhotos()->count() + $count) <= $limit;
     }
 
     public function canUseWhatsappBlaster(): bool
@@ -701,5 +804,107 @@ class Couple extends Model
         }
 
         return (int) round(($this->totalGuestsCheckedIn() / $total) * 100);
+    }
+
+    public function canUseSeatingChart(): bool
+    {
+        return (bool) $this->tierSetting()->can_seating_chart;
+    }
+
+    public function getSeatingTablesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_seating_tables;
+    }
+
+    public function canAddSeatingTable(int $count = 1): bool
+    {
+        if (! $this->canUseSeatingChart()) {
+            return false;
+        }
+
+        $limit = $this->seating_tables_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->seatingTables()->count() + $count) <= $limit;
+    }
+
+    public function canUseGiftRegistry(): bool
+    {
+        return (bool) $this->tierSetting()->can_gift_registry;
+    }
+
+    public function getGiftRegistriesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_gift_registries;
+    }
+
+    public function canAddGiftRegistry(int $count = 1): bool
+    {
+        if (! $this->canUseGiftRegistry()) {
+            return false;
+        }
+
+        $limit = $this->gift_registries_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->giftRegistries()->count() + $count) <= $limit;
+    }
+
+    public function canUseBudgetPlanner(): bool
+    {
+        return (bool) $this->tierSetting()->can_budget_planner;
+    }
+
+    public function getBudgetExpensesLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_budget_expenses;
+    }
+
+    public function canAddBudgetExpense(int $count = 1): bool
+    {
+        if (! $this->canUseBudgetPlanner()) {
+            return false;
+        }
+
+        $limit = $this->budget_expenses_limit;
+        if ($limit === null) {
+            return true; // unlimited
+        }
+
+        return ($this->budgetExpenses()->count() + $count) <= $limit;
+    }
+
+    public function canBulkDownloadAlbum(): bool
+    {
+        return (bool) $this->tierSetting()->can_bulk_download_album;
+    }
+
+    public function getBulkDownloadPhotosLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_bulk_download_photos;
+    }
+
+    /**
+     * Initialize default budget categories if couple has none.
+     */
+    public function initializeDefaultBudgetCategories(): void
+    {
+        if ($this->budgetCategories()->exists()) {
+            return;
+        }
+
+        $presets = BudgetCategory::defaultPresets();
+        foreach ($presets as $index => $preset) {
+            $this->budgetCategories()->create([
+                'name' => $preset['name'],
+                'icon' => $preset['icon'],
+                'allocated_budget' => $preset['allocated'],
+                'sort_order' => $index + 1,
+            ]);
+        }
     }
 }

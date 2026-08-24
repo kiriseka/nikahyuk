@@ -25,6 +25,7 @@ class InvitationController extends Controller
             'galleryPhotos',
             'giftAccounts',
             'guestbookMessages',
+            'loveStories',
         ]);
 
         $guest = null;

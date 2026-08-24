@@ -1,6 +1,18 @@
 {{-- ─── QUOTE / AYAT SUCI ─────────────────────────────────── --}}
 @if($couple->hasSection('quote'))
 <section id="quote" class="relative py-20 px-6 text-center overflow-hidden bg-[#526f84] text-white">
+    {{-- Background Megamendung Clouds for 3D Depth --}}
+    <div class="absolute top-6 -left-10 w-40 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+    <div class="absolute top-10 -right-10 w-40 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-right">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+
     <div class="relative z-10 max-w-xl mx-auto">
         
         @if(!empty($couple->quote_arabic_text))

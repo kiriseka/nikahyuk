@@ -23,6 +23,21 @@
         <span class="px-3 py-1 bg-stone-100 border border-stone-200 rounded-full text-xs font-semibold text-stone-700">
             📸 {{ $count }} / {{ $limit ? $limit . ' Foto' : 'Unlimited' }}
         </span>
+
+        @if($count > 0)
+            @if($couple->canBulkDownloadAlbum())
+                <a href="{{ route('couple.archive.gallery-zip', $couple) }}"
+                   class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs">
+                    <span>📥 Unduh ZIP {{ $couple->bulk_download_photos_limit ? "({$couple->bulk_download_photos_limit})" : '' }}</span>
+                </a>
+            @else
+                <button type="button"
+                        onclick="window.dispatchEvent(new CustomEvent('open-upsell-modal', { detail: { featureName: 'Unduh Massal Galeri ZIP', requiredTier: 'Silver / Gold VIP' } }))"
+                        class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-600 border border-stone-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <span>🔒 Unduh ZIP</span>
+                </button>
+            @endif
+        @endif
     </div>
 </div>
 

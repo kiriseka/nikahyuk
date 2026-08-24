@@ -4,6 +4,18 @@
 @endphp
 
 <section id="countdown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#354a59] via-[#2a3c48] to-[#354a59] text-white">
+    {{-- Background Megamendung Clouds for 3D Depth --}}
+    <div class="absolute top-6 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+    <div class="absolute top-10 -right-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-right">
+        <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
+             alt="Megamendung" 
+             class="w-full filter drop-shadow-lg">
+    </div>
+
     <div class="relative z-10 max-w-xl mx-auto text-center"
          x-data="{
              target: new Date('{{ $targetDate }}').getTime(),

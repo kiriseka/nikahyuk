@@ -8,18 +8,26 @@ use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController
 use App\Http\Controllers\Admin\PlanTierController as AdminPlanTierController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Couple\BudgetPlannerController;
 use App\Http\Controllers\Couple\DashboardController as CoupleDashboardController;
 use App\Http\Controllers\Couple\EventController;
 use App\Http\Controllers\Couple\GalleryController;
 use App\Http\Controllers\Couple\GiftAccountController;
+use App\Http\Controllers\Couple\GiftRegistryController;
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
+use App\Http\Controllers\Couple\LoveStoryController;
+use App\Http\Controllers\Couple\PhotoboothController;
 use App\Http\Controllers\Couple\ReceptionController;
+use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
+use App\Http\Controllers\Couple\WeddingArchiveController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
+use App\Http\Controllers\Guest\GiftRegistryClaimController;
 use App\Http\Controllers\Guest\InvitationController;
+use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
 use Illuminate\Support\Facades\Route;
 
@@ -119,6 +127,18 @@ Route::prefix('{couple:slug}/reception')
 
 /*
 |--------------------------------------------------------------------------
+| Guest Virtual Photobooth Studio Routes (public)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('{couple:slug}/studio')
+    ->name('photobooth.')
+    ->group(function () {
+        Route::get('/', [PhotoboothStudioController::class, 'showStudio'])->name('studio');
+        Route::post('upload', [PhotoboothStudioController::class, 'submitPhoto'])->name('submit');
+    });
+
+/*
+|--------------------------------------------------------------------------
 | Couple Dashboard Routes (auth-protected)
 |--------------------------------------------------------------------------
 */
@@ -162,12 +182,70 @@ Route::prefix('{couple:slug}')
         Route::put('reception/settings', [ReceptionController::class, 'updateSettings'])->name('reception.settings.update');
         Route::get('reception/export', [ReceptionController::class, 'export'])->name('reception.export');
 
+        // Seating Chart & Table Allocation Planner
+        Route::get('seating', [SeatingTableController::class, 'index'])->name('seating.index');
+        Route::post('seating/tables', [SeatingTableController::class, 'store'])->name('seating.store');
+        Route::put('seating/tables/{seatingTable}', [SeatingTableController::class, 'update'])->name('seating.update');
+        Route::delete('seating/tables/{seatingTable}', [SeatingTableController::class, 'destroy'])->name('seating.destroy');
+        Route::post('seating/tables/{seatingTable}/assign-guests', [SeatingTableController::class, 'assignGuests'])->name('seating.assign-guests');
+        Route::delete('seating/guests/{guest}/unassign', [SeatingTableController::class, 'unassignGuest'])->name('seating.unassign');
+        Route::get('seating/export', [SeatingTableController::class, 'exportCsv'])->name('seating.export-csv');
+
+        // Wedding Wishlist & Gift Registry
+        Route::get('wishlist', [GiftRegistryController::class, 'index'])->name('wishlist.index');
+        Route::post('wishlist', [GiftRegistryController::class, 'store'])->name('wishlist.store');
+        Route::put('wishlist/{giftRegistry}', [GiftRegistryController::class, 'update'])->name('wishlist.update');
+        Route::patch('wishlist/{giftRegistry}/toggle-claim', [GiftRegistryController::class, 'toggleClaim'])->name('wishlist.toggle-claim');
+        Route::delete('wishlist/{giftRegistry}', [GiftRegistryController::class, 'destroy'])->name('wishlist.destroy');
+
+        // Smart Wedding Budget & Expense Planner
+        Route::get('budget', [BudgetPlannerController::class, 'index'])->name('budget.index');
+        Route::post('budget/categories', [BudgetPlannerController::class, 'storeCategory'])->name('budget.categories.store');
+        Route::put('budget/categories/{budgetCategory}', [BudgetPlannerController::class, 'updateCategory'])->name('budget.categories.update');
+        Route::delete('budget/categories/{budgetCategory}', [BudgetPlannerController::class, 'destroyCategory'])->name('budget.categories.destroy');
+        Route::post('budget/expenses', [BudgetPlannerController::class, 'storeExpense'])->name('budget.expenses.store');
+        Route::put('budget/expenses/{budgetExpense}', [BudgetPlannerController::class, 'updateExpense'])->name('budget.expenses.update');
+        Route::delete('budget/expenses/{budgetExpense}', [BudgetPlannerController::class, 'destroyExpense'])->name('budget.expenses.destroy');
+        Route::get('budget/export', [BudgetPlannerController::class, 'exportCsv'])->name('budget.export-csv');
+
+        // Virtual Photobooth & Twibbon Studio Management
+        Route::get('photobooth', [PhotoboothController::class, 'index'])->name('photobooth.index');
+        Route::post('photobooth/frames', [PhotoboothController::class, 'storeFrame'])->name('photobooth.frames.store');
+        Route::delete('photobooth/frames/{frame}', [PhotoboothController::class, 'destroyFrame'])->name('photobooth.frames.destroy');
+        Route::patch('photobooth/photos/{photo}/approval', [PhotoboothController::class, 'toggleApproval'])->name('photobooth.photos.toggle');
+        Route::delete('photobooth/photos/{photo}', [PhotoboothController::class, 'destroyPhoto'])->name('photobooth.photos.destroy');
+        Route::get('photobooth/export-zip', [WeddingArchiveController::class, 'downloadPhotoboothZip'])->name('photobooth.export-zip');
+
+        // Wedding Memory Archive & Bulk Album ZIP Downloads
+        Route::get('archive/photobooth-zip', [WeddingArchiveController::class, 'downloadPhotoboothZip'])->name('archive.photobooth-zip');
+        Route::get('archive/gallery-zip', [WeddingArchiveController::class, 'downloadGalleryZip'])->name('archive.gallery-zip');
+        Route::get('archive/master-vault', [WeddingArchiveController::class, 'downloadMasterVaultZip'])->name('archive.master-vault');
+
         // Invitation Content, Love Story & Modular Section Settings
         Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');
         Route::put('invitation-settings', [InvitationSettingsController::class, 'update'])->name('invitation-settings.update');
+
+        // Interactive Love Story & Milestones Timeline
+        Route::get('love-story', [LoveStoryController::class, 'index'])->name('love-story.index');
+        Route::post('love-story', [LoveStoryController::class, 'store'])->name('love-story.store');
+        Route::put('love-story/{loveStory}', [LoveStoryController::class, 'update'])->name('love-story.update');
+        Route::delete('love-story/{loveStory}', [LoveStoryController::class, 'destroy'])->name('love-story.destroy');
+        Route::post('love-story/reorder', [LoveStoryController::class, 'reorder'])->name('love-story.reorder');
 
         // WhatsApp Message Template Settings
         Route::get('whatsapp-template', [WhatsappTemplateController::class, 'edit'])->name('whatsapp.edit');
         Route::put('whatsapp-template', [WhatsappTemplateController::class, 'update'])->name('whatsapp.update');
         Route::post('whatsapp-template/reset', [WhatsappTemplateController::class, 'reset'])->name('whatsapp.reset');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Guest Wishlist & Gift Registry Claim Routes (public)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('{couple:slug}/wishlist')
+    ->name('wishlist.')
+    ->group(function () {
+        Route::post('{giftRegistry}/claim', [GiftRegistryClaimController::class, 'claim'])->name('claim');
+        Route::post('{giftRegistry}/chip-in', [GiftRegistryClaimController::class, 'chipIn'])->name('chip-in');
     });

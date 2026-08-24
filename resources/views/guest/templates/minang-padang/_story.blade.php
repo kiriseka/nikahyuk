@@ -1,16 +1,12 @@
 {{-- ─── MINANG PADANG STORY SECTION ────────────────────────── --}}
-<section id="story" class="mp-section" data-aos="fade-up">
-    <div class="mp-section-header">
-        <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Kisah Kasih</p>
-        <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
-            {{ $couple->getSectionTitle('story', 'Cerita Cinta') }}
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
+    <div class="mb-8">
+        <p class="text-xs uppercase tracking-[0.3em] text-[#b91c1c] font-bold mb-1">Kisah Cinto</p>
+        <h2 class="text-2xl sm:text-3xl text-stone-900 font-serif">
+            {{ $couple->getSectionTitle('story', 'Cerita Kasih Kami') }}
         </h2>
-        <div class="w-16 h-0.5 bg-[#d4af37]/50 mx-auto mt-2"></div>
+        <div class="w-16 h-0.5 bg-[#b91c1c]/40 mx-auto mt-2"></div>
     </div>
 
-    <div class="mp-card rounded-3xl p-6 sm:p-8 text-center relative">
-        <div class="prose prose-invert max-w-none text-xs sm:text-sm text-[#e2d1c3] leading-relaxed whitespace-pre-line font-sans">
-            {{ $couple->story }}
-        </div>
-    </div>
+    @include('guest.components.love-story-timeline', ['couple' => $couple])
 </section>

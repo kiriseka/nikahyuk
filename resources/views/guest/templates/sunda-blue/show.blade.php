@@ -287,6 +287,59 @@
             to { transform: scaleX(-1) rotate(-4deg) translateY(-6px) scale(1.03); }
         }
 
+        /* Botanical Flora & Bush Sways (3D Parallax Depth) */
+        .animation-flora-sway-left {
+            animation: floraSwayLeft 5s ease-in-out infinite alternate;
+            transform-origin: bottom left;
+        }
+
+        .animation-flora-sway-right {
+            animation: floraSwayRight 5.5s ease-in-out infinite alternate;
+            transform-origin: bottom right;
+        }
+
+        @keyframes floraSwayLeft {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(2.5deg) scale(1.03) translateY(-4px); }
+        }
+
+        @keyframes floraSwayRight {
+            0% { transform: scaleX(-1) rotate(0deg) scale(1); }
+            100% { transform: scaleX(-1) rotate(2.5deg) scale(1.03) translateY(-4px); }
+        }
+
+        .animation-stem-sway-left {
+            animation: stemSwayLeft 4.2s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+
+        .animation-stem-sway-right {
+            animation: stemSwayRight 4.6s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+
+        @keyframes stemSwayLeft {
+            0% { transform: rotate(0deg) translateY(0); }
+            100% { transform: rotate(4deg) translateY(-6px) scale(1.02); }
+        }
+
+        @keyframes stemSwayRight {
+            0% { transform: scaleX(-1) rotate(0deg) translateY(0); }
+            100% { transform: scaleX(-1) rotate(4deg) translateY(-6px) scale(1.02); }
+        }
+
+        /* Royal Peacock Breathing & Feather Flare */
+        .animation-peacock-breathing {
+            animation: peacockBreathe 6s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+
+        @keyframes peacockBreathe {
+            0% { transform: translateY(0) scale(1) rotate(0deg); }
+            50% { transform: translateY(-5px) scale(1.015) rotate(0.8deg); }
+            100% { transform: translateY(0) scale(1) rotate(0deg); }
+        }
+
         @keyframes zoomOutIn {
             0% { transform: scale(1.1); }
             100% { transform: scale(1); }
@@ -476,8 +529,8 @@
             @include('guest.templates.sunda-blue._map', ['couple' => $couple])
             @endif
 
-            {{-- 7. Love Story --}}
-            @if($couple->hasSection('story') && !empty($couple->story))
+            {{-- 8. Love Story Section --}}
+            @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
             @include('guest.templates.sunda-blue._story', ['couple' => $couple])
             @endif
 
