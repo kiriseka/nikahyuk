@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('plan_tiers', function (Blueprint $table) {
-            $table->boolean('can_bulk_download_album')->default(false)->after('max_budget_expenses');
-            $table->unsignedInteger('max_bulk_download_photos')->nullable()->after('can_bulk_download_album');
+            $table->boolean('can_bulk_download_album')->default(false);
+            $table->unsignedInteger('max_bulk_download_photos')->nullable();
         });
     }
 
