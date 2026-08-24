@@ -83,7 +83,7 @@
     <div class="bg-stone-900 text-white p-4 rounded-2xl border border-stone-800 shadow-xs">
         <span class="text-[11px] font-semibold text-stone-400 uppercase tracking-wider block">Antrean Siap Kirim</span>
         <div class="flex items-baseline gap-1 mt-1">
-            <span class="text-xl sm:text-2xl font-bold text-white">{{ $currentQueueCount }}</span>
+            <span class="text-xl sm:text-2xl font-bold text-white" id="stat-queue-count">{{ $currentQueueCount }}</span>
             <span class="text-xs text-stone-400">
                 @if($batchLimit)
                     / maks {{ $batchLimit }}
@@ -275,9 +275,14 @@
 
             {{-- Big Action Controls --}}
             <div class="p-4 bg-stone-50 rounded-xl border border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div class="text-xs">
+                <div class="text-xs flex items-center gap-2">
                     <span class="font-bold text-stone-900">Target Antrean Saat Ini:</span>
-                    <span class="text-stone-600 font-medium" x-text="autoQueue.length + ' Tamu Siap Dikirim'"></span>
+                    <template x-if="autoQueue.length > 0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold" x-text="autoQueue.length + ' Tamu Siap Dikirim'"></span>
+                    </template>
+                    <template x-if="autoQueue.length === 0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700 font-semibold">0 Tamu (Semua Terkirim)</span>
+                    </template>
                 </div>
 
                 <div class="flex items-center gap-2.5 w-full sm:w-auto">
@@ -326,26 +331,30 @@
             </div>
 
             {{-- Progress Status Bar --}}
-            <div x-show="isAutoRunning || isAutoPaused || autoSentCount > 0" class="space-y-2">
+            <div x-show="autoTotalTarget > 0" class="space-y-2.5 pt-1">
                 <div class="flex items-center justify-between text-xs font-semibold text-stone-700">
-                    <div>
-                        <span>Progress: </span>
-                        <span class="text-stone-900 font-bold" x-text="autoProcessedCount + ' / ' + autoTotalTarget"></span>
-                        <span class="text-stone-400 font-normal" x-text="'(' + autoPercent + '%)'"></span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-stone-500">Progress:</span>
+                        <span class="text-stone-900 font-bold font-mono text-sm" x-text="autoProcessedCount + ' / ' + autoTotalTarget"></span>
+                        <span class="text-emerald-700 font-bold" x-text="'(' + autoPercent + '%)'"></span>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="text-emerald-700">✓ Berhasil: <strong x-text="autoSentCount"></strong></span>
-                        <span class="text-red-600">✕ Gagal: <strong x-text="autoFailedCount"></strong></span>
+                        <span class="text-emerald-700">✓ Berhasil: <strong class="font-mono text-sm" x-text="autoSentCount"></strong></span>
+                        <span class="text-red-600">✕ Gagal: <strong class="font-mono text-sm" x-text="autoFailedCount"></strong></span>
                     </div>
                 </div>
-                <div class="w-full bg-stone-100 rounded-full h-3 overflow-hidden">
-                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 h-3 transition-all duration-300 rounded-full"
-                         :style="'width: ' + autoPercent + '%'"></div>
+
+                {{-- Prominent Styled Progress Bar --}}
+                <div class="w-full bg-stone-200 rounded-full h-4 p-0.5 border border-stone-300 shadow-inner overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full transition-all duration-500 shadow-xs flex items-center justify-end pr-1.5"
+                         :style="'width: ' + autoPercent + '%; min-width: ' + (autoPercent > 0 ? '8px' : '0px') + ';'">
+                        <span x-show="autoPercent >= 15" class="text-[9px] font-extrabold text-white leading-none font-mono" x-text="autoPercent + '%'"></span>
+                    </div>
                 </div>
             </div>
 
             {{-- Live Terminal Log Stream --}}
-            <div class="space-y-2">
+            <div class="space-y-2 pt-2">
                 <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-stone-700 uppercase tracking-wider text-[11px]">Live Activity Log:</span>
                     <button type="button"
@@ -356,14 +365,14 @@
                     </button>
                 </div>
 
-                <div class="bg-stone-950 text-stone-200 rounded-xl p-4 font-mono text-[11px] max-h-56 overflow-y-auto space-y-1 scrollbar-thin">
+                <div class="bg-stone-950 text-stone-200 rounded-xl p-4 font-mono text-[11px] max-h-56 overflow-y-auto space-y-1 scrollbar-thin shadow-inner border border-stone-800">
                     <template x-if="logs.length === 0">
                         <p class="text-stone-500 italic">Belum ada aktivitas pengiriman. Klik tombol "Mulai Kirim Otomatis" untuk memulai.</p>
                     </template>
                     <template x-for="(log, idx) in logs" :key="idx">
                         <div class="flex items-start gap-2 leading-relaxed">
                             <span class="text-stone-500 shrink-0" x-text="log.time"></span>
-                            <span :class="log.type === 'success' ? 'text-emerald-400' : (log.type === 'error' ? 'text-red-400' : (log.type === 'warning' ? 'text-amber-300' : 'text-stone-300'))"
+                            <span :class="log.type === 'success' ? 'text-emerald-400 font-semibold' : (log.type === 'error' ? 'text-red-400 font-semibold' : (log.type === 'warning' ? 'text-amber-300' : 'text-stone-300'))"
                                   x-text="log.text"></span>
                         </div>
                     </template>
@@ -509,8 +518,8 @@
                     </div>
 
                     {{-- Progress Bar --}}
-                    <div class="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
-                        <div class="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 transition-all duration-300 rounded-full"
+                    <div class="w-full bg-stone-200 rounded-full h-3 p-0.5 border border-stone-300 shadow-inner overflow-hidden">
+                        <div class="bg-emerald-600 h-full rounded-full transition-all duration-300"
                              :style="'width: ' + ((currentIndex / queue.length) * 100) + '%'"></div>
                     </div>
                 </div>
@@ -708,6 +717,79 @@
 
     </div>
 
+    {{-- Broadcast Completion Modal Popup --}}
+    <div x-show="showCompletionModal"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs"
+         style="display: none;">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-stone-200 relative overflow-hidden"
+             @click.outside="showCompletionModal = false">
+            
+            {{-- Top Decorative Glow --}}
+            <div class="absolute -top-10 inset-x-0 h-24 bg-gradient-to-b from-emerald-100/70 to-transparent pointer-events-none"></div>
+
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3.5 text-3xl shadow-inner animate-bounce">
+                🎉
+            </div>
+
+            <h3 class="text-xl font-bold text-stone-900">Broadcast WhatsApp Selesai!</h3>
+            <p class="text-xs text-stone-500 mt-1 max-w-xs mx-auto">
+                Seluruh pesan undangan personal dalam sesi ini telah selesai diproses oleh server.
+            </p>
+
+            {{-- Summary Stats Pills --}}
+            <div class="grid grid-cols-3 gap-2 my-5 p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-xs">
+                <div class="p-2.5 bg-white rounded-xl border border-stone-200/80 shadow-2xs">
+                    <span class="text-[10px] text-stone-400 font-semibold block uppercase">Target</span>
+                    <strong class="text-stone-900 text-base font-bold font-mono" x-text="autoTotalTarget">0</strong>
+                </div>
+                <div class="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200/80 shadow-2xs">
+                    <span class="text-[10px] text-emerald-700 font-semibold block uppercase">✓ Berhasil</span>
+                    <strong class="text-emerald-800 text-base font-bold font-mono" x-text="autoSentCount">0</strong>
+                </div>
+                <div class="p-2.5 bg-red-50 rounded-xl border border-red-200/80 shadow-2xs">
+                    <span class="text-[10px] text-red-600 font-semibold block uppercase">✕ Gagal</span>
+                    <strong class="text-red-700 text-base font-bold font-mono" x-text="autoFailedCount">0</strong>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-2.5">
+                <a href="{{ route('couple.guests.index', $couple) }}"
+                   class="w-full py-3 px-4 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold transition-colors shadow-xs">
+                    👥 Lihat Daftar Tamu
+                </a>
+                <button type="button"
+                        @click="showCompletionModal = false"
+                        class="w-full py-3 px-4 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-medium transition-colors cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Floating Sticky Toast Notification --}}
+    <div x-show="toast.show"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-4"
+         class="fixed top-6 right-6 z-50 max-w-sm bg-stone-900 text-white p-4 rounded-2xl shadow-2xl border border-stone-700 flex items-center gap-3 pointer-events-auto"
+         style="display: none;">
+        <span class="text-2xl" x-text="toast.icon || '🎉'"></span>
+        <div class="flex-1 text-xs">
+            <p class="font-bold text-white" x-text="toast.title"></p>
+            <p class="text-stone-400 mt-0.5" x-text="toast.message"></p>
+        </div>
+        <button type="button" @click="toast.show = false" class="text-stone-400 hover:text-white p-1">✕</button>
+    </div>
+
 </div>
 
 @push('scripts')
@@ -740,12 +822,28 @@ function whatsappBlasterApp() {
         autoProcessedCount: 0,
         autoSentCount: 0,
         autoFailedCount: 0,
+        showCompletionModal: false,
         logs: [],
+
+        // Toast State
+        toast: {
+            show: false,
+            title: '',
+            message: '',
+            icon: '🎉'
+        },
 
         init() {
             this.autoQueue = this.queue.filter(g => !g.is_sent && g.phone && g.phone.trim() !== '');
             this.autoTotalTarget = this.autoQueue.length;
             this.checkWahaStatus();
+        },
+
+        showToastNotification(title, message, icon = '🎉') {
+            this.toast = { show: true, title, message, icon };
+            setTimeout(() => {
+                this.toast.show = false;
+            }, 5000);
         },
 
         formatQrData(qrPayload) {
@@ -853,6 +951,7 @@ function whatsappBlasterApp() {
                             this.wahaPollInterval = null;
                             this.showQrBox = false;
                             this.addLog('WhatsApp berhasil terhubung! Siap melakukan pengiriman broadcast.', 'success');
+                            this.showToastNotification('WhatsApp Terhubung!', 'Perangkat siap digunakan untuk broadcast otomatis.', '🟢');
                         }
                     }
                 } catch (e) {
@@ -896,12 +995,13 @@ function whatsappBlasterApp() {
             }
 
             if (this.autoQueue.length === 0) {
-                alert('Tidak ada tamu yang siap dikirim.');
+                alert('Semua tamu pada antrean ini sudah terkirim.');
                 return;
             }
 
             this.isAutoRunning = true;
             this.isAutoPaused = false;
+            this.showCompletionModal = false;
             this.addLog(`Memulai pengiriman otomatis ke ${this.autoQueue.length} tamu (Jeda: ${this.sendDelaySeconds} detik)...`, 'info');
 
             while (this.isAutoRunning && this.autoQueue.length > 0) {
@@ -930,10 +1030,17 @@ function whatsappBlasterApp() {
                             this.autoSentCount++;
                             this.addLog(`✓ Berhasil terkirim ke ${guest.name}!`, 'success');
 
+                            // Find and update item in general queue
+                            const queueItem = this.queue.find(q => q.id === guest.id);
+                            if (queueItem) queueItem.is_sent = true;
+
+                            // Update header counters
                             const sentEl = document.getElementById('stat-total-sent');
                             const unsentEl = document.getElementById('stat-total-unsent');
+                            const queueCountEl = document.getElementById('stat-queue-count');
                             if (sentEl && data.total_sent !== undefined) sentEl.textContent = data.total_sent;
                             if (unsentEl && data.total_unsent !== undefined) unsentEl.textContent = data.total_unsent;
+                            if (queueCountEl) queueCountEl.textContent = Math.max(0, parseInt(queueCountEl.textContent || '0') - 1);
                         } else {
                             this.autoFailedCount++;
                             this.addLog(`✕ Gagal mengirim ke ${guest.name}: ${data.message || data.error || 'Respons tidak valid'}`, 'error');
@@ -949,8 +1056,9 @@ function whatsappBlasterApp() {
                 }
 
                 this.autoProcessedCount++;
-                this.autoQueue.shift();
+                this.autoQueue.shift(); // Remove from queue
 
+                // Delay between dispatches to avoid spamming
                 if (this.autoQueue.length > 0 && this.isAutoRunning && !this.isAutoPaused) {
                     await new Promise(resolve => setTimeout(resolve, this.sendDelaySeconds * 1000));
                 }
@@ -959,6 +1067,10 @@ function whatsappBlasterApp() {
             if (this.autoQueue.length === 0) {
                 this.isAutoRunning = false;
                 this.addLog(`🎉 Pengiriman broadcast selesai! Total terkirim: ${this.autoSentCount}, Gagal: ${this.autoFailedCount}`, 'success');
+                
+                // Show completion popup modal & toast
+                this.showCompletionModal = true;
+                this.showToastNotification('🎉 Broadcast WhatsApp Selesai!', `Total ${this.autoSentCount} pesan berhasil dikirim ke nomor tamu.`, '🎉');
             }
         },
 
