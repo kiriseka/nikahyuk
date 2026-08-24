@@ -6,6 +6,9 @@ use App\Models\Couple;
 use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
 
 class GuestManagementTest extends TestCase
@@ -140,5 +143,46 @@ class GuestManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    public function test_couple_can_bulk_import_guests_from_excel_file(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create(['user_id' => $user->id]);
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setCellValue('A1', 'Nama Tamu');
+        $sheet->setCellValue('B1', 'Nomor WhatsApp');
+        $sheet->setCellValue('C1', 'Jumlah Pax');
+        $sheet->setCellValue('A2', 'Rian Hidayat');
+        $sheet->setCellValue('B2', '628123456780');
+        $sheet->setCellValue('C2', '2');
+
+        $writer = new Xlsx($spreadsheet);
+        $tempPath = tempnam(sys_get_temp_dir(), 'test_guest_').'.xlsx';
+        $writer->save($tempPath);
+
+        $uploadedFile = new UploadedFile(
+            $tempPath,
+            'daftar_tamu.xlsx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            null,
+            true
+        );
+
+        $response = $this->actingAs($user)->post(route('couple.guests.import.process', $couple), [
+            'excel_file' => $uploadedFile,
+        ]);
+
+        $response->assertRedirect(route('couple.guests.index', $couple));
+        $this->assertDatabaseHas('guests', [
+            'couple_id' => $couple->id,
+            'name' => 'Rian Hidayat',
+            'phone' => '628123456780',
+            'party_size' => 2,
+        ]);
+
+        @unlink($tempPath);
     }
 }

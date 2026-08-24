@@ -7,6 +7,7 @@ use App\Models\Couple;
 use App\Models\Guest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -227,7 +228,19 @@ class GuestController extends Controller
     public function import(Request $request, Couple $couple): RedirectResponse
     {
         $request->validate([
-            'excel_file' => ['nullable', 'file', 'mimes:xlsx,xls,csv,txt', 'max:10240'],
+            'excel_file' => [
+                'nullable',
+                'file',
+                'max:10240',
+                function ($attribute, $value, $fail) {
+                    if ($value instanceof UploadedFile) {
+                        $ext = strtolower($value->getClientOriginalExtension());
+                        if (! in_array($ext, ['xlsx', 'xls', 'csv', 'txt'])) {
+                            $fail('File excel harus berupa file dengan ekstensi: .xlsx, .xls, .csv, atau .txt.');
+                        }
+                    }
+                },
+            ],
             'raw_text' => ['nullable', 'string', 'max:50000'],
         ]);
 
@@ -239,9 +252,13 @@ class GuestController extends Controller
 
         if ($request->hasFile('excel_file')) {
             $file = $request->file('excel_file');
-            $spreadsheet = IOFactory::load($file->getRealPath());
-            $worksheet = $spreadsheet->getActiveSheet();
-            $data = $worksheet->toArray(null, true, true, true);
+            try {
+                $spreadsheet = IOFactory::load($file->getRealPath());
+                $worksheet = $spreadsheet->getActiveSheet();
+                $data = $worksheet->toArray(null, true, true, true);
+            } catch (\Throwable $e) {
+                return back()->withErrors(['excel_file' => 'Gagal membaca file spreadsheet. Pastikan file berformat Excel (.xlsx / .xls) atau CSV yang valid.']);
+            }
 
             $isFirstRow = true;
             foreach ($data as $row) {
@@ -317,11 +334,12 @@ class GuestController extends Controller
 
         if (! empty($rows) && ! $couple->canAddGuest(count($rows))) {
             $remaining = max(0, ($couple->guests_limit ?? 999999) - $couple->guests()->count());
+            $importCount = count($rows);
 
-            return back()->withErrors(['excel_file' => 'Jumlah tamu yang diimpor ('.count($rows)." tamu) melebihi sisa kuota akun Anda ({$remaining} tamu tersisa pada Paket {$couple->plan_label}). Silakan upgrade paket untuk kuota lebih besar."])
+            return back()->withErrors(['excel_file' => "Jumlah tamu yang diimpor ({$importCount} tamu) melebihi sisa kuota akun Anda ({$remaining} tamu tersisa pada Paket {$couple->plan_label}). Silakan upgrade paket untuk kuota lebih besar."])
                 ->with('show_upsell', [
                     'title' => '👥 Kuota Tamu Terlampaui',
-                    'message' => "Jumlah data impor ({$count} baris) melebihi kuota <strong>Paket {$couple->plan_label}</strong>.<br><br>Upgrade paket untuk kuota tamu lebih besar!",
+                    'message' => "Jumlah data impor ({$importCount} baris) melebihi kuota <strong>Paket {$couple->plan_label}</strong>.<br><br>Upgrade paket untuk kuota tamu lebih besar!",
                     'icon' => '👥',
                 ]);
         }
