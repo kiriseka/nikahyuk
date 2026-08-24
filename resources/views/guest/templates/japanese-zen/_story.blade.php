@@ -1,5 +1,5 @@
 {{-- ─── JAPANESE ZEN STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-10" data-aos="fade-up">
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#dc2626] font-semibold mb-1">愛の物語 • Kisah Cinta</p>
         <h2 class="text-2xl sm:text-3xl text-stone-900 font-serif">

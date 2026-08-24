@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-12" data-aos="fade-up">
+<section id="story" class="relative text-center py-12 overflow-hidden" data-aos="fade-up">
     <div class="mb-10">
         <p class="text-xs uppercase tracking-[0.4em] text-stone-500 font-semibold mb-1">Chapter of Love</p>
         <h2 class="text-3xl sm:text-4xl text-stone-900 font-serif italic">

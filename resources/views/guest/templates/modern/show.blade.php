@@ -166,7 +166,7 @@
 </section>
 
 @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
-<section id="story" class="py-20 px-6 text-center" style="background-color: #16213e;">
+<section id="story" class="py-20 px-6 text-center overflow-hidden" style="background-color: #16213e;">
     <p class="text-xs tracking-[0.3em] uppercase mb-4 opacity-40 text-gray-400">{{ $couple->getSectionTitle('story', 'Our Story') }}</p>
     <div class="h-px w-8 mx-auto mb-8 opacity-30 bg-white"></div>
     @include('guest.components.love-story-timeline', ['couple' => $couple])

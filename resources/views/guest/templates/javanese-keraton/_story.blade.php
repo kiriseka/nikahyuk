@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-10" data-aos="fade-up">
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d97706] font-serif mb-1">Kidung Tresna</p>
         <h2 class="text-2xl sm:text-3xl text-stone-900 font-serif">

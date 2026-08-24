@@ -1,5 +1,5 @@
 {{-- ─── CELESTIAL STARLIGHT STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-10" data-aos="fade-up">
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#fde047] font-celestial font-semibold mb-1">Jalinan Bintang</p>
         <h2 class="font-celestial text-2xl sm:text-3xl text-[#f1f5f9]">

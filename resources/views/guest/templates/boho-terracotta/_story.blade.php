@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-10" data-aos="fade-up">
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#c2410c] font-boho font-semibold mb-1">Kisah Kami</p>
         <h2 class="font-boho text-2xl sm:text-3xl text-[#291a15]">
