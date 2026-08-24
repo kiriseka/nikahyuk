@@ -41,6 +41,8 @@ class PlanTierFactory extends Factory
             'max_gift_registries' => fake()->randomElement([0, 10, null]),
             'can_budget_planner' => fake()->boolean(75),
             'max_budget_expenses' => fake()->randomElement([0, 10, 40, null]),
+            'can_bulk_download_album' => fake()->boolean(50),
+            'max_bulk_download_photos' => fake()->randomElement([0, 50, 100, null]),
             'allowed_template_tiers' => ['free', 'bronze', 'silver', 'gold'],
             'badge_color' => 'amber',
             'description' => fake()->sentence(),

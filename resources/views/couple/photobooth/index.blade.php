@@ -46,10 +46,18 @@
             </a>
 
             @if($photosCount > 0)
-            <a href="{{ route('couple.photobooth.export-zip', $couple) }}"
-               class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-2xs">
-                <span>📥 Unduh ZIP</span>
-            </a>
+                @if($couple->canBulkDownloadAlbum())
+                    <a href="{{ route('couple.archive.photobooth-zip', $couple) }}"
+                       class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-2xs">
+                        <span>📥 Unduh ZIP {{ $couple->bulk_download_photos_limit ? "({$couple->bulk_download_photos_limit} Foto)" : '(Semua)' }}</span>
+                    </a>
+                @else
+                    <button type="button"
+                            onclick="window.dispatchEvent(new CustomEvent('open-upsell-modal', { detail: { featureName: 'Unduh Massal Album ZIP', requiredTier: 'Silver / Gold VIP' } }))"
+                            class="px-4 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer">
+                        <span>🔒 Unduh ZIP</span>
+                    </button>
+                @endif
             @endif
         </div>
         @endif

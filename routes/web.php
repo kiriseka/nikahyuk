@@ -22,6 +22,7 @@ use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
+use App\Http\Controllers\Couple\WeddingArchiveController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
 use App\Http\Controllers\Guest\CalendarController;
 use App\Http\Controllers\Guest\GiftRegistryClaimController;
@@ -213,7 +214,12 @@ Route::prefix('{couple:slug}')
         Route::delete('photobooth/frames/{frame}', [PhotoboothController::class, 'destroyFrame'])->name('photobooth.frames.destroy');
         Route::patch('photobooth/photos/{photo}/approval', [PhotoboothController::class, 'toggleApproval'])->name('photobooth.photos.toggle');
         Route::delete('photobooth/photos/{photo}', [PhotoboothController::class, 'destroyPhoto'])->name('photobooth.photos.destroy');
-        Route::get('photobooth/export-zip', [PhotoboothController::class, 'downloadZip'])->name('photobooth.export-zip');
+        Route::get('photobooth/export-zip', [WeddingArchiveController::class, 'downloadPhotoboothZip'])->name('photobooth.export-zip');
+
+        // Wedding Memory Archive & Bulk Album ZIP Downloads
+        Route::get('archive/photobooth-zip', [WeddingArchiveController::class, 'downloadPhotoboothZip'])->name('archive.photobooth-zip');
+        Route::get('archive/gallery-zip', [WeddingArchiveController::class, 'downloadGalleryZip'])->name('archive.gallery-zip');
+        Route::get('archive/master-vault', [WeddingArchiveController::class, 'downloadMasterVaultZip'])->name('archive.master-vault');
 
         // Invitation Content, Love Story & Modular Section Settings
         Route::get('invitation-settings', [InvitationSettingsController::class, 'edit'])->name('invitation-settings.edit');

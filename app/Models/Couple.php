@@ -878,6 +878,16 @@ class Couple extends Model
         return ($this->budgetExpenses()->count() + $count) <= $limit;
     }
 
+    public function canBulkDownloadAlbum(): bool
+    {
+        return (bool) $this->tierSetting()->can_bulk_download_album;
+    }
+
+    public function getBulkDownloadPhotosLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_bulk_download_photos;
+    }
+
     /**
      * Initialize default budget categories if couple has none.
      */

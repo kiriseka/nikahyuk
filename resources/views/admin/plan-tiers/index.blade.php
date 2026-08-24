@@ -141,6 +141,11 @@
                                 <input type="number" name="max_budget_expenses" value="{{ old('max_budget_expenses', $tier->max_budget_expenses) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Unduh ZIP</label>
+                                <input type="number" name="max_bulk_download_photos" value="{{ old('max_bulk_download_photos', $tier->max_bulk_download_photos) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
                         </div>
                     </div>
 
@@ -207,6 +212,12 @@
                                 <input type="checkbox" name="can_budget_planner" value="1" {{ $tier->can_budget_planner ? 'checked' : '' }}
                                        class="rounded text-amber-600 focus:ring-amber-500">
                                 <span class="font-medium text-stone-700">📊 Budget &amp; Expense Planner</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_bulk_download_album" value="1" {{ $tier->can_bulk_download_album ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">📦 Unduh Massal Album (.ZIP)</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Intervention\Image\Laravel\Facades\Image;
 
 class PhotoboothStudioController extends Controller
 {
@@ -82,8 +83,17 @@ class PhotoboothStudioController extends Controller
             ], 422);
         }
 
-        $fileName = 'photobooth_photos/pb_'.Str::random(24).'.jpg';
-        Storage::disk('public')->put($fileName, $data);
+        try {
+            $compressed = Image::decode($data)
+                ->scaleDown(width: 1920)
+                ->encodeUsingFileExtension('webp', quality: 85);
+
+            $fileName = 'photobooth_photos/pb_'.Str::random(24).'.webp';
+            Storage::disk('public')->put($fileName, (string) $compressed);
+        } catch (\Throwable) {
+            $fileName = 'photobooth_photos/pb_'.Str::random(24).'.jpg';
+            Storage::disk('public')->put($fileName, $data);
+        }
 
         $guestId = null;
         if (! empty($validated['guest_token'])) {
