@@ -7,8 +7,14 @@
         </p>
     </div>
 @elseif($couple->isTimelineStory() && $couple->loveStories->isNotEmpty())
-    {{-- Interactive Multi-Chapter Timeline Mode --}}
-    <div class="relative max-w-3xl mx-auto py-6 px-2 sm:px-4 md:px-6 overflow-hidden">
+    {{-- Interactive Multi-Chapter Timeline Mode with Clickable Photo Lightbox --}}
+    <div x-data="{
+             activeStoryModal: false,
+             activePhotoUrl: '',
+             activePhotoTitle: '',
+             activePhotoDate: ''
+         }"
+         class="relative max-w-3xl mx-auto py-6 px-2 sm:px-4 md:px-6 overflow-hidden">
         
         {{-- Central Timeline Spine --}}
         <div class="absolute left-1/2 top-8 bottom-8 w-0.5 bg-gradient-to-b from-transparent via-amber-400/50 to-transparent -translate-x-1/2 pointer-events-none"></div>
@@ -40,13 +46,22 @@
                                 <span class="text-[9px] sm:text-[10px] font-mono text-stone-400">Chapter #{{ $index + 1 }}</span>
                             </div>
 
-                            {{-- Photo (if exists) --}}
+                            {{-- Clickable Photo (if exists) --}}
                             @if($story->photo_url)
-                                <div class="w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80 shadow-inner">
+                                <div @click="activePhotoUrl = '{{ $story->photo_url }}'; activePhotoTitle = '{{ addslashes($story->title) }}'; activePhotoDate = '{{ addslashes($story->date_label ?? '') }}'; activeStoryModal = true"
+                                     class="group/photo relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80 shadow-inner cursor-pointer"
+                                     title="Klik untuk melihat foto lebih jelas">
                                     <img src="{{ $story->photo_url }}"
                                          alt="{{ $story->title }}"
                                          loading="lazy"
-                                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                                         class="w-full h-full object-cover transition-transform duration-500 group-hover/photo:scale-105">
+                                    
+                                    {{-- Hover Indicator Overlay --}}
+                                    <div class="absolute inset-0 bg-black/25 opacity-0 group-hover/photo:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                        <div class="w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-stone-900 shadow-md text-xs">
+                                            🔍
+                                        </div>
+                                    </div>
                                 </div>
                             @endif
 
@@ -68,6 +83,47 @@
 
                 </div>
             @endforeach
+        </div>
+
+        {{-- Fullscreen Story Photo Modal / Lightbox --}}
+        <div x-show="activeStoryModal"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @keydown.escape.window="activeStoryModal = false"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+             style="display: none;">
+            
+            {{-- Close Button --}}
+            <button type="button"
+                    @click="activeStoryModal = false"
+                    class="absolute top-4 right-4 z-50 text-white/90 hover:text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
+                    title="Tutup">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            {{-- Modal Image Container --}}
+            <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center justify-center p-2"
+                 @click.away="activeStoryModal = false">
+                <img :src="activePhotoUrl"
+                     :alt="activePhotoTitle || 'Foto Kisah Cinta'"
+                     class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-2 border-white/20">
+                
+                <div class="mt-3 text-center">
+                    <span x-show="activePhotoDate"
+                          x-text="activePhotoDate"
+                          class="inline-block text-[10px] uppercase tracking-wider font-bold bg-amber-500/30 text-amber-200 px-2.5 py-0.5 rounded-full mb-1">
+                    </span>
+                    <p class="text-sm sm:text-base font-semibold text-white drop-shadow-md"
+                       x-text="activePhotoTitle">
+                    </p>
+                </div>
+            </div>
         </div>
 
     </div>
