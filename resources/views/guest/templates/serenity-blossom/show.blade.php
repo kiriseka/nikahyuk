@@ -224,7 +224,6 @@
                     }
                 }
             };
-        }       };
         }
 
         function countdownTimer(targetDate) {
