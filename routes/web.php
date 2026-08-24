@@ -31,6 +31,9 @@ use App\Http\Controllers\Guest\GiftRegistryClaimController;
 use App\Http\Controllers\Guest\InvitationController;
 use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
+use App\Models\Couple;
+use App\Models\PlanTier;
+use App\Models\Template;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,7 +42,14 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    return view('welcome');
+    $templates = Template::where('is_active', true)->get();
+    $tiers = PlanTier::where('is_active', true)->orderBy('sort_order')->get();
+    if ($tiers->isEmpty()) {
+        $tiers = collect(PlanTier::defaultDefinitions())->map(fn ($data) => new PlanTier($data));
+    }
+    $demoCouple = Couple::where('is_active', true)->first();
+
+    return view('welcome', compact('templates', 'tiers', 'demoCouple'));
 })->name('home');
 
 /*
