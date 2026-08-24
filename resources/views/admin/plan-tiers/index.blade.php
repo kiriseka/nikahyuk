@@ -90,7 +90,7 @@
                             <span class="text-[10px] text-stone-500 italic">* Kosongkan isian untuk UNLIMITED (Tanpa Batas)</span>
                         </div>
 
-                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
                             <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Tamu</label>
                                 <input type="number" name="max_guests" value="{{ old('max_guests', $tier->max_guests) }}" placeholder="∞ Unlimited"
@@ -262,14 +262,14 @@
                             Deskripsi Singkat Paket
                         </label>
                         <input type="text" name="description" value="{{ old('description', $tier->description) }}"
-                               placeholder="Contoh: Paket hemat untuk pernikahan intim..."
-                               class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-amber-500 transition-colors">
+                                placeholder="Contoh: Paket hemat untuk pernikahan intim..."
+                                class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-amber-500 transition-colors">
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-stone-100 flex items-center justify-end">
                     <button type="submit"
-                            class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors shadow-xs">
+                            class="w-full sm:w-auto px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold tracking-wider uppercase transition-colors shadow-xs">
                         💾 Simpan Perubahan {{ $tier->name }}
                     </button>
                 </div>

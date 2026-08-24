@@ -76,95 +76,163 @@
         </form>
     </div>
 
-    {{-- Messages Table --}}
-    <div class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-xs">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-stone-600">
-                <thead class="bg-stone-50/80 border-b border-stone-200/80 text-[11px] uppercase tracking-wider text-stone-500 font-semibold">
-                    <tr>
-                        <th class="px-6 py-4">Pengirim & Waktu</th>
-                        <th class="px-4 py-4">Untuk Pasangan</th>
-                        <th class="px-6 py-4">Isi Ucapan & Doa</th>
-                        <th class="px-4 py-4">Status Moderasi</th>
-                        <th class="px-6 py-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-stone-100">
-                    @forelse($messages as $msg)
-                    <tr class="hover:bg-stone-50/60 transition-colors">
-                        {{-- Pengirim & Waktu --}}
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="font-semibold text-stone-900">{{ $msg->guest_name }}</div>
-                            <div class="text-[11px] text-stone-400 mt-0.5">{{ $msg->created_at->diffForHumans() }}</div>
-                        </td>
+    {{-- Messages List Container (Mobile Cards + Desktop Table) --}}
+    @if($messages->isNotEmpty())
 
-                        {{-- Untuk Pasangan --}}
-                        <td class="px-4 py-4 whitespace-nowrap">
-                            @if($msg->couple)
-                            <div class="font-medium text-stone-800">
-                                {{ $msg->couple->bride_name }} & {{ $msg->couple->groom_name }}
-                            </div>
-                            <a href="{{ route('invite.show', $msg->couple) }}" target="_blank" class="text-[11px] font-mono text-amber-600 hover:underline">
-                                /{{ $msg->couple->slug }}
-                            </a>
-                            @else
-                            <span class="text-stone-400">-</span>
-                            @endif
-                        </td>
+        {{-- 1. Mobile Cards View (< md) --}}
+        <div class="md:hidden space-y-3">
+            @foreach($messages as $msg)
+            <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-xs space-y-3">
+                {{-- Header: Sender & Target Couple --}}
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 font-bold text-xs flex items-center justify-center shrink-0">
+                            {{ strtoupper(substr($msg->guest_name, 0, 1)) }}
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-sm leading-snug">{{ $msg->guest_name }}</h3>
+                            <p class="text-[11px] text-stone-400 mt-0.5">{{ $msg->created_at->diffForHumans() }}</p>
+                        </div>
+                    </div>
 
-                        {{-- Pesan --}}
-                        <td class="px-6 py-4 max-w-md">
-                            <p class="text-stone-700 leading-relaxed italic">
-                                "{{ $msg->message }}"
-                            </p>
-                        </td>
+                    @if($msg->couple)
+                    <a href="{{ route('invite.show', $msg->couple) }}" target="_blank"
+                       class="text-[11px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70 truncate max-w-[130px]"
+                       title="Untuk: {{ $msg->couple->bride_name }} & {{ $msg->couple->groom_name }}">
+                        /{{ $msg->couple->slug }}
+                    </a>
+                    @endif
+                </div>
 
-                        {{-- Status Moderasi --}}
-                        <td class="px-4 py-4 whitespace-nowrap">
-                            <form method="POST" action="{{ route('admin.guestbook.toggle-approval', $msg) }}">
-                                @csrf
-                                <button type="submit"
-                                        title="Klik untuk ubah status tampil"
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors {{ $msg->is_approved ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80' : 'bg-amber-100 text-amber-800 hover:bg-amber-200/80' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $msg->is_approved ? 'bg-emerald-600' : 'bg-amber-600' }}"></span>
-                                    <span>{{ $msg->is_approved ? 'Disetujui (Tampil)' : 'Disembunyikan' }}</span>
-                                </button>
-                            </form>
-                        </td>
+                {{-- Prayer / Wish Message Body --}}
+                <div class="p-3 bg-stone-50 rounded-xl border border-stone-100 text-xs text-stone-700 leading-relaxed italic">
+                    "{{ $msg->message }}"
+                </div>
 
-                        {{-- Aksi --}}
-                        <td class="px-6 py-4 text-right whitespace-nowrap">
-                            <form method="POST" action="{{ route('admin.guestbook.destroy', $msg) }}" onsubmit="return confirm('Hapus pesan ucapan ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                        title="Hapus Ucapan"
-                                        class="p-2 text-stone-400 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 rounded-lg transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                    </svg>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="5" class="px-6 py-12 text-center text-stone-400">
-                            <p class="text-xs font-medium text-stone-600">Tidak ada pesan ucapan yang ditemukan.</p>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                {{-- Controls & Actions Bar --}}
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <form method="POST" action="{{ route('admin.guestbook.toggle-approval', $msg) }}">
+                        @csrf
+                        <button type="submit"
+                                title="Klik untuk ubah status tampil"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer {{ $msg->is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $msg->is_approved ? 'bg-emerald-600' : 'bg-amber-600' }}"></span>
+                            <span>{{ $msg->is_approved ? 'Tampil di Undangan' : 'Disembunyikan' }}</span>
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ route('admin.guestbook.destroy', $msg) }}" onsubmit="return confirm('Hapus pesan ucapan dari {{ addslashes($msg->guest_name) }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                title="Hapus Ucapan"
+                                class="p-1.5 text-stone-400 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        {{-- 2. Desktop Table View (>= md) --}}
+        <div class="hidden md:block bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-stone-600">
+                    <thead class="bg-stone-50/80 border-b border-stone-200/80 text-[11px] uppercase tracking-wider text-stone-500 font-semibold">
+                        <tr>
+                            <th class="px-6 py-4">Pengirim & Waktu</th>
+                            <th class="px-4 py-4">Untuk Pasangan</th>
+                            <th class="px-6 py-4">Isi Ucapan & Doa</th>
+                            <th class="px-4 py-4">Status Moderasi</th>
+                            <th class="px-6 py-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        @foreach($messages as $msg)
+                        <tr class="hover:bg-stone-50/60 transition-colors">
+                            {{-- Pengirim & Waktu --}}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="font-semibold text-stone-900">{{ $msg->guest_name }}</div>
+                                <div class="text-[11px] text-stone-400 mt-0.5">{{ $msg->created_at->diffForHumans() }}</div>
+                            </td>
+
+                            {{-- Untuk Pasangan --}}
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                @if($msg->couple)
+                                <div class="font-medium text-stone-800">
+                                    {{ $msg->couple->bride_name }} & {{ $msg->couple->groom_name }}
+                                </div>
+                                <a href="{{ route('invite.show', $msg->couple) }}" target="_blank" class="text-[11px] font-mono text-amber-600 hover:underline">
+                                    /{{ $msg->couple->slug }}
+                                </a>
+                                @else
+                                <span class="text-stone-400">-</span>
+                                @endif
+                            </td>
+
+                            {{-- Pesan --}}
+                            <td class="px-6 py-4 max-w-md">
+                                <p class="text-stone-700 leading-relaxed italic">
+                                    "{{ $msg->message }}"
+                                </p>
+                            </td>
+
+                            {{-- Status Moderasi --}}
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <form method="POST" action="{{ route('admin.guestbook.toggle-approval', $msg) }}">
+                                    @csrf
+                                    <button type="submit"
+                                            title="Klik untuk ubah status tampil"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer {{ $msg->is_approved ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/80' : 'bg-amber-100 text-amber-800 hover:bg-amber-200/80' }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $msg->is_approved ? 'bg-emerald-600' : 'bg-amber-600' }}"></span>
+                                        <span>{{ $msg->is_approved ? 'Disetujui (Tampil)' : 'Disembunyikan' }}</span>
+                                    </button>
+                                </form>
+                            </td>
+
+                            {{-- Aksi --}}
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <form method="POST" action="{{ route('admin.guestbook.destroy', $msg) }}" onsubmit="return confirm('Hapus pesan ucapan ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            title="Hapus Ucapan"
+                                            class="p-2 text-stone-400 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {{-- Pagination --}}
         @if($messages->hasPages())
-        <div class="px-6 py-4 border-t border-stone-200/80 bg-stone-50/50">
+        <div class="mt-4">
             {{ $messages->links() }}
         </div>
         @endif
-    </div>
+
+    @else
+        {{-- Empty State --}}
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-8 sm:p-12 text-center text-stone-500 shadow-xs">
+            <div class="w-12 h-12 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                💬
+            </div>
+            <h3 class="text-base font-semibold text-stone-800">Tidak Ada Pesan Ucapan</h3>
+            <p class="text-xs text-stone-400 max-w-sm mx-auto mt-1">
+                Tidak ada pesan doa atau ucapan yang sesuai dengan filter atau kata kunci pencarian Anda.
+            </p>
+        </div>
+    @endif
 
 </div>
 @endsection

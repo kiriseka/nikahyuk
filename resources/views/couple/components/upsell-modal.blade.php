@@ -2,6 +2,7 @@
 <div x-data="upsellModalComponent()"
      x-init="initUpsell()"
      @open-upsell.window="openModal($event.detail)"
+     @open-upsell-modal.window="openModal($event.detail)"
      @keydown.escape.window="closeModal()"
      x-show="isOpen"
      x-cloak
@@ -235,14 +236,15 @@ function upsellModalComponent() {
             @endif
         },
         openModal(detail = {}) {
-            this.title = detail.title || 'Tingkatkan Paket Anda';
-            this.rawMessage = detail.message || '';
+            this.title = detail.title || (detail.featureName ? 'Fitur Eksklusif: ' + detail.featureName : 'Tingkatkan Paket Anda');
+            this.rawMessage = detail.message || (detail.featureName ? 'Fitur <strong>' + detail.featureName + '</strong> memerlukan paket yang lebih tinggi.' : '');
             this.icon = detail.icon || '👑';
             
-            if (detail.plan && this.tierConfigs[detail.plan]) {
-                this.selectedPlan = detail.plan;
-            } else if (detail.title && (detail.title.includes('Tema') || detail.title.includes('Watermark'))) {
+            let reqTier = (detail.plan || detail.requiredTier || '').toLowerCase();
+            if (reqTier.includes('gold') || this.title.includes('Tema') || this.title.includes('Watermark') || this.title.includes('VIP')) {
                 this.selectedPlan = 'gold';
+            } else if (reqTier.includes('bronze')) {
+                this.selectedPlan = 'bronze';
             } else {
                 this.selectedPlan = 'silver';
             }

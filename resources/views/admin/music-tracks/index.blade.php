@@ -58,7 +58,7 @@
         </form>
     </div>
 
-    {{-- Tracks Table --}}
+    {{-- Tracks List Container (Mobile Cards + Desktop Table) --}}
     <div class="bg-white rounded-2xl border border-stone-200/80 shadow-xs overflow-hidden">
         @if($tracks->isEmpty())
         <div class="text-center py-16 px-4">
@@ -76,7 +76,75 @@
             </a>
         </div>
         @else
-        <div class="overflow-x-auto">
+        
+        {{-- 1. Mobile Cards View (< md) --}}
+        <div class="md:hidden divide-y divide-stone-100">
+            @foreach($tracks as $track)
+            <div class="p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-stone-900 text-sm truncate">{{ $track->title }}</h3>
+                            <p class="text-xs text-stone-500 truncate">{{ $track->artist ?: 'Unknown Artist' }}</p>
+                        </div>
+                    </div>
+
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200 shrink-0">
+                        {{ $track->category ?: 'Umum' }}
+                    </span>
+                </div>
+
+                {{-- Audio Player --}}
+                <div class="pt-1">
+                    <audio controls preload="none" class="w-full h-8">
+                        <source src="{{ $track->audio_url }}" type="audio/mpeg">
+                        Browser tidak mendukung audio.
+                    </audio>
+                </div>
+
+                {{-- Controls & Actions Bar --}}
+                <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <form method="POST" action="{{ route('admin.music-tracks.toggle-active', $track) }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer {{ $track->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $track->is_active ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                            {{ $track->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </button>
+                    </form>
+
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('admin.music-tracks.edit', $track) }}"
+                           class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            <span>Edit</span>
+                        </a>
+
+                        <form method="POST" action="{{ route('admin.music-tracks.destroy', $track) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus lagu ini dari Pustaka Musik?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                    class="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                                    title="Hapus Lagu">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        {{-- 2. Desktop Table View (>= md) --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="bg-stone-50/80 border-b border-stone-200/80 text-stone-500 uppercase tracking-wider font-semibold">
