@@ -141,6 +141,94 @@
     {{-- SECTION A: WAHA AUTOMATED SERVER-SIDE DISPATCHER --}}
     <div x-show="blasterMode === 'auto'" x-transition class="space-y-6">
         
+        {{-- Privacy Guarantee & Safety / Anti-Banned Notice Card --}}
+        <div class="bg-gradient-to-br from-stone-50 via-white to-amber-50/40 rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0 shadow-2xs">
+                    🛡️
+                </div>
+                <div class="flex-1 space-y-1">
+                    <h3 class="text-sm font-bold text-stone-900 flex items-center gap-2 flex-wrap">
+                        <span>Jaminan Privasi Akun & Panduan Keamanan WhatsApp</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            🔒 100% Rahasia & Aman
+                        </span>
+                    </h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        Harap baca panduan privasi dan tips keamanan berikut sebelum menautkan akun WhatsApp Anda.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1 text-xs">
+                {{-- Column 1: Privacy Guarantee --}}
+                <div class="p-3.5 bg-white rounded-xl border border-stone-200/80 shadow-2xs space-y-1.5">
+                    <div class="flex items-center gap-1.5 font-bold text-emerald-800">
+                        <span>🔒</span>
+                        <h4>Kerahasiaan WhatsApp Terjamin</h4>
+                    </div>
+                    <p class="text-[11px] text-stone-600 leading-relaxed">
+                        NikahYuk <strong>TIDAK PERNAH</strong> membaca, merekam, atau memiliki akses ke riwayat chat pribadi, kontak HP, panggilan, maupun media Anda. Gateway hanya bertindak sebagai pengantar pesan broadcast undangan kepada daftar tamu yang Anda tentukan. Sesi dapat Anda putuskan (logout) kapan saja.
+                    </p>
+                </div>
+
+                {{-- Column 2: Disclaimer of Liability --}}
+                <div class="p-3.5 bg-white rounded-xl border border-amber-200/80 bg-amber-50/30 shadow-2xs space-y-1.5">
+                    <div class="flex items-center gap-1.5 font-bold text-amber-900">
+                        <span>⚠️</span>
+                        <h4>Penafian Tanggung Jawab (Disclaimer)</h4>
+                    </div>
+                    <p class="text-[11px] text-stone-600 leading-relaxed">
+                        Penggunaan fitur kirim otomatis ini dilakukan secara sadar oleh pengguna. Segala bentuk sanksi, pembatasan sementara, atau pemblokiran akun oleh pihak WhatsApp akibat pengiriman masal yang agresif atau laporan dari penerima <strong>bukan merupakan tanggung jawab pihak NikahYuk</strong>.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Collapsible Anti-Banned Tips Accordion --}}
+            <div class="pt-1 border-t border-stone-200/60">
+                <button type="button"
+                        @click="showSafetyTips = !showSafetyTips"
+                        class="w-full py-2 px-3 rounded-xl bg-stone-100/70 hover:bg-stone-100 text-stone-700 font-semibold text-xs transition-colors flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <span>💡</span>
+                        <span>5 Tips & Trik Pencegahan Blokir Akun WhatsApp (Panduan Resmi WAHA)</span>
+                    </div>
+                    <span class="text-stone-400 text-xs font-mono" x-text="showSafetyTips ? '▲ Sembunyikan' : '▼ Lihat Tips'"></span>
+                </button>
+
+                <div x-show="showSafetyTips" x-transition class="mt-3 p-4 bg-white rounded-xl border border-stone-200 text-xs text-stone-700 space-y-3 shadow-2xs">
+                    <ol class="list-decimal list-inside space-y-2 text-[11px] text-stone-600 leading-relaxed">
+                        <li>
+                            <strong class="text-stone-900">Gunakan Nomor Lama & Aktif:</strong> Jangan gunakan nomor baru atau nomor SIM yang baru dibeli. Gunakan nomor WhatsApp yang sudah memiliki riwayat chat bertukar pesan secara rutin sehari-hari.
+                        </li>
+                        <li>
+                            <strong class="text-stone-900">Pertahankan Jeda Pengiriman (Delay):</strong> Selalu gunakan jeda pengiriman minimal <strong>3 hingga 5 detik per pesan</strong>. Hindari mengirim terlalu cepat agar tidak memicu deteksi bot spam otomatis dari sistem keamanan WhatsApp.
+                        </li>
+                        <li>
+                            <strong class="text-stone-900">Pesan Terpersonalisasi:</strong> Template undangan NikahYuk secara otomatis menyertakan nama unik tamu di setiap pesan (`Halo Bapak/Ibu [Nama Tamu]...`) sehingga setiap pesan berbeda dan tidak dianggap sebagai pesan massal identik.
+                        </li>
+                        <li>
+                            <strong class="text-stone-900">Kirim Bertahap (Batching):</strong> Jika Anda memiliki ratusan tamu (misal 300+ tamu), kirim per sesi (misal 50–100 tamu per sesi), lalu beri jeda istirahat 1–2 jam sebelum memulai sesi berikutnya.
+                        </li>
+                        <li>
+                            <strong class="text-stone-900">Pastikan Penerima Mengenal Anda:</strong> Hanya kirimkan undangan ke nomor keluarga, sahabat, dan kerabat yang mengenal Anda agar mereka tidak menekan tombol <em>"Laporkan Spam (Report)"</em> pada WhatsApp mereka.
+                        </li>
+                    </ol>
+
+                    <div class="pt-2 border-t border-stone-100 flex items-center justify-between flex-wrap gap-2 text-[11px]">
+                        <span class="text-stone-500">Sumber referensi resmi WAHA Anti-Blocking Guide:</span>
+                        <a href="https://waha.devlike.pro/docs/overview/how-to-avoid-blocking/" target="_blank" rel="noopener noreferrer"
+                           class="text-emerald-700 hover:text-emerald-900 font-semibold underline flex items-center gap-1">
+                            <span>Baca Panduan Lengkap di WAHA Docs</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- WAHA Device Connection Box --}}
         <div class="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-xs">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-stone-100">
@@ -288,7 +376,7 @@
                 <div class="flex items-center gap-2.5 w-full sm:w-auto">
                     <template x-if="!isAutoRunning && !isAutoPaused">
                         <button type="button"
-                                @click="startAutoDispatch()"
+                                @click="openDispatchModal()"
                                 :disabled="wahaStatus !== 'WORKING' || autoQueue.length === 0"
                                 class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -717,6 +805,88 @@
 
     </div>
 
+    {{-- Pre-Dispatch Confirmation & Terms Agreement Modal --}}
+    <div x-show="showConfirmModal"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs"
+         style="display: none;">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 text-left relative overflow-hidden"
+             @click.outside="showConfirmModal = false">
+            
+            {{-- Top Header --}}
+            <div class="flex items-start gap-3.5 pb-4 border-b border-stone-100">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0 shadow-2xs">
+                    🚀
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-stone-900">Konfirmasi Pengiriman Broadcast Otomatis</h3>
+                    <p class="text-xs text-stone-500 mt-0.5">
+                        Harap tinjau ringkasan antrean dan persetujuan keamanan sebelum memulai broadcast.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Summary Cards --}}
+            <div class="my-4 p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-stone-500">Target Penerima:</span>
+                    <span class="font-bold text-stone-900 font-mono" x-text="autoQueue.length + ' Tamu Siap Dikirim'"></span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-stone-500">Nomor Pengirim (WhatsApp Anda):</span>
+                    <span class="font-bold text-emerald-800 font-mono" x-text="wahaMeInfo?.id ? '+' + wahaMeInfo.id.split('@')[0] : 'Aktif'"></span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-stone-500">Jeda Antar Pesan (Anti-Spam):</span>
+                    <span class="font-bold text-stone-900" x-text="sendDelaySeconds + ' Detik per Pesan'"></span>
+                </div>
+            </div>
+
+            {{-- Terms & Agreement Checkbox Box --}}
+            <div class="p-3.5 bg-amber-50/60 rounded-2xl border border-amber-200/80 text-xs text-amber-950 space-y-2.5">
+                <div class="flex items-center gap-1.5 font-bold text-amber-900">
+                    <span>🛡️</span>
+                    <span>Persetujuan & Penafian Tanggung Jawab:</span>
+                </div>
+                <p class="text-[11px] text-amber-900/90 leading-relaxed">
+                    Pesan akan dikirim langsung dari akun WhatsApp pribadi Anda. Untuk menjaga keamanan akun dari pembatasan/blokir oleh WhatsApp, pastikan Anda telah membaca <strong>Tips Anti-Banned</strong> dan tidak melakukan spam agresif.
+                </p>
+                <label class="flex items-start gap-2.5 pt-1.5 cursor-pointer select-none border-t border-amber-200/60">
+                    <input type="checkbox"
+                           x-model="agreedToTerms"
+                           class="mt-0.5 h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 border-stone-300 cursor-pointer shrink-0">
+                    <span class="text-[11px] text-stone-800 font-medium leading-normal">
+                        Saya memahami jaminan privasi dan menyetujui bahwa pengiriman broadcast ini dilakukan atas kesadaran saya pribadi, serta risiko penangguhan/blokir akun oleh WhatsApp berada di luar tanggung jawab NikahYuk.
+                    </span>
+                </label>
+            </div>
+
+            {{-- Actions --}}
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-5 mt-4 border-t border-stone-100">
+                <button type="button"
+                        @click="confirmAndStartDispatch()"
+                        :disabled="!agreedToTerms"
+                        class="w-full sm:flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>Ya, Mulai Pengiriman Sekarang</span>
+                </button>
+                <button type="button"
+                        @click="showConfirmModal = false"
+                        class="w-full sm:w-auto py-3 px-5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer">
+                    Batal
+                </button>
+            </div>
+
+        </div>
+    </div>
+
     {{-- Broadcast Completion Modal Popup --}}
     <div x-show="showCompletionModal"
          x-transition:enter="transition ease-out duration-300"
@@ -809,6 +979,7 @@ function whatsappBlasterApp() {
         wahaMeInfo: null,
         wahaQr: null,
         showQrBox: false,
+        showSafetyTips: false,
         wahaLoading: false,
         wahaChecking: true,
         wahaPollInterval: null,
@@ -822,6 +993,8 @@ function whatsappBlasterApp() {
         autoProcessedCount: 0,
         autoSentCount: 0,
         autoFailedCount: 0,
+        showConfirmModal: false,
+        agreedToTerms: false,
         showCompletionModal: false,
         logs: [],
 
@@ -985,6 +1158,28 @@ function whatsappBlasterApp() {
             } finally {
                 this.wahaLoading = false;
             }
+        },
+
+        /* Pre-Dispatch Confirmation Modal Methods */
+        openDispatchModal() {
+            if (this.wahaStatus !== 'WORKING') {
+                alert('Silakan hubungkan nomor WhatsApp Anda terlebih dahulu dengan scan QR Code.');
+                return;
+            }
+
+            if (this.autoQueue.length === 0) {
+                alert('Semua tamu pada antrean ini sudah terkirim.');
+                return;
+            }
+
+            this.agreedToTerms = false;
+            this.showConfirmModal = true;
+        },
+
+        confirmAndStartDispatch() {
+            if (!this.agreedToTerms) return;
+            this.showConfirmModal = false;
+            this.startAutoDispatch();
         },
 
         /* Auto Dispatcher Queue Loop */
