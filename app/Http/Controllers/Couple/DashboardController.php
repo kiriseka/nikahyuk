@@ -24,6 +24,70 @@ class DashboardController extends Controller
             'totalMessages' => $couple->allGuestbookMessages()->count(),
         ];
 
-        return view('couple.dashboard', compact('couple', 'stats'));
+        $setupSteps = [
+            [
+                'id' => 'theme',
+                'step_number' => 1,
+                'title' => 'Pilih Desain & Tema',
+                'desc' => 'Tentukan template undangan dan warna aksen pernikahan.',
+                'route' => route('couple.theme.edit', $couple),
+                'action_label' => 'Atur Tema',
+                'is_completed' => ! empty($couple->template_id),
+                'icon' => '🎨',
+            ],
+            [
+                'id' => 'profile',
+                'step_number' => 2,
+                'title' => 'Data Pengantin & Jadwal Acara',
+                'desc' => 'Isi profil mempelai, waktu akad & resepsi, serta peta lokasi.',
+                'route' => route('couple.invitation-settings.edit', $couple),
+                'action_label' => 'Isi Data & Acara',
+                'is_completed' => ! empty($couple->wedding_date) && $couple->events->isNotEmpty(),
+                'icon' => '📅',
+            ],
+            [
+                'id' => 'gallery',
+                'step_number' => 3,
+                'title' => 'Unggah Galeri & Foto Sampul',
+                'desc' => 'Upload foto prewedding atau foto berdua mempelai.',
+                'route' => route('couple.gallery.index', $couple),
+                'action_label' => 'Upload Foto',
+                'is_completed' => $couple->galleryPhotos->isNotEmpty() || ! empty($couple->couple_photo),
+                'icon' => '📸',
+            ],
+            [
+                'id' => 'gift',
+                'step_number' => 4,
+                'title' => 'Rekening & Amplop Digital',
+                'desc' => 'Sediakan nomor rekening/e-wallet untuk kado dari tamu.',
+                'route' => route('couple.gift-accounts.index', $couple),
+                'action_label' => 'Atur Rekening',
+                'is_completed' => $couple->giftAccounts->isNotEmpty(),
+                'icon' => '💳',
+            ],
+            [
+                'id' => 'guests',
+                'step_number' => 5,
+                'title' => 'Input Tamu & Sebar Undangan',
+                'desc' => 'Buat link personal tamu dan kirim broadcast via WhatsApp.',
+                'route' => route('couple.guests.index', $couple),
+                'action_label' => 'Kelola Tamu',
+                'is_completed' => $couple->guests->isNotEmpty(),
+                'icon' => '💌',
+            ],
+        ];
+
+        $completedStepsCount = collect($setupSteps)->where('is_completed', true)->count();
+        $totalStepsCount = count($setupSteps);
+        $completionPercentage = (int) round(($completedStepsCount / $totalStepsCount) * 100);
+
+        return view('couple.dashboard', compact(
+            'couple',
+            'stats',
+            'setupSteps',
+            'completedStepsCount',
+            'totalStepsCount',
+            'completionPercentage'
+        ));
     }
 }
