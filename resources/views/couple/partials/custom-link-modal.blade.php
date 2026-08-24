@@ -47,14 +47,14 @@
         },
 
         copyLink() {
-            navigator.clipboard.writeText(this.generatedLink).then(() => {
+            window.copyToClipboard(this.generatedLink).then(() => {
                 this.copiedLink = true;
                 setTimeout(() => { this.copiedLink = false; }, 2000);
             });
         },
 
         copyWaMessage() {
-            navigator.clipboard.writeText(this.generatedWaMessage).then(() => {
+            window.copyToClipboard(this.generatedWaMessage).then(() => {
                 this.copiedWa = true;
                 setTimeout(() => { this.copiedWa = false; }, 2000);
             });

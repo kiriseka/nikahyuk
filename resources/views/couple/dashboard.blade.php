@@ -218,8 +218,9 @@
                    class="flex-1 text-xs font-mono text-stone-600 bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:outline-none select-all">
             
             <div class="flex gap-2">
-                <button onclick="navigator.clipboard.writeText('{{ $couple->invitation_url }}').then(() => { this.textContent = '✓ Tersalin'; setTimeout(() => this.textContent = 'Salin Link', 2000); })"
-                        class="px-4 py-2.5 bg-stone-900 text-white text-xs font-semibold rounded-xl hover:bg-stone-800 transition-colors shrink-0 text-center">
+                <button type="button"
+                        onclick="window.copyToClipboard('{{ $couple->invitation_url }}', this, '✓ Tersalin')"
+                        class="px-4 py-2.5 bg-stone-900 text-white text-xs font-semibold rounded-xl hover:bg-stone-800 transition-colors shrink-0 text-center cursor-pointer">
                     Salin Link
                 </button>
                 @php

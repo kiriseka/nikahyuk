@@ -285,8 +285,9 @@
                 <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5">
                         {{-- Copy Link --}}
-                        <button onclick="navigator.clipboard.writeText('{{ $guestInviteUrl }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Link', 2000); })"
-                                class="px-2.5 py-1.5 text-[11px] font-medium bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 transition-colors">
+                        <button type="button"
+                                onclick="window.copyToClipboard('{{ $guestInviteUrl }}', this)"
+                                class="px-2.5 py-1.5 text-[11px] font-medium bg-stone-100 text-stone-700 rounded-lg hover:bg-stone-200 transition-colors cursor-pointer">
                             Salin Link
                         </button>
 
@@ -411,8 +412,9 @@
                         </td>
                         <td class="px-5 py-4">
                             <div class="flex items-center gap-2">
-                                <button onclick="navigator.clipboard.writeText('{{ $guestInviteUrl }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Link', 2000); })"
-                                        class="px-2.5 py-1 text-[11px] font-medium border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-100 transition-colors">
+                                <button type="button"
+                                        onclick="window.copyToClipboard('{{ $guestInviteUrl }}', this)"
+                                        class="px-2.5 py-1 text-[11px] font-medium border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer">
                                     Salin Link
                                 </button>
 

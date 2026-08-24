@@ -128,7 +128,8 @@
         {{-- Card Footer & Actions --}}
         <div class="flex items-center justify-between pt-3 border-t border-stone-100">
             @if($account->isAddress())
-            <button onclick="navigator.clipboard.writeText('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}').then(() => { this.textContent = '✓ Alamat Disalin'; setTimeout(() => this.textContent = 'Salin Alamat', 2000); })"
+            <button type="button"
+                    onclick="window.copyToClipboard('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}', this, '✓ Alamat Disalin')"
                     class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer">
                 Salin Alamat
             </button>
@@ -138,7 +139,8 @@
                 Buka Gambar QRIS ↗
             </a>
             @else
-            <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Nomor', 2000); })"
+            <button type="button"
+                    onclick="window.copyToClipboard('{{ $account->account_number }}', this, '✓ Disalin')"
                     class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer">
                 Salin Nomor Rekening
             </button>

@@ -152,7 +152,7 @@
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
                 <button type="button"
-                        onclick="navigator.clipboard.writeText('{{ route('reception.auth', $couple) }}'); alert('Link Scanner berhasil disalin!');"
+                        onclick="window.copyToClipboard('{{ route('reception.auth', $couple) }}', this)"
                         class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer">
                     Salin Link
                 </button>
