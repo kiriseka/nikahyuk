@@ -152,44 +152,53 @@
                 </div>
 
                 {{-- Draggable Section List with Touch & Up/Down Arrows --}}
-                <div class="space-y-2 select-none" id="builder-reorder-list">
+                <div class="space-y-2.5 select-none" id="builder-reorder-list">
                     <template x-for="(secKey, idx) in sectionOrder" :key="secKey">
-                        <div class="flex items-center justify-between p-3 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-amber-500/40 transition-all group"
+                        <div :data-reorder-key="secKey"
+                             :class="activeDragKey === secKey ? 'is-active-drag ring-2 ring-amber-500/80 bg-stone-900 shadow-2xl' : ''"
+                             class="reorder-card flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-stone-900/90 border border-stone-800 hover:border-amber-500/40 transition-all group"
                              draggable="true"
-                             @dragstart="handleDragStart($event, idx)"
+                             @dragstart="handleDragStart($event, idx, secKey)"
                              @dragover.prevent="handleDragOver($event, idx)"
-                             @dragend="handleDragEnd()"
-                             @touchstart="handleTouchStart($event, idx)"
-                             @touchmove="handleTouchMove($event)"
-                             @touchend="handleTouchEnd()">
+                             @dragend="handleDragEnd()">
                             
-                            {{-- Drag Handle & Info --}}
-                            <div class="flex items-center gap-3">
-                                <span class="text-stone-500 group-hover:text-amber-400 cursor-grab active:cursor-grabbing font-mono text-base" title="Tarik untuk geser">⠿</span>
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-base" x-text="sectionMeta[secKey]?.icon || '📄'"></span>
-                                    <div>
-                                        <div class="text-xs font-semibold text-stone-200" x-text="sectionMeta[secKey]?.label || secKey"></div>
+                            {{-- Dedicated Touch Drag Handle & Section Info --}}
+                            <div class="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                                {{-- Touch & Grab Handle Pill --}}
+                                <div class="drag-handle-target w-10 h-10 -ml-0.5 rounded-xl bg-stone-800/80 hover:bg-amber-500/20 active:bg-amber-500/30 text-stone-400 hover:text-amber-400 active:text-amber-300 flex items-center justify-center cursor-grab active:cursor-grabbing select-none transition-all shrink-0 border border-stone-700/50 group-hover:border-amber-500/40 shadow-xs"
+                                     @touchstart.stop="handleTouchStart($event, idx, secKey)"
+                                     @touchmove.stop="handleTouchMove($event)"
+                                     @touchend.stop="handleTouchEnd()"
+                                     @touchcancel.stop="handleTouchEnd()"
+                                     title="Tahan & geser untuk atur urutan">
+                                    <span class="text-base font-mono font-bold select-none tracking-tight">⠿</span>
+                                </div>
+
+                                {{-- Icon & Labels --}}
+                                <div class="flex items-center gap-2.5 truncate">
+                                    <span class="text-base shrink-0 select-none" x-text="sectionMeta[secKey]?.icon || '📄'"></span>
+                                    <div class="truncate">
+                                        <div class="text-xs font-semibold text-stone-200 truncate" x-text="sectionMeta[secKey]?.label || secKey"></div>
                                         <div class="text-[10px]" :class="sections[secKey]?.enabled !== false ? 'text-emerald-400 font-medium' : 'text-stone-500'" x-text="sections[secKey]?.enabled !== false ? '🟢 Tampil' : '🚫 Disembunyikan'"></div>
                                     </div>
                                 </div>
                             </div>
 
                             {{-- Actions: Up / Down Arrow --}}
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 shrink-0 pl-2">
                                 <button type="button"
                                         @click="moveSectionUp(idx)"
                                         :disabled="idx === 0"
-                                        :class="idx === 0 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs'"
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors"
+                                        :class="idx === 0 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs active:scale-90'"
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-all"
                                         title="Pindah ke Atas">
                                     ▲
                                 </button>
                                 <button type="button"
                                         @click="moveSectionDown(idx)"
                                         :disabled="idx === sectionOrder.length - 1"
-                                        :class="idx === sectionOrder.length - 1 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs'"
-                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors"
+                                        :class="idx === sectionOrder.length - 1 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs active:scale-90'"
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-all"
                                         title="Pindah ke Bawah">
                                     ▼
                                 </button>
@@ -532,6 +541,31 @@
     body.builder-mode-edit .builder-photo-container:hover .builder-photo-btn {
         display: flex;
     }
+
+    /* Reorder List & 3D Interactive Card Physics */
+    .reorder-card {
+        transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease;
+        will-change: transform, box-shadow;
+        touch-action: pan-y;
+        position: relative;
+    }
+
+    .reorder-card.is-active-drag {
+        transform: scale(1.04) translateY(-3px) rotate(-1.5deg) !important;
+        background-color: #1c1917 !important;
+        border-color: #f59e0b !important;
+        box-shadow: 0 20px 35px -6px rgba(245, 158, 11, 0.45), 0 0 0 2.5px rgba(245, 158, 11, 0.75) !important;
+        z-index: 9999 !important;
+        position: relative !important;
+        cursor: grabbing !important;
+    }
+
+    .drag-handle-target {
+        touch-action: none !important;
+        -webkit-touch-callout: none !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+    }
 </style>
 
 {{-- ─── CLIENT-SIDE IN-PLACE EDITING ENGINE ──────────────────────────── --}}
@@ -557,6 +591,7 @@ function liveVisualBuilder() {
         // ─── SECTION REORDERING STATE ───
         draggedSectionIdx: null,
         touchDragIdx: null,
+        activeDragKey: null,
         sectionOrder: @json($couple->getOrderedSections()),
         defaultSectionOrder: [
             'quote',
@@ -815,13 +850,17 @@ function liveVisualBuilder() {
             this.debouncedSaveSectionOrder();
         },
 
-        handleDragStart(e, idx) {
+        handleDragStart(e, idx, secKey) {
             this.draggedSectionIdx = idx;
+            this.activeDragKey = secKey;
             e.dataTransfer.effectAllowed = 'move';
-            if (e.target) e.target.classList.add('opacity-50');
+            try {
+                e.dataTransfer.setData('text/plain', idx.toString());
+            } catch (err) {}
         },
 
         handleDragOver(e, overIdx) {
+            e.preventDefault();
             if (this.draggedSectionIdx === null || this.draggedSectionIdx === overIdx) return;
 
             const oldOrder = [...this.sectionOrder];
@@ -834,35 +873,56 @@ function liveVisualBuilder() {
 
         handleDragEnd() {
             this.draggedSectionIdx = null;
-            document.querySelectorAll('#builder-reorder-list > div').forEach(el => el.classList.remove('opacity-50'));
+            this.activeDragKey = null;
             this.debouncedSaveSectionOrder();
         },
 
-        handleTouchStart(e, idx) {
+        handleTouchStart(e, idx, secKey) {
             this.touchDragIdx = idx;
+            this.activeDragKey = secKey;
+
+            // Haptic vibration feedback
+            if (window.navigator && window.navigator.vibrate) {
+                try { window.navigator.vibrate(30); } catch (err) {}
+            }
         },
 
         handleTouchMove(e) {
             if (this.touchDragIdx === null) return;
-            const touch = e.touches[0];
+            if (e.cancelable) e.preventDefault(); // Stop mobile page/drawer scrolling
+
+            const touch = e.touches ? e.touches[0] : e;
             const element = document.elementFromPoint(touch.clientX, touch.clientY);
             if (!element) return;
-            const row = element.closest('#builder-reorder-list > div');
+
+            const row = element.closest('[data-reorder-key]');
             if (row && row.parentElement) {
-                const rows = Array.from(row.parentElement.children);
+                const rows = Array.from(row.parentElement.querySelectorAll('[data-reorder-key]'));
                 const overIdx = rows.indexOf(row);
                 if (overIdx !== -1 && overIdx !== this.touchDragIdx) {
+                    // Tactile haptic tick on swap
+                    if (window.navigator && window.navigator.vibrate) {
+                        try { window.navigator.vibrate(15); } catch (err) {}
+                    }
+
                     const item = this.sectionOrder.splice(this.touchDragIdx, 1)[0];
                     this.sectionOrder.splice(overIdx, 0, item);
                     this.touchDragIdx = overIdx;
+
                     this.applyDomSectionOrder();
                 }
             }
         },
 
         handleTouchEnd() {
-            this.touchDragIdx = null;
-            this.debouncedSaveSectionOrder();
+            if (this.touchDragIdx !== null) {
+                if (window.navigator && window.navigator.vibrate) {
+                    try { window.navigator.vibrate([15, 25, 15]); } catch (err) {}
+                }
+                this.touchDragIdx = null;
+                this.activeDragKey = null;
+                this.debouncedSaveSectionOrder();
+            }
         },
 
         applyDomSectionOrder() {
