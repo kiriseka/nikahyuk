@@ -176,36 +176,65 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 === template rules ===
 
-# Guest Invitation Template Guidelines
+# Guest Invitation Template & Design System Guidelines
 
-When creating or modifying guest invitation templates (`resources/views/guest/templates/{slug}/`):
+When creating or modifying guest invitation templates (`resources/views/guest/templates/{slug}/`), all templates MUST strictly support the **Live Visual Builder (WYSIWYG)** and **Dynamic Design System**:
 
-1. **Dynamic Database Fields (Never Hardcode Couple Data)**:
+1. **Direct In-Place WYSIWYG Builder Attributes (`data-builder-*`)**:
+   - **Direct Couple Model Fields**: Any direct model attribute must be tagged with `data-builder-field="{attribute_name}"`:
+     - `groom_name`, `groom_nickname`, `groom_parents`, `groom_instagram`
+     - `bride_name`, `bride_nickname`, `bride_parents`, `bride_instagram`
+     - `cover_title`, `greeting_badge`
+     - `quote_arabic`, `quote_content`, `quote_source`
+     - `venue_name`, `venue_address`
+   - **Modular Section Parts**: Titles, subtitles, and descriptions of modular sections must have `data-builder-section="{section_key}" data-builder-part="{title|subtitle|content}"`:
+     - Example Title: `<h2 data-builder-section="events" data-builder-part="title">{{ $couple->getSectionTitle('events', 'Rangkaian Acara') }}</h2>`
+     - Example Subtitle: `<p data-builder-section="events" data-builder-part="subtitle">{{ $couple->getSectionSubtitle('events', 'Save The Date') }}</p>`
+     - Example Content / Description: `<p data-builder-section="events" data-builder-part="content" data-multiline="true">{{ $couple->getSectionContent('events', 'Merupakan suatu kehormatan...') }}</p>`
+   - **Multi-line Text**: Add `data-multiline="true"` on elements that contain paragraphs or descriptions (e.g. quote content, stories, descriptions) so Enter creates a line break instead of blurring.
+   - **Section Root Wrappers**: The root DOM element of every section must have `data-builder-section="{section_key}"` (without `data-builder-part`) so the visual builder can automatically inject the floating section visibility toolbar (`🏷️ [Section Name] | 👁️ Sembunyikan`).
+   - **In-Place Photo Upload Containers**: Tag photo containers with `data-builder-photo="{couple_photo|groom_photo|bride_photo}"` so the builder engine can overlay the "📸 Ganti Foto" button.
+
+2. **Dynamic Database Fields & Null-Safe Fallbacks**:
    - **Bride Profile**:
      - Full Name: `{{ $couple->bride_name }}`
      - Nickname: `{{ $couple->bride_nickname }}`
      - Parents / Family: `@if($couple->bride_parents) {{ $couple->bride_parents }} @endif`
-     - Instagram: `@if($couple->bride_instagram)` link to `https://instagram.com/{{ $couple->bride_instagram_clean }}` displaying `{{ '@' . $couple->bride_instagram_clean }}`
-     - Profile Photo: `{{ $couple->bride_photo_url }}` (with initial/monogram fallback if null)
+     - Instagram: `@if($couple->bride_instagram)` link `<a id="bride-instagram-link" href="https://instagram.com/{{ $couple->bride_instagram_clean }}" target="_blank" rel="noopener">` displaying `{{ '@' . $couple->bride_instagram_clean }}`
+     - Profile Photo: `{{ $couple->bride_photo_url }}`
    - **Groom Profile**:
      - Full Name: `{{ $couple->groom_name }}`
      - Nickname: `{{ $couple->groom_nickname }}`
      - Parents / Family: `@if($couple->groom_parents) {{ $couple->groom_parents }} @endif`
-     - Instagram: `@if($couple->groom_instagram)` link to `https://instagram.com/{{ $couple->groom_instagram_clean }}` displaying `{{ '@' . $couple->groom_instagram_clean }}`
-     - Profile Photo: `{{ $couple->groom_photo_url }}` (with initial/monogram fallback if null)
+     - Instagram: `@if($couple->groom_instagram)` link `<a id="groom-instagram-link" href="https://instagram.com/{{ $couple->groom_instagram_clean }}" target="_blank" rel="noopener">` displaying `{{ '@' . $couple->groom_instagram_clean }}`
+     - Profile Photo: `{{ $couple->groom_photo_url }}`
    - **Couple & Cover Photo (Together)**:
      - Use `{{ $couple->couple_photo_url }}` for opening cover screens, hero banners, and couple portraits.
    - **Event & Venue Details**:
      - Wedding Date: `{{ $couple->wedding_date?->translatedFormat(...) }}`
-     - Cover Title / Subtitle: `{{ $couple->cover_title_text }}` (Default: "The Wedding Of", customizable to "The Engagement Of", "Acara Lamaran", etc.)
-     - Hero Greeting Badge: `{{ $couple->greeting_badge_text }}` (Default: "The Wedding Of", customizable to "Walimatul 'Ursy", "Holy Matrimony", "Om Swastyastu", etc.)
-     - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->maps_url }}` (Google Maps link), `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
+     - Cover Title: `{{ $couple->cover_title_text }}`
+     - Hero Greeting Badge: `{{ $couple->greeting_badge_text }}`
+     - Venue: `{{ $couple->venue_name }}`, `{{ $couple->venue_address }}`, `{{ $couple->maps_url }}`, `{{ $couple->venue_lat }}`, `{{ $couple->venue_lng }}`
    - **Quotes & Holy Scripture**:
      - Arabic/Original: `{{ $couple->quote_arabic_text }}`
      - Content/Translation: `{{ $couple->quote_content_text }}`
      - Source: `{{ $couple->quote_source_text }}`
 
-2. **Modular Section Architecture (Enable/Disable & Custom Titles)**:
+3. **Dynamic Theme Engine, CSS Variables & Typography**:
+   - In `show.blade.php`, always load Google Fonts covering all customizer options:
+     `Alex Brush`, `Cinzel`, `Cormorant Garamond`, `Great Vibes`, `Montserrat`, `Parisienne`, `Playfair Display`, `Plus Jakarta Sans`, `Sacramento`.
+   - Bind `:root` dynamic variables to `$couple->theme`:
+     - `--c-rose: {{ $couple->theme?->primary_color ?? '#d87a88' }};`
+     - `--c-bg-pink: {{ $couple->theme?->secondary_color ?? '#fdf2f5' }};`
+     - `--c-blue: {{ $couple->theme?->accent_color ?? '#537a99' }};`
+     - `--font-script: '{{ $couple->theme?->font_family ?? 'Great Vibes' }}', cursive;`
+     - `--font-serif: '{{ $couple->theme?->font_family ?? 'Playfair Display' }}', serif;`
+   - Map template color utility classes with `!important` to the CSS variables so live color pickers update components in real-time at 60fps without reload.
+
+4. **Cover Screen Bypass in Builder Mode**:
+   - In `_cover.blade.php`: Always include `@if(!empty($isBuilder)) style="display: none !important;" @endif` so the opening envelope does not block the visual builder when the couple opens the editor.
+
+5. **Modular Section Architecture (Enable/Disable & Custom Content)**:
    - Every modular section MUST check `$couple->hasSection('section_key')`:
      - `quote`: `@if($couple->hasSection('quote'))`
      - `story`: `@if($couple->hasSection('story') && !empty($couple->story))`
@@ -213,14 +242,19 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
      - `events`: `@if($couple->hasSection('events') && $couple->events->isNotEmpty())`
      - `location`: `@if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))`
      - `gallery`: `@if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())`
+     - `video`: `@if($couple->hasSection('video'))`
      - `gift`: `@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())`
      - `rsvp`: `@if($couple->hasSection('rsvp'))`
      - `guestbook`: `@if($couple->hasSection('guestbook'))`
+     - `footer`: `@if($couple->hasSection('footer'))`
      - `music`: `@if($couple->hasSection('music') && !empty($couple->music_url))`
-   - Custom Section Titles: Always resolve titles dynamically using `$couple->getSectionTitle('section_key', 'Default Section Title')`.
+   - Dynamic Titles, Subtitles & Content:
+     - Title: `$couple->getSectionTitle('section_key', 'Default Title')`
+     - Subtitle: `$couple->getSectionSubtitle('section_key', 'Default Subtitle')`
+     - Content / Description: `$couple->getSectionContent('section_key', 'Default Content')`
 
-3. **Subviews & Structure**:
-   - Organize complex sections into clean modular subviews: `_cover.blade.php`, `_hero.blade.php`, `_quote.blade.php`, `_profile.blade.php`, `_countdown.blade.php`, `_events.blade.php`, `_story.blade.php`, `_timeline.blade.php`, `_map.blade.php`, `_gallery.blade.php`, `_gift.blade.php`, `_rsvp.blade.php`, `_guestbook.blade.php`.
+6. **Subviews & Livewire Components**:
+   - Organize complex sections into clean modular subviews: `_cover.blade.php`, `_hero.blade.php`, `_quote.blade.php`, `_profile.blade.php`, `_countdown.blade.php`, `_events.blade.php`, `_story.blade.php`, `_timeline.blade.php`, `_video.blade.php`, `_map.blade.php`, `_gallery.blade.php`, `_gift.blade.php`, `_rsvp.blade.php`, `_guestbook.blade.php`, `_footer.blade.php`.
    - Embed Livewire components for interactive forms:
      `@livewire('guest.rsvp-form', ['couple' => $couple, 'guestName' => $guestName])`
      `@livewire('guest.guestbook-form', ['couple' => $couple, 'guestName' => $guestName])`
