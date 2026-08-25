@@ -1,13 +1,13 @@
 {{-- ─── LOCATION & MAP SECTION ──────────────────────────────── --}}
-<section id="location" class="relative py-20 px-6 overflow-hidden">
+<section id="location" data-builder-section="location" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('location')) builder-section-hidden @endif">
     <div class="max-w-2xl mx-auto text-center relative z-10">
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
-                Peta &amp; Denah
+            <p data-builder-section="location" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('location', 'Peta & Denah') }}
             </p>
-            <h2 class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
+            <h2 data-builder-section="location" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
                 {{ $couple->getSectionTitle('location', 'Lokasi Acara') }}
             </h2>
         </div>
@@ -16,17 +16,13 @@
         <div data-aos="zoom-in" data-aos-duration="1200"
              class="bg-white/85 backdrop-blur-xl border border-pink-100 rounded-[36px] p-7 sm:p-9 shadow-2xl shadow-pink-900/5 relative">
             
-            @if($couple->venue_name)
             <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#223547] mb-2">
-                {{ $couple->venue_name }}
+                <span data-builder-field="venue_name">{{ $couple->venue_name ?? 'Nama Gedung / Tempat Acara' }}</span>
             </h3>
-            @endif
 
-            @if($couple->venue_address)
-            <p class="text-xs sm:text-sm text-[#537a99] leading-relaxed max-w-md mx-auto mb-6">
-                {{ $couple->venue_address }}
+            <p data-builder-field="venue_address" class="text-xs sm:text-sm text-[#537a99] leading-relaxed max-w-md mx-auto mb-6">
+                {{ $couple->venue_address ?? 'Alamat Lengkap Lokasi Gedung' }}
             </p>
-            @endif
 
             {{-- Interactive Leaflet Map (if coordinates present) --}}
             @if($couple->venue_lat && $couple->venue_lng)

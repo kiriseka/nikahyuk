@@ -63,6 +63,7 @@ class PlanTierController extends Controller
             'can_budget_planner' => ['nullable'],
             'can_bulk_download_album' => ['nullable'],
             'can_video' => ['nullable'],
+            'can_visual_builder' => ['nullable'],
             'is_active' => ['nullable'],
         ]);
 
@@ -96,6 +97,7 @@ class PlanTierController extends Controller
             'can_budget_planner' => $request->boolean('can_budget_planner'),
             'can_bulk_download_album' => $request->boolean('can_bulk_download_album'),
             'can_video' => $request->boolean('can_video'),
+            'can_visual_builder' => $request->boolean('can_visual_builder'),
             'is_active' => $request->boolean('is_active', true),
         ]);
 

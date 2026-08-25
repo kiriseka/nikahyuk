@@ -42,15 +42,15 @@
         </div>
 
         {{-- Subtitle --}}
-        <p class="text-[11px] uppercase tracking-[0.35em] text-[#537a99] font-medium mb-1">
+        <p data-builder-field="cover_title" class="text-[11px] uppercase tracking-[0.35em] text-[#537a99] font-medium mb-1 inline-block">
             {{ $couple->cover_title_text }}
         </p>
 
         {{-- Couple Names in Elegant Script --}}
         <h1 class="font-script text-4xl sm:text-5xl text-[#223547] my-2 leading-tight">
-            {{ $couple->bride_nickname ?? $couple->bride_name }}
+            <span data-builder-field="bride_nickname">{{ $couple->bride_nickname ?? $couple->bride_name }}</span>
             <span class="text-[#d87a88] text-3xl font-light mx-1">&amp;</span>
-            {{ $couple->groom_nickname ?? $couple->groom_name }}
+            <span data-builder-field="groom_nickname">{{ $couple->groom_nickname ?? $couple->groom_name }}</span>
         </h1>
 
         {{-- Couple Portrait Thumbnail (If Available) --}}

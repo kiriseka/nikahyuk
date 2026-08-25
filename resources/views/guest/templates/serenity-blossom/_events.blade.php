@@ -1,14 +1,14 @@
 {{-- ─── WEDDING EVENTS / TIMELINE SECTION ───────────────────── --}}
-<section id="events" class="relative py-20 px-4 sm:px-6 overflow-hidden">
+<section id="events" data-builder-section="events" class="relative py-20 px-4 sm:px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('events')) builder-section-hidden @endif">
     <div class="max-w-3xl mx-auto text-center relative z-10">
         
         {{-- Section Subtitle & Title with Cute Blossom / Strawberry Accents --}}
         <div class="mb-12 sm:mb-16 text-center" data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-bold mb-1.5">
-                Rangkaian Acara
+            <p data-builder-section="events" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-bold mb-1.5">
+                {{ $couple->getSectionSubtitle('events', 'Rangkaian Acara') }}
             </p>
             <div class="relative inline-block">
-                <h2 class="font-script text-4xl sm:text-5xl text-[#223547]">
+                <h2 data-builder-section="events" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547]">
                     {{ $couple->getSectionTitle('events', 'Rangkaian Acara') }}
                 </h2>
                 <div class="w-20 sm:w-24 h-1 bg-pink-300/80 rounded-full mx-auto mt-2"></div>
@@ -16,8 +16,8 @@
                 <span class="absolute -top-1 -right-6 text-sm select-none">🍓</span>
                 <span class="absolute -bottom-1 -left-5 text-xs opacity-75 select-none">✨</span>
             </div>
-            <p class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mt-4 leading-relaxed">
-                Dengan penuh rasa syukur, kami mengundang kehadiran Bapak/Ibu/Saudara/i pada rangkaian acara pernikahan kami:
+            <p data-builder-section="events" data-builder-part="content" class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mt-4 leading-relaxed">
+                {{ $couple->getSectionContent('events', 'Dengan penuh rasa syukur, kami mengundang kehadiran Bapak/Ibu/Saudara/i pada rangkaian acara pernikahan kami:') }}
             </p>
         </div>
 

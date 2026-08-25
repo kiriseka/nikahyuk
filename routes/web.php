@@ -24,6 +24,7 @@ use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
 use App\Http\Controllers\Couple\VideoController;
+use App\Http\Controllers\Couple\VisualBuilderController;
 use App\Http\Controllers\Couple\WeddingArchiveController;
 use App\Http\Controllers\Couple\WhatsappBlasterController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
@@ -169,6 +170,15 @@ Route::prefix('{couple:slug}')
         // Theme / Template Selection
         Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
         Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
+
+        // Visual Builder (Live WYSIWYG In-Place Editor)
+        Route::get('builder', [VisualBuilderController::class, 'index'])->name('builder.index');
+        Route::get('builder/preview', [VisualBuilderController::class, 'preview'])->name('builder.preview');
+        Route::post('builder/update-field', [VisualBuilderController::class, 'updateField'])->name('builder.update-field');
+        Route::post('builder/upload-photo', [VisualBuilderController::class, 'uploadPhoto'])->name('builder.upload-photo');
+        Route::post('builder/remove-photo', [VisualBuilderController::class, 'removePhoto'])->name('builder.remove-photo');
+        Route::post('builder/toggle-section', [VisualBuilderController::class, 'toggleSection'])->name('builder.toggle-section');
+        Route::post('builder/update-theme', [VisualBuilderController::class, 'updateTheme'])->name('builder.update-theme');
 
         // Events (ceremony / reception schedule)
         Route::resource('events', EventController::class)

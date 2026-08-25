@@ -64,6 +64,7 @@ class PlanTierManagementTest extends TestCase
                 'max_gift_accounts' => 1,
                 'allowed_template_tiers' => ['free', 'bronze'],
                 'can_calendar_sync' => '1',
+                'can_visual_builder' => '1',
                 'description' => 'Paket pemula dengan 30 tamu.',
             ]);
 
@@ -76,5 +77,6 @@ class PlanTierManagementTest extends TestCase
         $this->assertEquals(6, $tier->max_gallery_photos);
         $this->assertEquals(['free', 'bronze'], $tier->allowed_template_tiers);
         $this->assertTrue($tier->can_calendar_sync);
+        $this->assertTrue($tier->can_visual_builder);
     }
 }

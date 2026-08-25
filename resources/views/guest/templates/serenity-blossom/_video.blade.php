@@ -1,28 +1,24 @@
 {{-- ─── SERENITY BLOSSOM VIDEO SECTION ───────────────────────── --}}
-@if($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())
+@if(!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty()))
 
-@php
-    $sectionTitle = $couple->getSectionTitle('video', 'Video Pernikahan');
-@endphp
-
-<section id="video" class="relative py-20 px-6 overflow-hidden">
+<section id="video" data-builder-section="video" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('video')) builder-section-hidden @endif">
     <div class="max-w-3xl mx-auto text-center relative z-10">
 
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
-                Momen Indah
+            <p data-builder-section="video" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('video', 'Momen Indah') }}
             </p>
             <div class="relative inline-block mb-8">
-                <h2 class="font-script text-4xl sm:text-5xl text-[#223547]">
-                    {{ $sectionTitle }}
+                <h2 data-builder-section="video" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547]">
+                    {{ $couple->getSectionTitle('video', 'Our Movie') }}
                 </h2>
                 <div class="w-20 sm:w-24 h-1 bg-pink-300/80 rounded-full mx-auto mt-2"></div>
                 <span class="absolute -top-1 -right-6 text-sm select-none">✨</span>
                 <span class="absolute -bottom-1 -left-5 text-xs opacity-75 select-none">🌸</span>
             </div>
-            <p class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
-                Kilas balik momen bahagia dan kisah perjalanan cinta kami dalam cuplikan video berikut:
+            <p data-builder-section="video" data-builder-part="content" class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
+                {{ $couple->getSectionContent('video', 'Kilas balik momen bahagia dan kisah perjalanan cinta kami dalam cuplikan video berikut:') }}
             </p>
         </div>
 

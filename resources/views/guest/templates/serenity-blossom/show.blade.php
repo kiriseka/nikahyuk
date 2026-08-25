@@ -177,11 +177,28 @@
     <script>
         function serenityBlossom() {
             return {
-                opened: false,
+                opened: {{ !empty($isBuilder) ? 'true' : 'false' }},
                 isPlaying: false,
 
                 init() {
                     this.spawnParticles();
+                    @if(!empty($isBuilder))
+                    setTimeout(() => {
+                        if (typeof AOS !== 'undefined') {
+                            AOS.init({
+                                duration: 900,
+                                once: true,
+                                easing: 'ease-out-cubic',
+                                offset: 30,
+                            });
+                            if (typeof AOS.refreshHard === 'function') {
+                                AOS.refreshHard();
+                            } else {
+                                AOS.refresh();
+                            }
+                        }
+                    }, 200);
+                    @endif
                 },
 
                 openInvitation() {
@@ -336,7 +353,18 @@
 </head>
 <body x-data="serenityBlossom()"
       :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
-      class="antialiased selection:bg-pink-100 selection:text-pink-900">
+      class="antialiased selection:bg-pink-100 selection:text-pink-900 @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
+
+    {{-- Live Visual Builder Floating Bar (Injected when isBuilder is true) --}}
+    @if(!empty($isBuilder))
+        @include('couple.builder._live_toolbar', [
+            'couple' => $couple,
+            'availableSections' => $availableSections ?? \App\Models\Couple::defaultSections(),
+            'currentSections' => $currentSections ?? $couple->sections_config ?? \App\Models\Couple::defaultSections(),
+            'musicTracks' => $musicTracks ?? collect(),
+            'templates' => $templates ?? collect(),
+        ])
+    @endif
 
     {{-- Ambient Falling Blossom & Hearts Particles Container (Beneath Modals) --}}
     <div id="blossom-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 20;"></div>
@@ -363,7 +391,7 @@
         @include('guest.templates.serenity-blossom._hero', ['couple' => $couple])
 
         {{-- 3. Holy Verse / Quote Section --}}
-        @if($couple->hasSection('quote'))
+        @if(!empty($isBuilder) || $couple->hasSection('quote'))
             @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
         @endif
 
@@ -371,47 +399,47 @@
         @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])
 
         {{-- 5. Countdown Section --}}
-        @if($couple->hasSection('countdown'))
+        @if(!empty($isBuilder) || $couple->hasSection('countdown'))
             @include('guest.templates.serenity-blossom._countdown', ['couple' => $couple])
         @endif
 
         {{-- 6. Events / Schedule Section --}}
-        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
+        @if(!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty()))
             @include('guest.templates.serenity-blossom._events', ['couple' => $couple])
         @endif
 
         {{-- 7. Location & Map Section --}}
-        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
+        @if(!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng))))
             @include('guest.templates.serenity-blossom._map', ['couple' => $couple])
         @endif
 
         {{-- 8. Love Story Section --}}
-        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
+        @if(!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story))))
             @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
         @endif
 
         {{-- 9. Photo Gallery Section --}}
-        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
+        @if(!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty()))
             @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
         @endif
 
         {{-- 10. Video Section --}}
-        @if($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())
+        @if(!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty()))
             @include('guest.templates.serenity-blossom._video', ['couple' => $couple])
         @endif
 
         {{-- 11. Gift & Tanda Kasih Section --}}
-        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+        @if(!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty()))
             @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
         @endif
 
         {{-- 11. RSVP Section --}}
-        @if($couple->hasSection('rsvp'))
+        @if(!empty($isBuilder) || $couple->hasSection('rsvp'))
             @include('guest.templates.serenity-blossom._rsvp', ['couple' => $couple, 'guestName' => $guestName])
         @endif
 
         {{-- 12. Guestbook / Doa Restu Section --}}
-        @if($couple->hasSection('guestbook'))
+        @if(!empty($isBuilder) || $couple->hasSection('guestbook'))
             @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
         @endif
 

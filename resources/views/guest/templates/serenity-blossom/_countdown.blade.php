@@ -1,15 +1,15 @@
 {{-- ─── COUNTDOWN TIMER SECTION ──────────────────────────────── --}}
-@if($couple->wedding_date)
-<section id="countdown" class="relative py-20 px-6 overflow-hidden">
+@if(!empty($isBuilder) || ($couple->wedding_date && $couple->hasSection('countdown')))
+<section id="countdown" data-builder-section="countdown" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('countdown')) builder-section-hidden @endif">
     <div class="max-w-xl mx-auto text-center relative z-10"
-         x-data="countdownTimer('{{ $couple->wedding_date->format('Y-m-d') }}')">
+         x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->addMonths(3)->format('Y-m-d') }}')">
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
-                Menghitung Hari
+            <p data-builder-section="countdown" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('countdown', 'Menghitung Hari') }}
             </p>
-            <h2 class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
+            <h2 data-builder-section="countdown" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
                 {{ $couple->getSectionTitle('countdown', 'Hari Bahagia') }}
             </h2>
         </div>
