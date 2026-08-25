@@ -319,6 +319,9 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 @endif
 
+{{-- VIDEO --}}
+@include('guest.templates.common._video', ['couple' => $couple])
+
 @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #16213e;">
     <div class="max-w-md mx-auto text-center">

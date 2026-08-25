@@ -47,6 +47,7 @@ class PlanTierController extends Controller
             'max_budget_expenses' => ['nullable', 'integer', 'min:1'],
             'max_bulk_download_photos' => ['nullable', 'integer', 'min:1'],
             'max_whatsapp_blast_batch' => ['nullable', 'integer', 'min:1'],
+            'max_videos' => ['nullable', 'integer', 'min:1'],
             'allowed_template_tiers' => ['nullable', 'array'],
             'allowed_template_tiers.*' => ['string', 'in:free,bronze,silver,gold'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -61,6 +62,7 @@ class PlanTierController extends Controller
             'can_gift_registry' => ['nullable'],
             'can_budget_planner' => ['nullable'],
             'can_bulk_download_album' => ['nullable'],
+            'can_video' => ['nullable'],
             'is_active' => ['nullable'],
         ]);
 
@@ -79,6 +81,7 @@ class PlanTierController extends Controller
             'max_budget_expenses' => $validated['max_budget_expenses'] ?? null,
             'max_bulk_download_photos' => $validated['max_bulk_download_photos'] ?? null,
             'max_whatsapp_blast_batch' => $validated['max_whatsapp_blast_batch'] ?? null,
+            'max_videos' => $validated['max_videos'] ?? null,
             'allowed_template_tiers' => $validated['allowed_template_tiers'] ?? ['free'],
             'description' => $validated['description'] ?? null,
             'can_remove_watermark' => $request->boolean('can_remove_watermark'),
@@ -92,6 +95,7 @@ class PlanTierController extends Controller
             'can_gift_registry' => $request->boolean('can_gift_registry'),
             'can_budget_planner' => $request->boolean('can_budget_planner'),
             'can_bulk_download_album' => $request->boolean('can_bulk_download_album'),
+            'can_video' => $request->boolean('can_video'),
             'is_active' => $request->boolean('is_active', true),
         ]);
 

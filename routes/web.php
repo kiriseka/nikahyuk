@@ -23,6 +23,7 @@ use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
+use App\Http\Controllers\Couple\VideoController;
 use App\Http\Controllers\Couple\WeddingArchiveController;
 use App\Http\Controllers\Couple\WhatsappBlasterController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
@@ -177,6 +178,13 @@ Route::prefix('{couple:slug}')
         Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::delete('gallery/{galleryPhoto}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+        // Video Embed (YouTube / Vimeo links)
+        Route::get('videos', [VideoController::class, 'index'])->name('videos.index');
+        Route::post('videos', [VideoController::class, 'store'])->name('videos.store');
+        Route::put('videos/{video}', [VideoController::class, 'update'])->name('videos.update');
+        Route::delete('videos/{video}', [VideoController::class, 'destroy'])->name('videos.destroy');
+        Route::post('videos/reorder', [VideoController::class, 'reorder'])->name('videos.reorder');
 
         // Gift / bank accounts
         Route::resource('gift-accounts', GiftAccountController::class)

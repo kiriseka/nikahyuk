@@ -130,6 +130,11 @@ class Couple extends Model
         return $this->hasMany(LoveStory::class)->orderBy('order')->orderBy('id');
     }
 
+    public function coupleVideos(): HasMany
+    {
+        return $this->hasMany(CoupleVideo::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function photoboothFrames(): HasMany
     {
         return $this->hasMany(PhotoboothFrame::class)->orderBy('order')->orderBy('id');
@@ -174,6 +179,7 @@ class Couple extends Model
             'events' => ['allowed' => true, 'enabled' => true, 'title' => 'Rangkaian Acara'],
             'location' => ['allowed' => true, 'enabled' => true, 'title' => 'Peta & Lokasi'],
             'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto'],
+            'video' => ['allowed' => true, 'enabled' => true, 'title' => 'Video Pernikahan'],
             'gift' => ['allowed' => true, 'enabled' => true, 'title' => 'Tanda Kasih / Hadiah Digital'],
             'rsvp' => ['allowed' => true, 'enabled' => true, 'title' => 'Konfirmasi Kehadiran (RSVP)'],
             'guestbook' => ['allowed' => true, 'enabled' => true, 'title' => 'Buku Tamu & Doa Restu'],
@@ -656,6 +662,30 @@ class Couple extends Model
         }
 
         return $this->galleryPhotos()->count() < $limit;
+    }
+
+    public function canUploadVideo(): bool
+    {
+        return (bool) $this->tierSetting()->can_video;
+    }
+
+    public function getVideoLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_videos;
+    }
+
+    public function canAddVideo(): bool
+    {
+        if (! $this->canUploadVideo()) {
+            return false;
+        }
+
+        $limit = $this->video_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->coupleVideos()->count() < $limit;
     }
 
     public function canAddEvent(): bool
