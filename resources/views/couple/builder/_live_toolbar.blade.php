@@ -97,21 +97,112 @@
              class="w-full max-w-sm sm:max-w-md p-6 flex flex-col justify-between text-white shadow-2xl h-full overflow-y-auto"
              style="background-color: #0c0a09 !important; border-left: 1px solid #292524; z-index: 2147483647; position: relative;">
             
-            <div class="space-y-6">
-                <div class="flex items-center justify-between pb-4 border-b border-stone-800">
+            <div class="space-y-5">
+                <div class="flex items-center justify-between pb-3 border-b border-stone-800">
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">🎨</div>
                         <div>
                             <h3 class="text-sm font-bold text-stone-100">Kustomisasi Tema &amp; Font</h3>
-                            <p class="text-[11px] text-stone-400">Pilih palet instan atau atur warna sendiri</p>
+                            <p class="text-[11px] text-stone-400">Pilih palet atau atur roda warna sendiri</p>
                         </div>
                     </div>
                     <button type="button" @click="themeDrawerOpen = false" class="text-stone-400 hover:text-white p-2 rounded-xl bg-stone-900 border border-stone-800 hover:bg-stone-800 cursor-pointer transition-colors">✕</button>
                 </div>
 
-                {{-- Preset Palettes --}}
+                {{-- 1. Target Color Slot Selector (Utama, Latar, Aksen) --}}
                 <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-2">Pilihan Palet Warna Siap Pakai</label>
+                    <label class="block text-xs font-semibold text-stone-300 mb-1.5">Pilih Bagian Warna yang Diedit:</label>
+                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-stone-900/90 rounded-2xl border border-stone-800">
+                        <button type="button"
+                                @click="setActiveSlot('primary_color')"
+                                :class="activeColorSlot === 'primary_color' ? 'bg-amber-500 text-stone-950 font-bold shadow-md' : 'text-stone-300 hover:text-white'"
+                                class="py-2 px-1 rounded-xl text-[11px] flex flex-col items-center gap-1 transition-all cursor-pointer">
+                            <span class="w-4 h-4 rounded-full border border-black/20 shadow-xs" :style="`background-color: ${theme.primary_color}`"></span>
+                            <span>Warna Utama</span>
+                        </button>
+                        <button type="button"
+                                @click="setActiveSlot('secondary_color')"
+                                :class="activeColorSlot === 'secondary_color' ? 'bg-amber-500 text-stone-950 font-bold shadow-md' : 'text-stone-300 hover:text-white'"
+                                class="py-2 px-1 rounded-xl text-[11px] flex flex-col items-center gap-1 transition-all cursor-pointer">
+                            <span class="w-4 h-4 rounded-full border border-black/20 shadow-xs" :style="`background-color: ${theme.secondary_color}`"></span>
+                            <span>Warna Latar</span>
+                        </button>
+                        <button type="button"
+                                @click="setActiveSlot('accent_color')"
+                                :class="activeColorSlot === 'accent_color' ? 'bg-amber-500 text-stone-950 font-bold shadow-md' : 'text-stone-300 hover:text-white'"
+                                class="py-2 px-1 rounded-xl text-[11px] flex flex-col items-center gap-1 transition-all cursor-pointer">
+                            <span class="w-4 h-4 rounded-full border border-black/20 shadow-xs" :style="`background-color: ${theme.accent_color}`"></span>
+                            <span>Warna Aksen</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- 2. Interactive Color Wheel Box --}}
+                <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-4 flex flex-col items-center text-center">
+                    <div class="relative mb-3 flex items-center justify-center">
+                        <canvas id="builder-color-wheel-canvas" width="160" height="160" class="rounded-full shadow-xl cursor-crosshair touch-none"></canvas>
+                    </div>
+
+                    {{-- Brightness / Lightness Track --}}
+                    <div class="w-full space-y-1 mb-3">
+                        <div class="flex justify-between text-[10px] text-stone-400 font-medium">
+                            <span>🌙 Gelap</span>
+                            <span class="text-stone-200">Kecerahan Warna</span>
+                            <span>☀️ Terang</span>
+                        </div>
+                        <input type="range" min="10" max="92" x-model="activeLightness" @input="handleLightnessChange()"
+                               class="w-full h-2 rounded-lg bg-gradient-to-r from-black via-stone-500 to-white cursor-pointer appearance-none">
+                    </div>
+
+                    {{-- Hex Text & Live Preview Box --}}
+                    <div class="w-full flex items-center gap-2 bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 focus-within:border-amber-500 transition-colors">
+                        <span class="w-6 h-6 rounded-lg border border-stone-700 shrink-0" :style="`background-color: ${theme[activeColorSlot]}`"></span>
+                        <div class="flex items-center w-full">
+                            <span class="text-stone-400 text-xs font-mono select-none">#</span>
+                            <input type="text"
+                                   :value="theme[activeColorSlot]?.replace(/^#/, '')"
+                                   @input="handleHexInput($event.target.value)"
+                                   placeholder="D87A88"
+                                   class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none pl-1">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 3. Quick Curated Swatches --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-300 mb-1.5">Pilihan Warna Cepat (1-Tap):</label>
+                    <div class="grid grid-cols-8 gap-1.5">
+                        <template x-for="hex in swatchColors" :key="hex">
+                            <button type="button"
+                                    @click="selectSwatch(hex)"
+                                    class="w-7 h-7 rounded-full border border-stone-700/80 hover:scale-115 hover:border-amber-400 transition-all cursor-pointer flex items-center justify-center relative shadow-xs"
+                                    :style="`background-color: ${hex}`"
+                                    :title="hex">
+                                <span x-show="theme[activeColorSlot]?.toUpperCase() === hex.toUpperCase()" class="w-2 h-2 rounded-full bg-white shadow-xs"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                {{-- 4. Font Tipografi Utama --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-300 mb-1.5">Font Tipografi Utama</label>
+                    <select x-model="theme.font_family" @change="applyThemePreview(); saveTheme();"
+                            class="w-full text-xs bg-stone-900 border border-stone-800 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none">
+                        <option value="Great Vibes">Great Vibes (Kaligrafi Bersambung)</option>
+                        <option value="Playfair Display">Playfair Display (Elegan Anggun)</option>
+                        <option value="Cormorant Garamond">Cormorant Garamond (Klasik Mewah)</option>
+                        <option value="Alex Brush">Alex Brush (Romantis Halus)</option>
+                        <option value="Parisienne">Parisienne (Vintage Chic)</option>
+                        <option value="Cinzel">Cinzel (Megah Kerajaan)</option>
+                        <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern Minimalis)</option>
+                        <option value="Montserrat">Montserrat (Kontemporer Bersih)</option>
+                    </select>
+                </div>
+
+                {{-- 5. Preset Palettes --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-300 mb-2">Palet Lengkap Siap Pakai</label>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button"
                                 @click="applyThemePreset('#d87a88', '#fdf2f5', '#537a99')"
@@ -180,51 +271,9 @@
                         </button>
                     </div>
                 </div>
-
-                {{-- Color Pickers --}}
-                <div class="space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Utama (Primary / Rose)</label>
-                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
-                            <input type="color" x-model="theme.primary_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
-                            <input type="text" x-model="theme.primary_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Latar (Secondary / Background)</label>
-                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
-                            <input type="color" x-model="theme.secondary_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
-                            <input type="text" x-model="theme.secondary_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Aksen (Accent / Subtitle)</label>
-                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
-                            <input type="color" x-model="theme.accent_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
-                            <input type="text" x-model="theme.accent_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Font Tipografi Utama</label>
-                        <select x-model="theme.font_family" @change="applyThemePreview(); saveTheme();"
-                                class="w-full text-xs bg-stone-900 border border-stone-800 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none">
-                            <option value="Great Vibes">Great Vibes (Kaligrafi Bersambung)</option>
-                            <option value="Playfair Display">Playfair Display (Elegan Anggun)</option>
-                            <option value="Cormorant Garamond">Cormorant Garamond (Klasik Mewah)</option>
-                            <option value="Alex Brush">Alex Brush (Romantis Halus)</option>
-                            <option value="Parisienne">Parisienne (Vintage Chic)</option>
-                            <option value="Cinzel">Cinzel (Megah Kerajaan)</option>
-                            <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern Minimalis)</option>
-                            <option value="Montserrat">Montserrat (Kontemporer Bersih)</option>
-                        </select>
-                    </div>
-                </div>
             </div>
 
-            <div class="pt-6 border-t border-stone-800">
+            <div class="pt-5 border-t border-stone-800">
                 <button type="button" @click="themeDrawerOpen = false" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-lg shadow-amber-500/20">
                     Selesai &amp; Simpan
                 </button>
@@ -359,6 +408,15 @@ function liveVisualBuilder() {
         saveStatus: 'saved', // 'saved', 'saving', 'error'
         themeDrawerOpen: false,
         activePhotoTarget: null,
+        activeColorSlot: 'primary_color',
+        activeLightness: 50,
+        _themeDebounce: null,
+
+        swatchColors: [
+            '#D87A88', '#E11D48', '#F43F5E', '#EC4899', '#8B5CF6', '#6366F1', '#0284C7', '#0EA5E9',
+            '#0D9488', '#10B981', '#15803D', '#CA8A04', '#D97706', '#EA580C', '#C2410C', '#537A99',
+            '#FDF2F5', '#EDF4F9', '#F8FAFC', '#18181B', '#FFFFFF', '#E2E8F0', '#78350F', '#4C1D95'
+        ],
 
         sections: {
             @foreach($availableSections as $key => $sec)
@@ -381,10 +439,227 @@ function liveVisualBuilder() {
         init() {
             document.body.classList.add('builder-mode-edit');
 
+            // Sync initial lightness
+            const initialHex = this.theme[this.activeColorSlot] || '#d87a88';
+            this.activeLightness = this.hexToHsl(initialHex).l;
+
             this.applyThemePreview();
             this.setupInlineEditableElements();
             this.setupSectionToolbars();
             this.setupPhotoButtons();
+
+            this.$nextTick(() => {
+                this.initColorWheel();
+            });
+
+            this.$watch('themeDrawerOpen', (isOpen) => {
+                if (isOpen) {
+                    this.$nextTick(() => {
+                        this.redrawColorWheel();
+                    });
+                }
+            });
+        },
+
+        initColorWheel() {
+            const canvas = document.getElementById('builder-color-wheel-canvas');
+            if (!canvas) return;
+            const self = this;
+            let isDragging = false;
+
+            const handlePointer = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const dx = x - cx;
+                const dy = y - cy;
+                const dist = Math.hypot(dx, dy);
+                const maxR = (rect.width / 2) - 4;
+
+                let angle = Math.atan2(dy, dx) * (180 / Math.PI);
+                if (angle < 0) angle += 360;
+                const sat = Math.min(100, Math.max(0, Math.round((Math.min(dist, maxR) / maxR) * 100)));
+                const hex = self.hslToHex(angle, sat, self.activeLightness);
+
+                self.theme[self.activeColorSlot] = hex;
+                self.applyThemePreview();
+                self.redrawColorWheel();
+                self.debouncedSaveTheme();
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                handlePointer(e);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (isDragging) handlePointer(e);
+            });
+            window.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    self.saveTheme();
+                }
+            });
+
+            canvas.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                e.preventDefault();
+                handlePointer(e);
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                if (isDragging) {
+                    e.preventDefault();
+                    handlePointer(e);
+                }
+            }, { passive: false });
+            canvas.addEventListener('touchend', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    self.saveTheme();
+                }
+            });
+
+            this.redrawColorWheel();
+        },
+
+        redrawColorWheel() {
+            const canvas = document.getElementById('builder-color-wheel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = cx - 4;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Wheel
+            for (let angle = 0; angle < 360; angle += 1) {
+                const startAngle = (angle - 1.5) * Math.PI / 180;
+                const endAngle = (angle + 1.5) * Math.PI / 180;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+
+                const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(1, `hsl(${angle}, 100%, 50%)`);
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+
+            // Draw active color indicator pointer
+            const currentHex = this.theme[this.activeColorSlot] || '#d87a88';
+            const hsl = this.hexToHsl(currentHex);
+            const rad = hsl.h * Math.PI / 180;
+            const dist = (hsl.s / 100) * radius;
+            const ix = cx + dist * Math.cos(rad);
+            const iy = cy + dist * Math.sin(rad);
+
+            ctx.beginPath();
+            ctx.arc(ix, iy, 7, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(ix, iy, 8.5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        },
+
+        setActiveSlot(slot) {
+            this.activeColorSlot = slot;
+            const hex = this.theme[slot] || '#d87a88';
+            const hsl = this.hexToHsl(hex);
+            this.activeLightness = hsl.l;
+            this.$nextTick(() => {
+                this.redrawColorWheel();
+            });
+        },
+
+        handleLightnessChange() {
+            const currentHex = this.theme[this.activeColorSlot] || '#d87a88';
+            const hsl = this.hexToHsl(currentHex);
+            const newHex = this.hslToHex(hsl.h, hsl.s, parseInt(this.activeLightness));
+            this.theme[this.activeColorSlot] = newHex;
+            this.applyThemePreview();
+            this.redrawColorWheel();
+            this.debouncedSaveTheme();
+        },
+
+        handleHexInput(val) {
+            let clean = val.trim();
+            if (!clean.startsWith('#')) clean = '#' + clean;
+            if (/^#[0-9A-Fa-f]{6}$/.test(clean)) {
+                this.theme[this.activeColorSlot] = clean.toUpperCase();
+                const hsl = this.hexToHsl(clean);
+                this.activeLightness = hsl.l;
+                this.applyThemePreview();
+                this.redrawColorWheel();
+                this.debouncedSaveTheme();
+            }
+        },
+
+        selectSwatch(hex) {
+            this.theme[this.activeColorSlot] = hex.toUpperCase();
+            const hsl = this.hexToHsl(hex);
+            this.activeLightness = hsl.l;
+            this.applyThemePreview();
+            this.redrawColorWheel();
+            this.saveTheme();
+        },
+
+        debouncedSaveTheme() {
+            clearTimeout(this._themeDebounce);
+            this._themeDebounce = setTimeout(() => {
+                this.saveTheme();
+            }, 400);
+        },
+
+        hslToHex(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+        },
+
+        hexToHsl(hex) {
+            if (!hex) return { h: 0, s: 100, l: 50 };
+            let c = hex.replace(/^#/, '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            if (c.length !== 6) return { h: 0, s: 100, l: 50 };
+            const r = parseInt(c.substring(0, 2), 16) / 255;
+            const g = parseInt(c.substring(2, 4), 16) / 255;
+            const b = parseInt(c.substring(4, 6), 16) / 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+                    case g: h = ((b - r) / d + 2); break;
+                    case b: h = ((r - g) / d + 4); break;
+                }
+                h = Math.round(h * 60);
+            }
+            return { h: h || 0, s: Math.round(s * 100), l: Math.round(l * 100) };
         },
 
         applyThemePreview() {
@@ -414,7 +689,11 @@ function liveVisualBuilder() {
             this.theme.accent_color = accent;
             if (font) this.theme.font_family = font;
 
+            const currentHex = this.theme[this.activeColorSlot] || primary;
+            this.activeLightness = this.hexToHsl(currentHex).l;
+
             this.applyThemePreview();
+            this.redrawColorWheel();
             this.saveTheme();
         },
 
