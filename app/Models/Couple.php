@@ -268,6 +268,39 @@ class Couple extends Model
     }
 
     /**
+     * Get the ordered list of section keys for template rendering.
+     *
+     * @return array<int, string>
+     */
+    public function getOrderedSections(): array
+    {
+        $defaultOrder = [
+            'quote',
+            'profile',
+            'countdown',
+            'events',
+            'location',
+            'story',
+            'gallery',
+            'video',
+            'gift',
+            'rsvp',
+            'guestbook',
+            'footer',
+        ];
+
+        $config = $this->sections_config;
+        if (! empty($config['_order']) && is_array($config['_order'])) {
+            $savedOrder = array_values(array_intersect($config['_order'], $defaultOrder));
+            $missing = array_diff($defaultOrder, $savedOrder);
+
+            return array_values(array_merge($savedOrder, $missing));
+        }
+
+        return $defaultOrder;
+    }
+
+    /**
      * Determine if Admin has allowed this section for the couple.
      */
     public function isSectionAllowed(string $sectionKey): bool

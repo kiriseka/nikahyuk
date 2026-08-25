@@ -301,4 +301,65 @@ class VisualBuilderTest extends TestCase
         $response->assertRedirect(route('couple.dashboard', $couple));
         $response->assertSessionHas('error');
     }
+
+    public function test_couple_can_reorder_sections_via_ajax(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        $customOrder = [
+            'events',
+            'gallery',
+            'quote',
+            'profile',
+            'countdown',
+            'location',
+            'story',
+            'video',
+            'gift',
+            'rsvp',
+            'guestbook',
+            'footer',
+        ];
+
+        $response = $this->actingAs($user)->postJson(route('couple.builder.reorder-sections', $couple), [
+            'order' => $customOrder,
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'order' => $customOrder,
+        ]);
+
+        $couple->refresh();
+        $this->assertSame($customOrder, $couple->getOrderedSections());
+    }
+
+    public function test_reordering_with_missing_or_invalid_keys_is_sanitized_safely(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        // Provide partial and invalid keys
+        $response = $this->actingAs($user)->postJson(route('couple.builder.reorder-sections', $couple), [
+            'order' => ['gallery', 'non_existent_section', 'events'],
+        ]);
+
+        $response->assertOk();
+        $response->assertJson(['success' => true]);
+
+        $couple->refresh();
+        $ordered = $couple->getOrderedSections();
+
+        // gallery and events should be first, and remaining valid sections appended
+        $this->assertSame('gallery', $ordered[0]);
+        $this->assertSame('events', $ordered[1]);
+        $this->assertNotContains('non_existent_section', $ordered);
+        $this->assertCount(count(Couple::defaultSections()) - 1, $ordered); // minus music which is audio
+    }
 }

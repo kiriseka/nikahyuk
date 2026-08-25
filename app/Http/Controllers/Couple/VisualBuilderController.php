@@ -358,4 +358,38 @@ class VisualBuilderController extends Controller
             'theme' => $theme,
         ]);
     }
+
+    /**
+     * AJAX endpoint to reorder sections.
+     */
+    public function reorderSections(Request $request, Couple $couple): JsonResponse
+    {
+        if (! $couple->canUseVisualBuilder()) {
+            return response()->json(['success' => false, 'message' => 'Akses tidak diizinkan.'], 403);
+        }
+
+        $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['required', 'string'],
+        ]);
+
+        $defaultSections = array_keys(Couple::defaultSections());
+        $requestedOrder = $request->input('order');
+
+        // Filter only valid section keys
+        $validOrder = array_values(array_intersect($requestedOrder, $defaultSections));
+        $missing = array_diff($defaultSections, $validOrder);
+        $finalOrder = array_values(array_merge($validOrder, $missing));
+
+        $currentConfig = $couple->sections_config ?? Couple::defaultSections();
+        $currentConfig['_order'] = $finalOrder;
+
+        $couple->update(['sections_config' => $currentConfig]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Urutan bagian berhasil diperbarui.',
+            'order' => $finalOrder,
+        ]);
+    }
 }

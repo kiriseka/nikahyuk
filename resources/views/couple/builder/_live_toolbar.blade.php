@@ -35,10 +35,37 @@
             </div>
         </div>
 
-        {{-- Center: Live Autosave Indicator --}}
-        <div class="flex items-center gap-1.5 text-xs">
+        {{-- Center: Live Autosave Indicator & Undo/Redo --}}
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs">
+            {{-- Undo Button --}}
+            <button type="button"
+                    @click="undo()"
+                    :disabled="historyUndo.length === 0"
+                    :class="historyUndo.length === 0 ? 'opacity-30 cursor-not-allowed text-stone-500 border-stone-800' : 'text-stone-200 hover:text-white bg-stone-900/90 hover:bg-stone-800 border-stone-700/60 cursor-pointer shadow-xs'"
+                    class="p-1.5 sm:px-2.5 sm:py-1 rounded-xl border text-xs font-semibold flex items-center gap-1 transition-all"
+                    title="Undo / Batalkan Perubahan (Ctrl+Z)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a5 5 0 015 5v2a5 5 0 01-5 5H6M3 10l6-6M3 10l6 6"/>
+                </svg>
+                <span class="hidden md:inline text-[11px]">Undo</span>
+            </button>
+
+            {{-- Redo Button --}}
+            <button type="button"
+                    @click="redo()"
+                    :disabled="historyRedo.length === 0"
+                    :class="historyRedo.length === 0 ? 'opacity-30 cursor-not-allowed text-stone-500 border-stone-800' : 'text-stone-200 hover:text-white bg-stone-900/90 hover:bg-stone-800 border-stone-700/60 cursor-pointer shadow-xs'"
+                    class="p-1.5 sm:px-2.5 sm:py-1 rounded-xl border text-xs font-semibold flex items-center gap-1 transition-all"
+                    title="Redo / Ulangi Perubahan (Ctrl+Y)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 10H11a5 5 0 00-5 5v2a5 5 0 005 5h7M21 10l-6-6M21 10l6 6"/>
+                </svg>
+                <span class="hidden md:inline text-[11px]">Redo</span>
+            </button>
+
+            {{-- Autosave status indicator --}}
             <template x-if="saveStatus === 'saving'">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                <span class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">
                     <svg class="animate-spin h-3.5 w-3.5 text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -47,7 +74,7 @@
                 </span>
             </template>
             <template x-if="saveStatus === 'saved'">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+                <span class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -55,27 +82,36 @@
                 </span>
             </template>
             <template x-if="saveStatus === 'error'">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400">
+                <span class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400">
                     <span>⚠️</span>
-                    <span class="text-[11px] font-medium">Gagal menyimpan</span>
+                    <span class="text-[11px] font-medium">Gagal</span>
                 </span>
             </template>
         </div>
 
-        {{-- Right: Theme Customizer & View Public --}}
-        <div class="flex items-center gap-2">
+        {{-- Right: Section Reorder & Theme Customizer & View Public --}}
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            {{-- Section Reordering Trigger --}}
+            <button type="button"
+                    @click="reorderDrawerOpen = true"
+                    class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    title="Atur Urutan Seksi Undangan">
+                <span>📑</span>
+                <span class="hidden sm:inline">Urutan Seksi</span>
+            </button>
+
             {{-- Theme Drawer Trigger --}}
             <button type="button"
                     @click="themeDrawerOpen = true"
-                    class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    class="px-2.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 hover:text-white border border-stone-700/60 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     title="Ubah Warna & Font">
                 <span>🎨</span>
-                <span class="hidden md:inline">Tema &amp; Font</span>
+                <span class="hidden sm:inline">Tema &amp; Font</span>
             </button>
 
             {{-- View Public Live URL --}}
             <a href="{{ route('invite.show', $couple) }}" target="_blank"
-               class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors shadow-xs">
+               class="px-2.5 sm:px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl text-xs font-bold flex items-center gap-1 transition-colors shadow-xs">
                 <span class="hidden sm:inline">Lihat Tamu</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -86,6 +122,101 @@
 
     {{-- Spacer beneath fixed header --}}
     <div class="h-14"></div>
+
+    {{-- ─── SECTION REORDERING DRAWER (SOLID SLIDE-OVER MODAL) ──────────── --}}
+    <div x-show="reorderDrawerOpen" x-cloak
+         class="fixed inset-0 flex justify-end transition-all duration-300"
+         style="position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; isolation: isolate !important; background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);"
+         @click="reorderDrawerOpen = false">
+        
+        <div @click.stop
+             class="w-full max-w-sm sm:max-w-md p-6 flex flex-col justify-between text-white shadow-2xl h-full overflow-y-auto"
+             style="background-color: #0c0a09 !important; border-left: 1px solid #292524; z-index: 2147483647; position: relative;">
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-stone-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">📑</div>
+                        <div>
+                            <h3 class="text-sm font-bold text-stone-100">Atur Urutan Seksi Undangan</h3>
+                            <p class="text-[11px] text-stone-400">Geser atau tekan tombol panah untuk ubah urutan</p>
+                        </div>
+                    </div>
+                    <button type="button" @click="reorderDrawerOpen = false" class="text-stone-400 hover:text-white p-2 rounded-xl bg-stone-900 border border-stone-800 hover:bg-stone-800 cursor-pointer transition-colors">✕</button>
+                </div>
+
+                {{-- Help tip --}}
+                <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-[11px] flex items-center gap-2">
+                    <span class="text-sm">💡</span>
+                    <span>Urutan seksi otomatis berubah seketika pada tampilan undangan di bawah.</span>
+                </div>
+
+                {{-- Draggable Section List with Touch & Up/Down Arrows --}}
+                <div class="space-y-2 select-none" id="builder-reorder-list">
+                    <template x-for="(secKey, idx) in sectionOrder" :key="secKey">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-amber-500/40 transition-all group"
+                             draggable="true"
+                             @dragstart="handleDragStart($event, idx)"
+                             @dragover.prevent="handleDragOver($event, idx)"
+                             @dragend="handleDragEnd()"
+                             @touchstart="handleTouchStart($event, idx)"
+                             @touchmove="handleTouchMove($event)"
+                             @touchend="handleTouchEnd()">
+                            
+                            {{-- Drag Handle & Info --}}
+                            <div class="flex items-center gap-3">
+                                <span class="text-stone-500 group-hover:text-amber-400 cursor-grab active:cursor-grabbing font-mono text-base" title="Tarik untuk geser">⠿</span>
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-base" x-text="sectionMeta[secKey]?.icon || '📄'"></span>
+                                    <div>
+                                        <div class="text-xs font-semibold text-stone-200" x-text="sectionMeta[secKey]?.label || secKey"></div>
+                                        <div class="text-[10px]" :class="sections[secKey]?.enabled !== false ? 'text-emerald-400 font-medium' : 'text-stone-500'" x-text="sections[secKey]?.enabled !== false ? '🟢 Tampil' : '🚫 Disembunyikan'"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Actions: Up / Down Arrow --}}
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        @click="moveSectionUp(idx)"
+                                        :disabled="idx === 0"
+                                        :class="idx === 0 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs'"
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors"
+                                        title="Pindah ke Atas">
+                                    ▲
+                                </button>
+                                <button type="button"
+                                        @click="moveSectionDown(idx)"
+                                        :disabled="idx === sectionOrder.length - 1"
+                                        :class="idx === sectionOrder.length - 1 ? 'opacity-20 cursor-not-allowed text-stone-600' : 'text-stone-200 hover:text-white bg-stone-800 hover:bg-stone-700 cursor-pointer shadow-xs'"
+                                        class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors"
+                                        title="Pindah ke Bawah">
+                                    ▼
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                {{-- Reset Button --}}
+                <div class="pt-2">
+                    <button type="button"
+                            @click="resetSectionOrder()"
+                            class="w-full py-2.5 px-3 bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-stone-200 text-xs rounded-xl border border-stone-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>🔄</span>
+                        <span>Kembalikan ke Urutan Standar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-5 border-t border-stone-800 mt-4">
+                <button type="button" @click="reorderDrawerOpen = false" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-lg shadow-amber-500/20">
+                    Selesai
+                </button>
+            </div>
+
+        </div>
+    </div>
 
     {{-- ─── THEME CUSTOMIZER DRAWER (SOLID SLIDE-OVER MODAL) --}}
     <div x-show="themeDrawerOpen" x-cloak
@@ -410,10 +541,52 @@ function liveVisualBuilder() {
         mode: 'edit', // 'edit' or 'preview'
         saveStatus: 'saved', // 'saved', 'saving', 'error'
         themeDrawerOpen: false,
+        reorderDrawerOpen: false,
         activePhotoTarget: null,
         activeColorSlot: 'primary_color',
         activeLightness: 50,
         _themeDebounce: null,
+        _reorderDebounce: null,
+        _themeInitialState: null,
+
+        // ─── UNDO / REDO HISTORY STACKS ───
+        historyUndo: [],
+        historyRedo: [],
+        isPerformingHistoryAction: false,
+
+        // ─── SECTION REORDERING STATE ───
+        draggedSectionIdx: null,
+        touchDragIdx: null,
+        sectionOrder: @json($couple->getOrderedSections()),
+        defaultSectionOrder: [
+            'quote',
+            'profile',
+            'countdown',
+            'events',
+            'location',
+            'story',
+            'gallery',
+            'video',
+            'gift',
+            'rsvp',
+            'guestbook',
+            'footer'
+        ],
+
+        sectionMeta: {
+            'profile': { label: 'Profil Mempelai', icon: '👰🤵' },
+            'quote': { label: 'Ayat & Kutipan Suci', icon: '📖' },
+            'countdown': { label: 'Hitung Mundur Waktu', icon: '⏳' },
+            'events': { label: 'Rangkaian Acara', icon: '📅' },
+            'location': { label: 'Lokasi & Peta', icon: '🗺️' },
+            'story': { label: 'Cerita Cinta', icon: '💌' },
+            'gallery': { label: 'Galeri Foto', icon: '📸' },
+            'video': { label: 'Video Pernikahan', icon: '🎬' },
+            'gift': { label: 'Tanda Kasih & Hadiah', icon: '🎁' },
+            'rsvp': { label: 'Konfirmasi RSVP', icon: '✉️' },
+            'guestbook': { label: 'Buku Tamu & Doa', icon: '✍️' },
+            'footer': { label: 'Penutup & Terima Kasih', icon: '💐' }
+        },
 
         swatchColors: [
             '#D87A88', '#E11D48', '#F43F5E', '#EC4899', '#8B5CF6', '#6366F1', '#0284C7', '#0EA5E9',
@@ -440,16 +613,19 @@ function liveVisualBuilder() {
         },
 
         init() {
+            const self = this;
             document.body.classList.add('builder-mode-edit');
 
             // Sync initial lightness
             const initialHex = this.theme[this.activeColorSlot] || '#d87a88';
             this.activeLightness = this.hexToHsl(initialHex).l;
+            this._themeInitialState = { ...this.theme };
 
             this.applyThemePreview();
             this.setupInlineEditableElements();
             this.setupSectionToolbars();
             this.setupPhotoButtons();
+            this.setupKeyboardShortcuts();
 
             this.$nextTick(() => {
                 this.initColorWheel();
@@ -457,13 +633,295 @@ function liveVisualBuilder() {
 
             this.$watch('themeDrawerOpen', (isOpen) => {
                 if (isOpen) {
-                    this.$nextTick(() => {
-                        this.redrawColorWheel();
+                    self._themeInitialState = { ...self.theme };
+                    self.$nextTick(() => {
+                        self.redrawColorWheel();
                     });
                 }
             });
         },
 
+        // ─── KEYBOARD SHORTCUTS (Ctrl+Z / Ctrl+Y) ───
+        setupKeyboardShortcuts() {
+            const self = this;
+            window.addEventListener('keydown', (e) => {
+                const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+                if (!isCtrlOrCmd) return;
+
+                // Ignore if currently typing inside an active contenteditable or input
+                const activeEl = document.activeElement;
+                const isEditingText = activeEl && (activeEl.isContentEditable || activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+
+                if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                    if (!isEditingText) {
+                        e.preventDefault();
+                        self.undo();
+                    }
+                } else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
+                    if (!isEditingText) {
+                        e.preventDefault();
+                        self.redo();
+                    }
+                }
+            });
+        },
+
+        // ─── UNDO / REDO ENGINE ───
+        pushUndoAction(action) {
+            if (this.isPerformingHistoryAction) return;
+            this.historyUndo.push(action);
+            this.historyRedo = []; // Clear redo stack on new action
+            if (this.historyUndo.length > 50) {
+                this.historyUndo.shift();
+            }
+        },
+
+        async undo() {
+            if (this.historyUndo.length === 0 || this.isPerformingHistoryAction) return;
+
+            this.isPerformingHistoryAction = true;
+            const action = this.historyUndo.pop();
+
+            try {
+                if (action.type === 'text') {
+                    if (action.el) {
+                        action.el.innerText = action.oldValue;
+                        action.el.dataset.prevValue = action.oldValue;
+                    }
+                    await this.saveInlineElement(action.el, action.oldValue, false);
+                    this.historyRedo.push(action);
+                } else if (action.type === 'visibility') {
+                    await this.applySectionVisibilityState(action.sectionKey, action.oldEnabled, false);
+                    this.historyRedo.push(action);
+                } else if (action.type === 'theme') {
+                    const currentTheme = { ...this.theme };
+                    this.theme = { ...action.oldTheme };
+                    this.applyThemePreview();
+                    this.redrawColorWheel();
+                    await this.saveTheme(false);
+                    this.historyRedo.push({
+                        type: 'theme',
+                        oldTheme: { ...currentTheme },
+                        newTheme: { ...action.oldTheme }
+                    });
+                } else if (action.type === 'reorder') {
+                    const currentOrder = [...this.sectionOrder];
+                    this.sectionOrder = [...action.oldOrder];
+                    this.applyDomSectionOrder();
+                    await this.saveSectionOrder(false);
+                    this.historyRedo.push({
+                        type: 'reorder',
+                        oldOrder: currentOrder,
+                        newOrder: [...action.oldOrder]
+                    });
+                }
+            } catch (err) {
+                console.error('Error during Undo:', err);
+            } finally {
+                this.isPerformingHistoryAction = false;
+            }
+        },
+
+        async redo() {
+            if (this.historyRedo.length === 0 || this.isPerformingHistoryAction) return;
+
+            this.isPerformingHistoryAction = true;
+            const action = this.historyRedo.pop();
+
+            try {
+                if (action.type === 'text') {
+                    if (action.el) {
+                        action.el.innerText = action.newValue;
+                        action.el.dataset.prevValue = action.newValue;
+                    }
+                    await this.saveInlineElement(action.el, action.newValue, false);
+                    this.historyUndo.push(action);
+                } else if (action.type === 'visibility') {
+                    await this.applySectionVisibilityState(action.sectionKey, action.newEnabled, false);
+                    this.historyUndo.push(action);
+                } else if (action.type === 'theme') {
+                    const currentTheme = { ...this.theme };
+                    this.theme = { ...action.newTheme };
+                    this.applyThemePreview();
+                    this.redrawColorWheel();
+                    await this.saveTheme(false);
+                    this.historyUndo.push({
+                        type: 'theme',
+                        oldTheme: { ...currentTheme },
+                        newTheme: { ...action.newTheme }
+                    });
+                } else if (action.type === 'reorder') {
+                    const currentOrder = [...this.sectionOrder];
+                    this.sectionOrder = [...action.newOrder];
+                    this.applyDomSectionOrder();
+                    await this.saveSectionOrder(false);
+                    this.historyUndo.push({
+                        type: 'reorder',
+                        oldOrder: currentOrder,
+                        newOrder: [...action.newOrder]
+                    });
+                }
+            } catch (err) {
+                console.error('Error during Redo:', err);
+            } finally {
+                this.isPerformingHistoryAction = false;
+            }
+        },
+
+        // ─── SECTION REORDERING CONTROLS & DRAG-AND-DROP ───
+        moveSectionUp(idx) {
+            if (idx <= 0) return;
+            const oldOrder = [...this.sectionOrder];
+            const item = this.sectionOrder.splice(idx, 1)[0];
+            this.sectionOrder.splice(idx - 1, 0, item);
+
+            this.pushUndoAction({
+                type: 'reorder',
+                oldOrder: oldOrder,
+                newOrder: [...this.sectionOrder]
+            });
+
+            this.applyDomSectionOrder();
+            this.debouncedSaveSectionOrder();
+        },
+
+        moveSectionDown(idx) {
+            if (idx >= this.sectionOrder.length - 1) return;
+            const oldOrder = [...this.sectionOrder];
+            const item = this.sectionOrder.splice(idx, 1)[0];
+            this.sectionOrder.splice(idx + 1, 0, item);
+
+            this.pushUndoAction({
+                type: 'reorder',
+                oldOrder: oldOrder,
+                newOrder: [...this.sectionOrder]
+            });
+
+            this.applyDomSectionOrder();
+            this.debouncedSaveSectionOrder();
+        },
+
+        resetSectionOrder() {
+            const oldOrder = [...this.sectionOrder];
+            this.sectionOrder = [...this.defaultSectionOrder];
+
+            this.pushUndoAction({
+                type: 'reorder',
+                oldOrder: oldOrder,
+                newOrder: [...this.sectionOrder]
+            });
+
+            this.applyDomSectionOrder();
+            this.debouncedSaveSectionOrder();
+        },
+
+        handleDragStart(e, idx) {
+            this.draggedSectionIdx = idx;
+            e.dataTransfer.effectAllowed = 'move';
+            if (e.target) e.target.classList.add('opacity-50');
+        },
+
+        handleDragOver(e, overIdx) {
+            if (this.draggedSectionIdx === null || this.draggedSectionIdx === overIdx) return;
+
+            const oldOrder = [...this.sectionOrder];
+            const item = this.sectionOrder.splice(this.draggedSectionIdx, 1)[0];
+            this.sectionOrder.splice(overIdx, 0, item);
+            this.draggedSectionIdx = overIdx;
+
+            this.applyDomSectionOrder();
+        },
+
+        handleDragEnd() {
+            this.draggedSectionIdx = null;
+            document.querySelectorAll('#builder-reorder-list > div').forEach(el => el.classList.remove('opacity-50'));
+            this.debouncedSaveSectionOrder();
+        },
+
+        handleTouchStart(e, idx) {
+            this.touchDragIdx = idx;
+        },
+
+        handleTouchMove(e) {
+            if (this.touchDragIdx === null) return;
+            const touch = e.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (!element) return;
+            const row = element.closest('#builder-reorder-list > div');
+            if (row && row.parentElement) {
+                const rows = Array.from(row.parentElement.children);
+                const overIdx = rows.indexOf(row);
+                if (overIdx !== -1 && overIdx !== this.touchDragIdx) {
+                    const item = this.sectionOrder.splice(this.touchDragIdx, 1)[0];
+                    this.sectionOrder.splice(overIdx, 0, item);
+                    this.touchDragIdx = overIdx;
+                    this.applyDomSectionOrder();
+                }
+            }
+        },
+
+        handleTouchEnd() {
+            this.touchDragIdx = null;
+            this.debouncedSaveSectionOrder();
+        },
+
+        applyDomSectionOrder() {
+            const container = document.getElementById('builder-sections-main-container');
+            if (!container) return;
+
+            this.sectionOrder.forEach(secKey => {
+                const sectionEl = container.querySelector(`[data-builder-section="${secKey}"]:not([data-builder-part])`);
+                if (sectionEl) {
+                    container.appendChild(sectionEl);
+                }
+            });
+
+            // Ensure QR pass container remains positioned right before footer if present
+            const qrPass = container.querySelector('#guest-qr-pass-container') || container.querySelector('[data-qr-pass]');
+            const footer = container.querySelector('[data-builder-section="footer"]:not([data-builder-part])');
+            if (qrPass && footer) {
+                container.insertBefore(qrPass, footer);
+            } else if (qrPass) {
+                container.appendChild(qrPass);
+            }
+        },
+
+        debouncedSaveSectionOrder() {
+            clearTimeout(this._reorderDebounce);
+            this._reorderDebounce = setTimeout(() => {
+                this.saveSectionOrder();
+            }, 300);
+        },
+
+        async saveSectionOrder(recordHistory = true) {
+            this.saveStatus = 'saving';
+
+            try {
+                const response = await fetch("{{ route('couple.builder.reorder-sections', $couple) }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        order: this.sectionOrder
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    this.saveStatus = 'saved';
+                } else {
+                    this.saveStatus = 'error';
+                }
+            } catch (e) {
+                this.saveStatus = 'error';
+                console.error('Error saving section order:', e);
+            }
+        },
+
+        // ─── COLOR WHEEL ENGINE ───
         initColorWheel() {
             const canvas = document.getElementById('builder-color-wheel-canvas');
             if (!canvas) return;
@@ -613,11 +1071,17 @@ function liveVisualBuilder() {
         },
 
         selectSwatch(hex) {
+            const oldTheme = { ...this.theme };
             this.theme[this.activeColorSlot] = hex.toUpperCase();
             const hsl = this.hexToHsl(hex);
             this.activeLightness = hsl.l;
             this.applyThemePreview();
             this.redrawColorWheel();
+            this.pushUndoAction({
+                type: 'theme',
+                oldTheme: oldTheme,
+                newTheme: { ...this.theme }
+            });
             this.saveTheme();
         },
 
@@ -687,6 +1151,7 @@ function liveVisualBuilder() {
         },
 
         applyThemePreset(primary, secondary, accent, font = null) {
+            const oldTheme = { ...this.theme };
             this.theme.primary_color = primary;
             this.theme.secondary_color = secondary;
             this.theme.accent_color = accent;
@@ -697,6 +1162,11 @@ function liveVisualBuilder() {
 
             this.applyThemePreview();
             this.redrawColorWheel();
+            this.pushUndoAction({
+                type: 'theme',
+                oldTheme: oldTheme,
+                newTheme: { ...this.theme }
+            });
             this.saveTheme();
         },
 
@@ -724,6 +1194,13 @@ function liveVisualBuilder() {
             elements.forEach(el => {
                 el.setAttribute('contenteditable', 'true');
                 el.setAttribute('spellcheck', 'false');
+
+                // Track initial/focus value for Undo history
+                el.dataset.prevValue = el.innerText.trim();
+
+                el.addEventListener('focus', function() {
+                    el.dataset.prevValue = el.innerText.trim();
+                });
 
                 // If editable element is nested inside a link, prevent navigation when typing in Edit Mode
                 const parentLink = el.closest('a');
@@ -768,9 +1245,20 @@ function liveVisualBuilder() {
             });
         },
 
-        async saveInlineElement(el) {
+        async saveInlineElement(el, explicitValue = null, recordHistory = true) {
             this.saveStatus = 'saving';
-            const value = el.innerText.trim();
+            const value = explicitValue !== null ? explicitValue : el.innerText.trim();
+            const prevValue = el.dataset.prevValue || '';
+
+            if (recordHistory && value !== prevValue) {
+                this.pushUndoAction({
+                    type: 'text',
+                    el: el,
+                    oldValue: prevValue,
+                    newValue: value
+                });
+                el.dataset.prevValue = value;
+            }
 
             let payload = {};
             if (el.dataset.builderField) {
@@ -869,20 +1357,39 @@ function liveVisualBuilder() {
         },
 
         async toggleSectionVisibility(sectionKey, sectionEl, toggleBtn) {
-            this.saveStatus = 'saving';
             const currentEnabled = this.sections[sectionKey]?.enabled ?? true;
             const newEnabled = !currentEnabled;
 
-            this.sections[sectionKey].enabled = newEnabled;
+            this.pushUndoAction({
+                type: 'visibility',
+                sectionKey: sectionKey,
+                oldEnabled: currentEnabled,
+                newEnabled: newEnabled
+            });
 
-            if (newEnabled) {
-                sectionEl.classList.remove('builder-section-hidden');
-                toggleBtn.className = 'btn-toggle-visibility text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-200 hover:text-white cursor-pointer';
-                toggleBtn.innerHTML = '👁️ Sembunyikan';
-            } else {
-                sectionEl.classList.add('builder-section-hidden');
-                toggleBtn.className = 'btn-toggle-visibility text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 cursor-pointer';
-                toggleBtn.innerHTML = '🚫 Tampilkan';
+            await this.applySectionVisibilityState(sectionKey, newEnabled);
+        },
+
+        async applySectionVisibilityState(sectionKey, isEnabled, recordHistory = true) {
+            this.saveStatus = 'saving';
+            this.sections[sectionKey].enabled = isEnabled;
+
+            const sectionEl = document.querySelector(`[data-builder-section="${sectionKey}"]:not([data-builder-part])`);
+            if (sectionEl) {
+                const toggleBtn = sectionEl.querySelector('.btn-toggle-visibility');
+                if (isEnabled) {
+                    sectionEl.classList.remove('builder-section-hidden');
+                    if (toggleBtn) {
+                        toggleBtn.className = 'btn-toggle-visibility text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-800 text-stone-200 hover:text-white cursor-pointer';
+                        toggleBtn.innerHTML = '👁️ Sembunyikan';
+                    }
+                } else {
+                    sectionEl.classList.add('builder-section-hidden');
+                    if (toggleBtn) {
+                        toggleBtn.className = 'btn-toggle-visibility text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 cursor-pointer';
+                        toggleBtn.innerHTML = '🚫 Tampilkan';
+                    }
+                }
             }
 
             try {
@@ -895,7 +1402,7 @@ function liveVisualBuilder() {
                     },
                     body: JSON.stringify({
                         section_key: sectionKey,
-                        enabled: newEnabled ? 1 : 0
+                        enabled: isEnabled ? 1 : 0
                     })
                 });
 
@@ -980,9 +1487,21 @@ function liveVisualBuilder() {
             }
         },
 
-        async saveTheme() {
+        async saveTheme(recordHistory = true) {
             this.saveStatus = 'saving';
             this.applyThemePreview();
+
+            if (recordHistory && this._themeInitialState) {
+                const hasChanged = JSON.stringify(this._themeInitialState) !== JSON.stringify(this.theme);
+                if (hasChanged) {
+                    this.pushUndoAction({
+                        type: 'theme',
+                        oldTheme: { ...this._themeInitialState },
+                        newTheme: { ...this.theme }
+                    });
+                    this._themeInitialState = { ...this.theme };
+                }
+            }
 
             try {
                 const response = await fetch("{{ route('couple.builder.update-theme', $couple) }}", {
@@ -998,6 +1517,8 @@ function liveVisualBuilder() {
                 const data = await response.json();
                 if (data.success) {
                     this.saveStatus = 'saved';
+                } else {
+                    this.saveStatus = 'error';
                 }
             } catch (e) {
                 this.saveStatus = 'error';

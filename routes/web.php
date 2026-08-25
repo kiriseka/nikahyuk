@@ -179,6 +179,7 @@ Route::prefix('{couple:slug}')
         Route::post('builder/remove-photo', [VisualBuilderController::class, 'removePhoto'])->name('builder.remove-photo');
         Route::post('builder/toggle-section', [VisualBuilderController::class, 'toggleSection'])->name('builder.toggle-section');
         Route::post('builder/update-theme', [VisualBuilderController::class, 'updateTheme'])->name('builder.update-theme');
+        Route::post('builder/reorder-sections', [VisualBuilderController::class, 'reorderSections'])->name('builder.reorder-sections');
 
         // Events (ceremony / reception schedule)
         Route::resource('events', EventController::class)

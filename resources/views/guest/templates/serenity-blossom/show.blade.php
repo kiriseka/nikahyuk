@@ -388,69 +388,42 @@
     @include('guest.templates.serenity-blossom._cover', ['couple' => $couple, 'guestName' => $guestName])
 
     {{-- Main Content Container (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen">
+    <main id="builder-sections-main-container" class="relative z-10 w-full min-h-screen">
         
-        {{-- 2. Hero Section --}}
+        {{-- Hero Header Section --}}
         @include('guest.templates.serenity-blossom._hero', ['couple' => $couple])
 
-        {{-- 3. Holy Verse / Quote Section --}}
-        @if(!empty($isBuilder) || $couple->hasSection('quote'))
-            @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
-        @endif
-
-        {{-- 4. Bride & Groom Profile Section --}}
-        @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])
-
-        {{-- 5. Countdown Section --}}
-        @if(!empty($isBuilder) || $couple->hasSection('countdown'))
-            @include('guest.templates.serenity-blossom._countdown', ['couple' => $couple])
-        @endif
-
-        {{-- 6. Events / Schedule Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty()))
-            @include('guest.templates.serenity-blossom._events', ['couple' => $couple])
-        @endif
-
-        {{-- 7. Location & Map Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng))))
-            @include('guest.templates.serenity-blossom._map', ['couple' => $couple])
-        @endif
-
-        {{-- 8. Love Story Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story))))
-            @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
-        @endif
-
-        {{-- 9. Photo Gallery Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty()))
-            @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
-        @endif
-
-        {{-- 10. Video Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty()))
-            @include('guest.templates.serenity-blossom._video', ['couple' => $couple])
-        @endif
-
-        {{-- 11. Gift & Tanda Kasih Section --}}
-        @if(!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty()))
-            @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
-        @endif
-
-        {{-- 11. RSVP Section --}}
-        @if(!empty($isBuilder) || $couple->hasSection('rsvp'))
-            @include('guest.templates.serenity-blossom._rsvp', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- 12. Guestbook / Doa Restu Section --}}
-        @if(!empty($isBuilder) || $couple->hasSection('guestbook'))
-            @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
+        {{-- Modular Sections Rendered in Dynamic Custom Order --}}
+        @foreach($couple->getOrderedSections() as $sectionKey)
+            @if($sectionKey === 'quote' && (!empty($isBuilder) || $couple->hasSection('quote')))
+                @include('guest.templates.serenity-blossom._quote', ['couple' => $couple])
+            @elseif($sectionKey === 'profile')
+                @include('guest.templates.serenity-blossom._profile', ['couple' => $couple])
+            @elseif($sectionKey === 'countdown' && (!empty($isBuilder) || $couple->hasSection('countdown')))
+                @include('guest.templates.serenity-blossom._countdown', ['couple' => $couple])
+            @elseif($sectionKey === 'events' && (!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty())))
+                @include('guest.templates.serenity-blossom._events', ['couple' => $couple])
+            @elseif($sectionKey === 'location' && (!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))))
+                @include('guest.templates.serenity-blossom._map', ['couple' => $couple])
+            @elseif($sectionKey === 'story' && (!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))))
+                @include('guest.templates.serenity-blossom._story', ['couple' => $couple])
+            @elseif($sectionKey === 'gallery' && (!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())))
+                @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
+            @elseif($sectionKey === 'video' && (!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())))
+                @include('guest.templates.serenity-blossom._video', ['couple' => $couple])
+            @elseif($sectionKey === 'gift' && (!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())))
+                @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
+            @elseif($sectionKey === 'rsvp' && (!empty($isBuilder) || $couple->hasSection('rsvp')))
+                @include('guest.templates.serenity-blossom._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'guestbook' && (!empty($isBuilder) || $couple->hasSection('guestbook')))
+                @include('guest.templates.serenity-blossom._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'footer' && (!empty($isBuilder) || $couple->hasSection('footer')))
+                @include('guest.templates.serenity-blossom._footer', ['couple' => $couple])
+            @endif
+        @endforeach
 
         {{-- QR Code Check-in Pass --}}
         @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
-
-        {{-- 13. Footer Section --}}
-        @include('guest.templates.serenity-blossom._footer', ['couple' => $couple])
 
     </main>
 
