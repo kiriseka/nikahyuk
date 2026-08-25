@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -395,11 +395,13 @@
             @include('guest.templates.serenity-blossom._gallery', ['couple' => $couple])
         @endif
 
-        {{-- 10. Gift & Tanda Kasih Section --}}
-        {{-- VIDEO --}}
-@include('guest.templates.common._video', ['couple' => $couple])
+        {{-- 10. Video Section --}}
+        @if($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())
+            @include('guest.templates.serenity-blossom._video', ['couple' => $couple])
+        @endif
 
-@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+        {{-- 11. Gift & Tanda Kasih Section --}}
+        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
             @include('guest.templates.serenity-blossom._gift', ['couple' => $couple])
         @endif
 
