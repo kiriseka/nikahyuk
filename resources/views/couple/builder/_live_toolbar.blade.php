@@ -142,7 +142,20 @@
                             <p class="text-[11px] text-stone-400">Geser atau tekan tombol panah untuk ubah urutan</p>
                         </div>
                     </div>
-                    <button type="button" @click="reorderDrawerOpen = false" class="text-stone-400 hover:text-white p-2 rounded-xl bg-stone-900 border border-stone-800 hover:bg-stone-800 cursor-pointer transition-colors">✕</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button"
+                                @click="undo()"
+                                :disabled="historyUndo.length === 0"
+                                :class="historyUndo.length === 0 ? 'opacity-30 cursor-not-allowed text-stone-500 border-stone-800' : 'text-amber-400 hover:text-white bg-stone-900 border-amber-500/40 hover:bg-amber-500/20 cursor-pointer shadow-xs'"
+                                class="p-1.5 px-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition-all"
+                                title="Undo / Batalkan (Ctrl+Z)">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a5 5 0 015 5v2a5 5 0 01-5 5H6M3 10l6-6M3 10l6 6"/>
+                            </svg>
+                            <span class="text-[10px]">Undo</span>
+                        </button>
+                        <button type="button" @click="reorderDrawerOpen = false" class="text-stone-400 hover:text-white p-2 rounded-xl bg-stone-900 border border-stone-800 hover:bg-stone-800 cursor-pointer transition-colors">✕</button>
+                    </div>
                 </div>
 
                 {{-- Help tip --}}
@@ -592,6 +605,7 @@ function liveVisualBuilder() {
         draggedSectionIdx: null,
         touchDragIdx: null,
         activeDragKey: null,
+        dragInitialOrder: null,
         sectionOrder: @json($couple->getOrderedSections()),
         defaultSectionOrder: [
             'quote',
@@ -853,6 +867,7 @@ function liveVisualBuilder() {
         handleDragStart(e, idx, secKey) {
             this.draggedSectionIdx = idx;
             this.activeDragKey = secKey;
+            this.dragInitialOrder = [...this.sectionOrder];
             e.dataTransfer.effectAllowed = 'move';
             try {
                 e.dataTransfer.setData('text/plain', idx.toString());
@@ -872,6 +887,18 @@ function liveVisualBuilder() {
         },
 
         handleDragEnd() {
+            if (this.dragInitialOrder) {
+                const hasChanged = JSON.stringify(this.dragInitialOrder) !== JSON.stringify(this.sectionOrder);
+                if (hasChanged) {
+                    this.pushUndoAction({
+                        type: 'reorder',
+                        oldOrder: [...this.dragInitialOrder],
+                        newOrder: [...this.sectionOrder]
+                    });
+                }
+                this.dragInitialOrder = null;
+            }
+
             this.draggedSectionIdx = null;
             this.activeDragKey = null;
             this.debouncedSaveSectionOrder();
@@ -880,6 +907,7 @@ function liveVisualBuilder() {
         handleTouchStart(e, idx, secKey) {
             this.touchDragIdx = idx;
             this.activeDragKey = secKey;
+            this.dragInitialOrder = [...this.sectionOrder];
 
             // Haptic vibration feedback
             if (window.navigator && window.navigator.vibrate) {
@@ -918,6 +946,17 @@ function liveVisualBuilder() {
             if (this.touchDragIdx !== null) {
                 if (window.navigator && window.navigator.vibrate) {
                     try { window.navigator.vibrate([15, 25, 15]); } catch (err) {}
+                }
+                if (this.dragInitialOrder) {
+                    const hasChanged = JSON.stringify(this.dragInitialOrder) !== JSON.stringify(this.sectionOrder);
+                    if (hasChanged) {
+                        this.pushUndoAction({
+                            type: 'reorder',
+                            oldOrder: [...this.dragInitialOrder],
+                            newOrder: [...this.sectionOrder]
+                        });
+                    }
+                    this.dragInitialOrder = null;
                 }
                 this.touchDragIdx = null;
                 this.activeDragKey = null;
