@@ -9,10 +9,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 
-    {{-- Google Fonts (Great Vibes, Playfair Display, Amiri Arabic, Plus Jakarta Sans) --}}
+    {{-- Google Fonts (Great Vibes, Playfair Display, Amiri Arabic, Plus Jakarta Sans, Cormorant, Cinzel, Montserrat, Alex Brush, Parisienne) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sacramento&display=swap" rel="stylesheet">
 
     {{-- AOS (Animate On Scroll) --}}
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
@@ -22,38 +22,41 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
     {{-- Custom Styles & Keyframe Animations --}}
-    <style>
+    <style id="custom-theme-variables">
         :root {
-            --c-bg-pink: #fdf2f5;
+            --c-bg-pink: {{ $couple->theme?->secondary_color ?? '#fdf2f5' }};
             --c-bg-blue: #edf4f9;
             --c-bg-white: #fbfcfe;
-            --c-rose: #d87a88;
+            --c-rose: {{ $couple->theme?->primary_color ?? '#d87a88' }};
             --c-rose-light: #fce7ea;
             --c-rose-deep: #b85966;
-            --c-blue: #537a99;
+            --c-blue: {{ $couple->theme?->accent_color ?? '#537a99' }};
             --c-blue-light: #dbe9f4;
             --c-blue-deep: #36536b;
             --c-text-deep: #223547;
             --c-text-muted: #627b8f;
+            --c-primary: {{ $couple->theme?->primary_color ?? '#d87a88' }};
+            --c-secondary: {{ $couple->theme?->secondary_color ?? '#fdf2f5' }};
+            --c-accent: {{ $couple->theme?->accent_color ?? '#537a99' }};
+            --font-script: '{{ $couple->theme?->font_family ?? "Great Vibes" }}', cursive;
+            --font-serif: '{{ $couple->theme?->font_family ?? "Playfair Display" }}', serif;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(160deg, #fbfcfe 0%, #fdf2f5 35%, #edf4f9 70%, #fbfcfe 100%);
-            background-attachment: fixed;
-            color: var(--c-text-deep);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
+        /* Dynamic Theme Utility Overrides */
+        .text-\[\#d87a88\], .text-rose-theme { color: var(--c-rose) !important; }
+        .bg-\[\#d87a88\], .bg-rose-theme { background-color: var(--c-rose) !important; }
+        .border-\[\#d87a88\], .border-rose-theme { border-color: var(--c-rose) !important; }
+        .fill-\[\#d87a88\] { fill: var(--c-rose) !important; }
 
-        .font-script {
-            font-family: 'Great Vibes', cursive;
-        }
+        .text-\[\#537a99\], .text-blue-theme { color: var(--c-blue) !important; }
+        .bg-\[\#537a99\], .bg-blue-theme { background-color: var(--c-blue) !important; }
+        .border-\[\#537a99\], .border-blue-theme { border-color: var(--c-blue) !important; }
+        .fill-\[\#537a99\] { fill: var(--c-blue) !important; }
 
-        .font-serif {
-            font-family: 'Playfair Display', serif;
-        }
+        .bg-\[\#fdf2f5\], .bg-pink-theme { background-color: var(--c-bg-pink) !important; }
+
+        .font-script { font-family: var(--font-script) !important; }
+        .font-serif { font-family: var(--font-serif) !important; }
 
         .font-arabic {
             font-family: 'Amiri', serif;

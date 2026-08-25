@@ -87,67 +87,146 @@
     {{-- Spacer beneath fixed header --}}
     <div class="h-14"></div>
 
-    {{-- ─── THEME CUSTOMIZER DRAWER (BOTTOM SHEET ON MOBILE / SLIDE-OVER ON DESKTOP) --}}
+    {{-- ─── THEME CUSTOMIZER DRAWER (SOLID SLIDE-OVER MODAL) --}}
     <div x-show="themeDrawerOpen" x-cloak
-         class="fixed inset-0 z-[100000] flex justify-end bg-stone-950/60 backdrop-blur-xs transition-opacity"
+         class="fixed inset-0 flex justify-end transition-all duration-300"
+         style="position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; isolation: isolate !important; background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);"
          @click="themeDrawerOpen = false">
         
         <div @click.stop
-             class="w-full max-w-sm bg-stone-950 border-l border-stone-800 p-6 flex flex-col justify-between text-white shadow-2xl h-full overflow-y-auto">
+             class="w-full max-w-sm sm:max-w-md p-6 flex flex-col justify-between text-white shadow-2xl h-full overflow-y-auto"
+             style="background-color: #0c0a09 !important; border-left: 1px solid #292524; z-index: 2147483647; position: relative;">
             
             <div class="space-y-6">
                 <div class="flex items-center justify-between pb-4 border-b border-stone-800">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xl">🎨</span>
-                        <h3 class="text-base font-bold text-stone-100">Kustomisasi Tema &amp; Font</h3>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">🎨</div>
+                        <div>
+                            <h3 class="text-sm font-bold text-stone-100">Kustomisasi Tema &amp; Font</h3>
+                            <p class="text-[11px] text-stone-400">Pilih palet instan atau atur warna sendiri</p>
+                        </div>
                     </div>
-                    <button type="button" @click="themeDrawerOpen = false" class="text-stone-400 hover:text-white p-1 rounded-lg">✕</button>
+                    <button type="button" @click="themeDrawerOpen = false" class="text-stone-400 hover:text-white p-2 rounded-xl bg-stone-900 border border-stone-800 hover:bg-stone-800 cursor-pointer transition-colors">✕</button>
+                </div>
+
+                {{-- Preset Palettes --}}
+                <div>
+                    <label class="block text-xs font-semibold text-stone-300 mb-2">Pilihan Palet Warna Siap Pakai</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button"
+                                @click="applyThemePreset('#d87a88', '#fdf2f5', '#537a99')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-pink-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #d87a88;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #fdf2f5;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #537a99;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-pink-300 transition-colors truncate">Serenity Rose</span>
+                        </button>
+
+                        <button type="button"
+                                @click="applyThemePreset('#15803d', '#f0fdf4', '#047857')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-emerald-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #15803d;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #f0fdf4;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #047857;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-emerald-300 transition-colors truncate">Emerald Botanical</span>
+                        </button>
+
+                        <button type="button"
+                                @click="applyThemePreset('#0284c7', '#f0f9ff', '#0369a1')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-sky-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #0284c7;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #f0f9ff;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #0369a1;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-sky-300 transition-colors truncate">Ocean Glamour</span>
+                        </button>
+
+                        <button type="button"
+                                @click="applyThemePreset('#c2410c', '#fff7ed', '#9a3412')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-amber-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #c2410c;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #fff7ed;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #9a3412;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-amber-300 transition-colors truncate">Warm Terracotta</span>
+                        </button>
+
+                        <button type="button"
+                                @click="applyThemePreset('#b45309', '#fefce8', '#78350f')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-yellow-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #b45309;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #fefce8;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #78350f;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-yellow-300 transition-colors truncate">Royal Gold</span>
+                        </button>
+
+                        <button type="button"
+                                @click="applyThemePreset('#7e22ce', '#faf5ff', '#6b21a8')"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-900/90 border border-stone-800 hover:border-purple-400/60 hover:bg-stone-800/80 transition-all text-left group cursor-pointer">
+                            <div class="flex -space-x-1.5 shrink-0">
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #7e22ce;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #faf5ff;"></span>
+                                <span class="w-4 h-4 rounded-full border border-stone-800" style="background-color: #6b21a8;"></span>
+                            </div>
+                            <span class="text-[11px] font-medium text-stone-200 group-hover:text-purple-300 transition-colors truncate">Lavish Lavender</span>
+                        </button>
+                    </div>
                 </div>
 
                 {{-- Color Pickers --}}
-                <div class="space-y-4">
+                <div class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Utama (Primary)</label>
-                        <div class="flex items-center gap-2 bg-stone-900 border border-stone-800 rounded-xl p-2">
-                            <input type="color" x-model="theme.primary_color" @change="saveTheme()" class="w-8 h-8 rounded border-0 bg-transparent cursor-pointer">
-                            <input type="text" x-model="theme.primary_color" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono focus:outline-none">
+                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Utama (Primary / Rose)</label>
+                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
+                            <input type="color" x-model="theme.primary_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
+                            <input type="text" x-model="theme.primary_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Latar (Secondary)</label>
-                        <div class="flex items-center gap-2 bg-stone-900 border border-stone-800 rounded-xl p-2">
-                            <input type="color" x-model="theme.secondary_color" @change="saveTheme()" class="w-8 h-8 rounded border-0 bg-transparent cursor-pointer">
-                            <input type="text" x-model="theme.secondary_color" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono focus:outline-none">
+                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Latar (Secondary / Background)</label>
+                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
+                            <input type="color" x-model="theme.secondary_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
+                            <input type="text" x-model="theme.secondary_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Aksen (Accent)</label>
-                        <div class="flex items-center gap-2 bg-stone-900 border border-stone-800 rounded-xl p-2">
-                            <input type="color" x-model="theme.accent_color" @change="saveTheme()" class="w-8 h-8 rounded border-0 bg-transparent cursor-pointer">
-                            <input type="text" x-model="theme.accent_color" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono focus:outline-none">
+                        <label class="block text-xs font-semibold text-stone-300 mb-1.5">Warna Aksen (Accent / Subtitle)</label>
+                        <div class="flex items-center gap-2.5 bg-stone-900 border border-stone-800 rounded-xl p-2 focus-within:border-amber-500 transition-colors">
+                            <input type="color" x-model="theme.accent_color" @input="applyThemePreview()" @change="saveTheme()" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
+                            <input type="text" x-model="theme.accent_color" @input="applyThemePreview()" @input.debounce.500ms="saveTheme()" class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-stone-300 mb-1.5">Font Tipografi Utama</label>
-                        <select x-model="theme.font_family" @change="saveTheme()"
+                        <select x-model="theme.font_family" @change="applyThemePreview(); saveTheme();"
                                 class="w-full text-xs bg-stone-900 border border-stone-800 rounded-xl px-3 py-2.5 text-white focus:border-amber-500 focus:outline-none">
+                            <option value="Great Vibes">Great Vibes (Kaligrafi Bersambung)</option>
                             <option value="Playfair Display">Playfair Display (Elegan Anggun)</option>
                             <option value="Cormorant Garamond">Cormorant Garamond (Klasik Mewah)</option>
-                            <option value="Great Vibes">Great Vibes (Kaligrafi Bersambung)</option>
-                            <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern Bersih)</option>
-                            <option value="Cinzel">Cinzel (Megah Royal)</option>
-                            <option value="Montserrat">Montserrat (Minimalis Kontemporer)</option>
+                            <option value="Alex Brush">Alex Brush (Romantis Halus)</option>
+                            <option value="Parisienne">Parisienne (Vintage Chic)</option>
+                            <option value="Cinzel">Cinzel (Megah Kerajaan)</option>
+                            <option value="Plus Jakarta Sans">Plus Jakarta Sans (Modern Minimalis)</option>
+                            <option value="Montserrat">Montserrat (Kontemporer Bersih)</option>
                         </select>
                     </div>
                 </div>
             </div>
 
             <div class="pt-6 border-t border-stone-800">
-                <button type="button" @click="themeDrawerOpen = false" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold rounded-xl transition-colors">
-                    Selesai
+                <button type="button" @click="themeDrawerOpen = false" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-lg shadow-amber-500/20">
+                    Selesai &amp; Simpan
                 </button>
             </div>
 
@@ -302,9 +381,41 @@ function liveVisualBuilder() {
         init() {
             document.body.classList.add('builder-mode-edit');
 
+            this.applyThemePreview();
             this.setupInlineEditableElements();
             this.setupSectionToolbars();
             this.setupPhotoButtons();
+        },
+
+        applyThemePreview() {
+            const root = document.documentElement;
+            if (this.theme.primary_color) {
+                root.style.setProperty('--c-rose', this.theme.primary_color);
+                root.style.setProperty('--c-primary', this.theme.primary_color);
+            }
+            if (this.theme.secondary_color) {
+                root.style.setProperty('--c-bg-pink', this.theme.secondary_color);
+                root.style.setProperty('--c-secondary', this.theme.secondary_color);
+            }
+            if (this.theme.accent_color) {
+                root.style.setProperty('--c-blue', this.theme.accent_color);
+                root.style.setProperty('--c-accent', this.theme.accent_color);
+            }
+            if (this.theme.font_family) {
+                root.style.setProperty('--font-script', `'${this.theme.font_family}', cursive`);
+                root.style.setProperty('--font-serif', `'${this.theme.font_family}', serif`);
+                root.style.setProperty('--font-invitation', `'${this.theme.font_family}', serif`);
+            }
+        },
+
+        applyThemePreset(primary, secondary, accent, font = null) {
+            this.theme.primary_color = primary;
+            this.theme.secondary_color = secondary;
+            this.theme.accent_color = accent;
+            if (font) this.theme.font_family = font;
+
+            this.applyThemePreview();
+            this.saveTheme();
         },
 
         setMode(newMode) {
@@ -589,12 +700,7 @@ function liveVisualBuilder() {
 
         async saveTheme() {
             this.saveStatus = 'saving';
-            const root = document.documentElement;
-
-            if (this.theme.primary_color) root.style.setProperty('--c-rose', this.theme.primary_color);
-            if (this.theme.secondary_color) root.style.setProperty('--c-bg-pink', this.theme.secondary_color);
-            if (this.theme.accent_color) root.style.setProperty('--c-blue', this.theme.accent_color);
-            if (this.theme.font_family) root.style.setProperty('--font-invitation', `'${this.theme.font_family}', serif`);
+            this.applyThemePreview();
 
             try {
                 const response = await fetch("{{ route('couple.builder.update-theme', $couple) }}", {

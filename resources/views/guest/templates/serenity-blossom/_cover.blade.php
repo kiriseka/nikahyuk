@@ -1,5 +1,6 @@
 {{-- ─── COVER ENVELOPE / OPENING SCREEN ──────────────────────── --}}
-<div id="invitation-cover" x-show="!opened"
+<div id="invitation-cover" x-show="!opened" x-cloak
+     @if(!empty($isBuilder)) style="display: none !important;" @endif
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 translate-y-0 scale-100"
      x-transition:leave-end="opacity-0 -translate-y-full scale-105"
