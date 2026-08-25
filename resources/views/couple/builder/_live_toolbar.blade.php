@@ -137,14 +137,14 @@
                     </div>
                 </div>
 
-                {{-- 2. Interactive Color Wheel Box --}}
-                <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-4 flex flex-col items-center text-center">
-                    <div class="relative mb-3 flex items-center justify-center">
-                        <canvas id="builder-color-wheel-canvas" width="160" height="160" class="rounded-full shadow-xl cursor-crosshair touch-none"></canvas>
+                {{-- 2. Interactive Color Wheel Box with Integrated Quick Swatches --}}
+                <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-3.5 flex flex-col items-center text-center">
+                    <div class="relative mb-2.5 flex items-center justify-center">
+                        <canvas id="builder-color-wheel-canvas" width="130" height="130" class="rounded-full shadow-xl cursor-crosshair touch-none"></canvas>
                     </div>
 
                     {{-- Brightness / Lightness Track --}}
-                    <div class="w-full space-y-1 mb-3">
+                    <div class="w-full space-y-1 mb-2.5">
                         <div class="flex justify-between text-[10px] text-stone-400 font-medium">
                             <span>🌙 Gelap</span>
                             <span class="text-stone-200">Kecerahan Warna</span>
@@ -155,8 +155,8 @@
                     </div>
 
                     {{-- Hex Text & Live Preview Box --}}
-                    <div class="w-full flex items-center gap-2 bg-stone-950 border border-stone-800 rounded-xl px-3 py-2 focus-within:border-amber-500 transition-colors">
-                        <span class="w-6 h-6 rounded-lg border border-stone-700 shrink-0" :style="`background-color: ${theme[activeColorSlot]}`"></span>
+                    <div class="w-full flex items-center gap-2 bg-stone-950 border border-stone-800 rounded-xl px-3 py-1.5 focus-within:border-amber-500 transition-colors mb-3">
+                        <span class="w-5 h-5 rounded-md border border-stone-700 shrink-0 shadow-xs" :style="`background-color: ${theme[activeColorSlot]}`"></span>
                         <div class="flex items-center w-full">
                             <span class="text-stone-400 text-xs font-mono select-none">#</span>
                             <input type="text"
@@ -166,25 +166,28 @@
                                    class="w-full text-xs bg-transparent text-white font-mono uppercase focus:outline-none pl-1">
                         </div>
                     </div>
-                </div>
 
-                {{-- 3. Quick Curated Swatches --}}
-                <div>
-                    <label class="block text-xs font-semibold text-stone-300 mb-1.5">Pilihan Warna Cepat (1-Tap):</label>
-                    <div class="grid grid-cols-8 gap-1.5">
-                        <template x-for="hex in swatchColors" :key="hex">
-                            <button type="button"
-                                    @click="selectSwatch(hex)"
-                                    class="w-7 h-7 rounded-full border border-stone-700/80 hover:scale-115 hover:border-amber-400 transition-all cursor-pointer flex items-center justify-center relative shadow-xs"
-                                    :style="`background-color: ${hex}`"
-                                    :title="hex">
-                                <span x-show="theme[activeColorSlot]?.toUpperCase() === hex.toUpperCase()" class="w-2 h-2 rounded-full bg-white shadow-xs"></span>
-                            </button>
-                        </template>
+                    {{-- Integrated Quick Swatches in Flex Wrap --}}
+                    <div class="w-full pt-2.5 border-t border-stone-800/80">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold text-stone-300">Warna Cepat (1-Tap):</span>
+                            <span class="text-[10px] text-stone-500 font-mono">Pilihan Populer</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;">
+                            <template x-for="hex in swatchColors" :key="hex">
+                                <button type="button"
+                                        @click="selectSwatch(hex)"
+                                        class="w-7 h-7 rounded-full border border-stone-700 hover:scale-115 active:scale-95 transition-transform cursor-pointer flex items-center justify-center relative shadow-xs"
+                                        :style="`background-color: ${hex}`"
+                                        :title="hex">
+                                    <span x-show="theme[activeColorSlot]?.toUpperCase() === hex.toUpperCase()" class="w-2 h-2 rounded-full bg-white shadow-md ring-1 ring-black/50"></span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
-                {{-- 4. Font Tipografi Utama --}}
+                {{-- 3. Font Tipografi Utama --}}
                 <div>
                     <label class="block text-xs font-semibold text-stone-300 mb-1.5">Font Tipografi Utama</label>
                     <select x-model="theme.font_family" @change="applyThemePreview(); saveTheme();"
@@ -200,7 +203,7 @@
                     </select>
                 </div>
 
-                {{-- 5. Preset Palettes --}}
+                {{-- 4. Preset Palettes --}}
                 <div>
                     <label class="block text-xs font-semibold text-stone-300 mb-2">Palet Lengkap Siap Pakai</label>
                     <div class="grid grid-cols-2 gap-2">
