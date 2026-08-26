@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'couple_id',
@@ -51,6 +50,6 @@ class PhotoboothFrame extends Model
             return $this->frame_path;
         }
 
-        return Storage::disk('public')->url($this->frame_path);
+        return '/storage/'.ltrim($this->frame_path, '/');
     }
 }

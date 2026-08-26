@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'couple_id',
@@ -58,6 +57,6 @@ class PhotoboothPhoto extends Model
             return $this->photo_path;
         }
 
-        return Storage::disk('public')->url($this->photo_path);
+        return '/storage/'.ltrim($this->photo_path, '/');
     }
 }

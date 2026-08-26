@@ -247,6 +247,7 @@ Route::prefix('{couple:slug}')
         // Virtual Photobooth & Twibbon Studio Management
         Route::get('photobooth', [PhotoboothController::class, 'index'])->name('photobooth.index');
         Route::post('photobooth/frames', [PhotoboothController::class, 'storeFrame'])->name('photobooth.frames.store');
+        Route::patch('photobooth/frames/{frame}/toggle', [PhotoboothController::class, 'toggleFrame'])->name('photobooth.frames.toggle');
         Route::delete('photobooth/frames/{frame}', [PhotoboothController::class, 'destroyFrame'])->name('photobooth.frames.destroy');
         Route::patch('photobooth/photos/{photo}/approval', [PhotoboothController::class, 'toggleApproval'])->name('photobooth.photos.toggle');
         Route::delete('photobooth/photos/{photo}', [PhotoboothController::class, 'destroyPhoto'])->name('photobooth.photos.destroy');
