@@ -8,7 +8,7 @@
 
     @vite(['resources/css/app.css'])
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,600,700|instrument-sans:400,500,600,700|sacramento:400" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=cormorant-garamond:400,600,700|instrument-sans:400,500,600,700|sacramento:400|playfair-display:400,600,700" rel="stylesheet" />
 
     <style>
         html, body {
@@ -98,40 +98,40 @@
     {{-- Flash Overlay --}}
     <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity"></div>
 
-    {{-- TOP BAR --}}
-    <header class="relative z-30 flex items-center justify-between px-3 sm:px-4 py-2 bg-gradient-to-b from-black/95 via-black/80 to-transparent shrink-0">
-        <a href="{{ route('invite.show', $couple) }}" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-white text-xs font-semibold hover:bg-white/20 transition-colors shrink-0">
-            <span>&larr;</span>
-            <span class="hidden xs:inline text-[11px]">Undangan</span>
+    {{-- TOP BAR (Clean, Balanced, Professional Navigation) --}}
+    <header class="relative z-30 flex items-center justify-between px-3 sm:px-4 py-2 bg-gradient-to-b from-stone-950 via-stone-950/80 to-transparent shrink-0">
+        <a href="{{ route('invite.show', $couple) }}" class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-stone-300 hover:text-white hover:bg-white/20 transition-all text-xs font-bold shadow-xs shrink-0 active:scale-95" title="Kembali ke Undangan">
+            ✕
         </a>
 
         <div class="text-center flex-1 min-w-0 px-2">
-            <h1 class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400 font-mono flex items-center justify-center gap-1 truncate">
-                <span>📸</span> Virtual Photobooth
-            </h1>
-            <p class="text-[11px] text-stone-300 font-serif truncate">
+            <div class="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.25em] text-amber-400 font-mono font-bold">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>PHOTOBOOTH</span>
+            </div>
+            <p class="text-xs sm:text-sm font-serif text-stone-100 font-semibold truncate tracking-wide" style="font-family: 'Cormorant Garamond', serif;">
                 {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
             </p>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-            {{-- Aspect Ratio Indicator --}}
-            <div class="h-7 px-2 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-[10px] font-mono font-bold text-amber-300" title="Rasio Bingkai Aktif">
+            {{-- Interactive Aspect Ratio Button --}}
+            <button id="ratio-toggle-btn" type="button" class="h-7 px-2.5 rounded-full bg-amber-400 text-stone-950 font-bold font-mono text-[10px] flex items-center justify-center transition-all cursor-pointer shadow-xs hover:bg-amber-300 active:scale-95" title="Ganti Rasio Foto (1:1 / 4:5 / 9:16)">
                 <span id="ratio-label">1:1</span>
-            </div>
+            </button>
 
             {{-- Timer Toggle --}}
-            <button id="timer-toggle-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-[10px] text-white hover:bg-white/20 transition-colors" title="Timer">
+            <button id="timer-toggle-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-[10px] text-white hover:bg-white/20 transition-all active:scale-95" title="Timer Shutter">
                 <span id="timer-label">3s</span>
             </button>
 
             {{-- Mirror Toggle --}}
-            <button id="mirror-toggle-btn" type="button" class="w-7 h-7 rounded-full bg-amber-400 text-stone-950 font-bold backdrop-blur-md flex items-center justify-center text-xs hover:bg-amber-300 transition-colors" title="Cermin Selfie">
+            <button id="mirror-toggle-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold backdrop-blur-md flex items-center justify-center text-xs hover:bg-white/20 transition-all active:scale-95" title="Cermin Selfie">
                 🪞
             </button>
 
             {{-- Flip Camera --}}
-            <button id="flip-camera-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-xs text-white hover:bg-white/20 transition-colors" title="Putar Kamera">
+            <button id="flip-camera-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-xs text-white hover:bg-white/20 transition-all active:scale-95" title="Putar Kamera">
                 🔄
             </button>
         </div>
@@ -157,43 +157,46 @@
                     {{-- 1. Custom Uploaded PNG Frame --}}
                     <img id="active-frame-img" src="" alt="Twibbon Frame" class="w-full h-full object-contain pointer-events-none hidden">
 
-                    {{-- 2. Preset: Gold Luxury & Botanical (Default) --}}
-                    <div id="preset-gold-luxury" class="absolute inset-0 border-[10px] sm:border-[14px] border-amber-400/85 rounded-3xl p-3 sm:p-4 flex flex-col justify-between pointer-events-none">
+                    {{-- 2. Preset: Gold Luxury & Calligraphy --}}
+                    <div id="preset-gold-luxury" class="absolute inset-0 border-[6px] sm:border-[8px] border-amber-400/90 rounded-3xl p-3 sm:p-4 flex flex-col justify-between pointer-events-none">
                         <div class="flex justify-between items-center text-amber-300 text-[10px] sm:text-xs font-serif italic drop-shadow-md">
-                            <span>✨ The Wedding</span>
-                            <span>💍</span>
+                            <span class="bg-black/50 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-400/30">✨ The Wedding</span>
+                            <span class="bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-full border border-amber-400/30">💍</span>
                         </div>
-                        <div class="text-center bg-stone-950/80 backdrop-blur-md py-1.5 px-3 rounded-2xl border border-amber-400/60 shadow-lg">
-                            <p class="text-[9px] uppercase tracking-widest text-amber-400 font-mono font-bold">The Wedding Of</p>
+
+                        {{-- Subtle, elegant frosted lower nameplate --}}
+                        <div class="bg-stone-950/75 backdrop-blur-md py-1.5 px-4 rounded-2xl border border-amber-400/60 shadow-xl text-center max-w-[90%] mx-auto">
+                            <p class="text-[8px] uppercase tracking-[0.25em] text-amber-300 font-mono font-bold">The Wedding Of</p>
                             <h2 class="text-xs sm:text-sm font-serif text-white font-bold tracking-wide" style="font-family: 'Cormorant Garamond', serif;">
                                 {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
                             </h2>
                             @if($couple->wedding_date)
-                                <p class="text-[8px] sm:text-[9px] text-amber-200/90 font-sans mt-0.5">{{ $couple->wedding_date->translatedFormat('d F Y') }}</p>
+                                <p class="text-[8px] sm:text-[9px] text-amber-200/90 font-mono mt-0.5">{{ $couple->wedding_date->translatedFormat('d F Y') }}</p>
                             @endif
                         </div>
                     </div>
 
                     {{-- 3. Preset: Modern Minimalist Editorial --}}
                     <div id="preset-modern-minimal" class="absolute inset-0 p-3 sm:p-4 flex flex-col justify-between pointer-events-none hidden">
-                        <div class="flex justify-between items-center text-white/90 text-[10px] font-mono uppercase tracking-widest bg-stone-950/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 self-center">
+                        <div class="flex justify-between items-center text-white/90 text-[9px] font-mono uppercase tracking-[0.2em] bg-stone-950/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20 self-center">
                             <span>#{{ Str::slug(($couple->bride_nickname ?? 'Bride').($couple->groom_nickname ?? 'Groom')) }}</span>
                         </div>
-                        <div class="border-t border-white/40 pt-2 bg-stone-950/75 backdrop-blur-md px-3 py-1.5 rounded-xl text-center">
-                            <h2 class="text-xs sm:text-sm font-sans font-bold text-white uppercase tracking-wider">
+
+                        <div class="bg-stone-950/75 backdrop-blur-md py-1.5 px-3 rounded-xl border border-white/30 text-center max-w-[90%] mx-auto">
+                            <h2 class="text-[11px] sm:text-xs font-sans font-bold text-white uppercase tracking-[0.15em]">
                                 {{ $couple->bride_nickname ?? $couple->bride_name }} <span class="text-amber-400">&amp;</span> {{ $couple->groom_nickname ?? $couple->groom_name }}
                             </h2>
-                            <p class="text-[8px] text-stone-300 font-mono mt-0.5">VIRTUAL PHOTO BOOTH • {{ now()->format('Y') }}</p>
+                            <p class="text-[8px] text-stone-300 font-mono mt-0.5">VIRTUAL PHOTO BOOTH • {{ $couple->wedding_date?->translatedFormat('d.m.Y') ?? date('d.m.Y') }}</p>
                         </div>
                     </div>
 
                     {{-- 4. Preset: Retro Polaroid Strip --}}
-                    <div id="preset-retro-polaroid" class="absolute inset-0 border-t-[8px] border-x-[8px] border-b-[44px] sm:border-b-[50px] border-white rounded-3xl pointer-events-none flex flex-col justify-end hidden shadow-inner">
-                        <div class="text-center -mb-9 sm:-mb-10 pb-1.5">
-                            <p class="text-xs sm:text-sm font-normal text-stone-900 font-serif" style="font-family: 'Sacramento', cursive;">
+                    <div id="preset-retro-polaroid" class="absolute inset-0 border-t-[8px] border-x-[8px] border-b-0 border-white rounded-3xl pointer-events-none flex flex-col justify-end hidden overflow-hidden shadow-2xl">
+                        <div class="bg-white w-full py-2 px-3 text-center flex flex-col items-center justify-center pointer-events-none shrink-0">
+                            <p class="text-xs sm:text-sm font-normal text-stone-900 leading-tight" style="font-family: 'Sacramento', cursive;">
                                 Forever with {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
                             </p>
-                            <p class="text-[8px] text-stone-500 font-mono -mt-1">{{ $couple->wedding_date?->translatedFormat('d.m.Y') ?? date('d.m.Y') }}</p>
+                            <p class="text-[8px] text-stone-500 font-mono mt-0.5">{{ $couple->wedding_date?->translatedFormat('d.m.Y') ?? date('d.m.Y') }}</p>
                         </div>
                     </div>
 
@@ -596,10 +599,11 @@
                 }
             }
 
-            // 6. Viewfinder Aspect Ratio Manager
+            // 6. Viewfinder Aspect Ratio Manager & Switcher
+            const ratioToggleBtn = document.getElementById('ratio-toggle-btn');
             function setViewfinderAspectRatio(ratio) {
                 currentAspectRatio = ratio;
-                ratioLabel.textContent = ratio;
+                if (ratioLabel) ratioLabel.textContent = ratio;
 
                 let cssRatio = '1 / 1';
                 if (ratio === '4:5') cssRatio = '4 / 5';
@@ -608,6 +612,15 @@
                 viewfinderBox.style.aspectRatio = cssRatio;
                 resultBox.style.aspectRatio = cssRatio;
             }
+
+            ratioToggleBtn?.addEventListener('click', () => {
+                let nextRatio = '1:1';
+                if (currentAspectRatio === '1:1') nextRatio = '4:5';
+                else if (currentAspectRatio === '4:5') nextRatio = '9:16';
+                else nextRatio = '1:1';
+
+                setViewfinderAspectRatio(nextRatio);
+            });
 
             // 7. Twibbon Frame Selection
             frameThumbBtns.forEach(btn => {
@@ -834,48 +847,48 @@
                     
                     // Outer Gold Border
                     ctx.strokeStyle = '#f59e0b';
-                    ctx.lineWidth = Math.round(canvasWidth * 0.032);
+                    ctx.lineWidth = Math.max(12, Math.round(canvasWidth * 0.016));
                     ctx.strokeRect(16, 16, canvasWidth - 32, canvasHeight - 32);
 
                     // Inner White/Gold Hairline
                     ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(36, 36, canvasWidth - 72, canvasHeight - 72);
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(32, 32, canvasWidth - 64, canvasHeight - 64);
 
                     // Top Badge text
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#fbbf24';
-                    ctx.font = 'italic 26px serif';
-                    ctx.fillText('✨ The Wedding', 50, 75);
+                    ctx.font = 'italic 20px serif';
+                    ctx.fillText('✨ The Wedding', 48, 64);
 
                     // Bottom Floating Nameplate Badge
-                    const badgeWidth = Math.round(canvasWidth * 0.72);
-                    const badgeHeight = Math.round(canvasHeight * 0.15);
+                    const badgeWidth = Math.round(canvasWidth * 0.74);
+                    const badgeHeight = Math.round(canvasHeight * 0.095);
                     const badgeX = (canvasWidth - badgeWidth) / 2;
-                    const badgeY = canvasHeight - badgeHeight - 48;
+                    const badgeY = canvasHeight - badgeHeight - Math.round(canvasHeight * 0.035);
 
-                    ctx.fillStyle = 'rgba(12, 10, 9, 0.82)';
+                    ctx.fillStyle = 'rgba(12, 10, 9, 0.78)';
                     ctx.beginPath();
-                    ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 24);
+                    ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 20);
                     ctx.fill();
                     ctx.strokeStyle = '#f59e0b';
-                    ctx.lineWidth = 3;
+                    ctx.lineWidth = 2;
                     ctx.stroke();
 
                     // Badge Texts
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#fbbf24';
-                    ctx.font = 'bold 20px monospace';
-                    ctx.fillText('THE WEDDING OF', canvasWidth / 2, badgeY + 42);
+                    ctx.font = 'bold 13px monospace';
+                    ctx.fillText('THE WEDDING OF', canvasWidth / 2, badgeY + Math.round(badgeHeight * 0.30));
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 36px serif';
+                    ctx.font = 'bold 26px serif';
                     const coupleName = '{{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}';
-                    ctx.fillText(coupleName, canvasWidth / 2, badgeY + 86);
+                    ctx.fillText(coupleName, canvasWidth / 2, badgeY + Math.round(badgeHeight * 0.64));
 
                     ctx.fillStyle = '#fde68a';
-                    ctx.font = '19px sans-serif';
-                    ctx.fillText('{{ $couple->wedding_date ? $couple->wedding_date->translatedFormat("d F Y") : "The Happy Wedding" }}', canvasWidth / 2, badgeY + 120);
+                    ctx.font = '13px monospace';
+                    ctx.fillText('{{ $couple->wedding_date ? $couple->wedding_date->translatedFormat("d F Y") : date("d F Y") }}', canvasWidth / 2, badgeY + Math.round(badgeHeight * 0.88));
 
                     ctx.restore();
                 } else if (activeFrameType === 'preset-modern-minimal') {
@@ -884,66 +897,65 @@
                     
                     // Hashtag badge top
                     ctx.textAlign = 'center';
-                    ctx.fillStyle = 'rgba(12, 10, 9, 0.7)';
+                    ctx.fillStyle = 'rgba(12, 10, 9, 0.65)';
                     ctx.beginPath();
-                    ctx.roundRect((canvasWidth - 360) / 2, 36, 360, 50, 25);
+                    ctx.roundRect((canvasWidth - 320) / 2, 32, 320, 40, 20);
                     ctx.fill();
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                    ctx.lineWidth = 1.5;
                     ctx.stroke();
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 18px monospace';
-                    ctx.fillText('#{{ Str::slug(($couple->bride_nickname ?? "Bride").($couple->groom_nickname ?? "Groom")) }}', canvasWidth / 2, 68);
+                    ctx.font = 'bold 15px monospace';
+                    ctx.fillText('#{{ Str::slug(($couple->bride_nickname ?? "Bride").($couple->groom_nickname ?? "Groom")) }}', canvasWidth / 2, 57);
 
                     // Bottom Bar
-                    const barY = canvasHeight - 110;
-                    ctx.fillStyle = 'rgba(12, 10, 9, 0.8)';
-                    ctx.fillRect(0, barY, canvasWidth, 110);
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-                    ctx.lineWidth = 2;
+                    const barHeight = Math.round(canvasHeight * 0.075);
+                    const barY = canvasHeight - barHeight - Math.round(canvasHeight * 0.035);
+                    const barWidth = Math.round(canvasWidth * 0.82);
+                    const barX = (canvasWidth - barWidth) / 2;
+
+                    ctx.fillStyle = 'rgba(12, 10, 9, 0.75)';
                     ctx.beginPath();
-                    ctx.moveTo(0, barY);
-                    ctx.lineTo(canvasWidth, barY);
+                    ctx.roundRect(barX, barY, barWidth, barHeight, 16);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 1.5;
                     ctx.stroke();
 
                     ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 28px sans-serif';
-                    ctx.fillText('{{ strtoupper(addslashes($couple->bride_nickname ?? $couple->bride_name)) }} & {{ strtoupper(addslashes($couple->groom_nickname ?? $couple->groom_name)) }}', canvasWidth / 2, barY + 50);
+                    ctx.font = 'bold 22px sans-serif';
+                    ctx.fillText('{{ strtoupper(addslashes($couple->bride_nickname ?? $couple->bride_name)) }} & {{ strtoupper(addslashes($couple->groom_nickname ?? $couple->groom_name)) }}', canvasWidth / 2, barY + Math.round(barHeight * 0.48));
 
                     ctx.fillStyle = '#fbbf24';
-                    ctx.font = 'bold 15px monospace';
-                    ctx.fillText('VIRTUAL PHOTO BOOTH • {{ now()->format("Y") }}', canvasWidth / 2, barY + 84);
+                    ctx.font = 'bold 12px monospace';
+                    ctx.fillText('VIRTUAL PHOTO BOOTH • {{ $couple->wedding_date?->translatedFormat("d.m.Y") ?? date("d.m.Y") }}', canvasWidth / 2, barY + Math.round(barHeight * 0.82));
 
                     ctx.restore();
                 } else if (activeFrameType === 'preset-retro-polaroid') {
                     // Draw Retro Polaroid Photo Booth Frame
                     ctx.save();
                     
-                    // White border
-                    const topBorder = 24;
-                    const sideBorder = 24;
-                    const bottomBorder = Math.round(canvasHeight * 0.16);
+                    const borderThickness = Math.round(canvasWidth * 0.024);
+                    const bottomChin = Math.round(canvasHeight * 0.11);
 
                     ctx.fillStyle = '#ffffff';
-                    // Top
-                    ctx.fillRect(0, 0, canvasWidth, topBorder);
-                    // Left
-                    ctx.fillRect(0, 0, sideBorder, canvasHeight);
-                    // Right
-                    ctx.fillRect(canvasWidth - sideBorder, 0, sideBorder, canvasHeight);
-                    // Bottom
-                    ctx.fillRect(0, canvasHeight - bottomBorder, canvasWidth, bottomBorder);
+                    // Top, Left, Right
+                    ctx.fillRect(0, 0, canvasWidth, borderThickness);
+                    ctx.fillRect(0, 0, borderThickness, canvasHeight);
+                    ctx.fillRect(canvasWidth - borderThickness, 0, borderThickness, canvasHeight);
+                    // Bottom Chin
+                    ctx.fillRect(0, canvasHeight - bottomChin, canvasWidth, bottomChin);
 
-                    // Script Text in bottom margin
+                    // Script Text centered in bottom chin
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#1c1917';
-                    ctx.font = '48px cursive';
-                    ctx.fillText('Forever with {{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', canvasWidth / 2, canvasHeight - bottomBorder + 65);
+                    ctx.font = '36px cursive';
+                    ctx.fillText('Forever with {{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', canvasWidth / 2, canvasHeight - bottomChin + Math.round(bottomChin * 0.50));
 
                     ctx.fillStyle = '#78716c';
-                    ctx.font = '16px monospace';
-                    ctx.fillText('{{ $couple->wedding_date?->translatedFormat("d.m.Y") ?? date("d.m.Y") }}', canvasWidth / 2, canvasHeight - 20);
+                    ctx.font = '13px monospace';
+                    ctx.fillText('{{ $couple->wedding_date?->translatedFormat("d.m.Y") ?? date("d.m.Y") }}', canvasWidth / 2, canvasHeight - bottomChin + Math.round(bottomChin * 0.82));
 
                     ctx.restore();
                 }
