@@ -79,6 +79,7 @@
          @keydown.escape.window="closeLightbox()"
          @keydown.right.window="next()"
          @keydown.left.window="prev()"
+         @click.self="closeLightbox()"
          class="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
          style="display: none;">
         
@@ -94,7 +95,7 @@
 
         {{-- Prev Button --}}
         <button type="button"
-                @click="prev()"
+                @click.stop="prev()"
                 x-show="photos.length > 1"
                 class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-50 text-white/90 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
                 title="Foto Sebelumnya">
@@ -105,7 +106,7 @@
 
         {{-- Next Button --}}
         <button type="button"
-                @click="next()"
+                @click.stop="next()"
                 x-show="photos.length > 1"
                 class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-50 text-white/90 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-colors cursor-pointer"
                 title="Foto Selanjutnya">
@@ -116,7 +117,7 @@
 
         {{-- Modal Image Container --}}
         <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center justify-center p-2"
-             @click.away="closeLightbox()">
+             @click.stop>
             <template x-if="photos.length > 0">
                 <img :src="photos[currentIndex].url"
                      :alt="photos[currentIndex].caption || 'Foto Galeri'"

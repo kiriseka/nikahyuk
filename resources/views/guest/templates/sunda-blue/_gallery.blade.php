@@ -71,6 +71,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="lightboxOpen = false"
+         @click.self="lightboxOpen = false"
          class="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-md">
         
         {{-- Close Button --}}
