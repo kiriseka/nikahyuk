@@ -54,7 +54,7 @@ class WeddingArchiveController extends Controller
                 ->with('error', 'Gagal membuat file arsip ZIP foto photobooth.');
         }
 
-        $manifestContent = "=== NIKAHYUK VIRTUAL PHOTOBOOTH ARCHIVE ===\n";
+        $manifestContent = "=== TEMANHIDUP VIRTUAL PHOTOBOOTH ARCHIVE ===\n";
         $manifestContent .= "Pernikahan: {$couple->bride_name} & {$couple->groom_name}\n";
         $manifestContent .= 'Tanggal Unduh: '.now()->translatedFormat('d F Y H:i')."\n";
         $manifestContent .= "Jumlah Foto: {$photos->count()}\n\n";
@@ -224,7 +224,7 @@ class WeddingArchiveController extends Controller
 
         // 4. Summary Readme
         $readme = "====================================================\n";
-        $readme .= "       NIKAHYUK MASTER WEDDING MEMORY VAULT         \n";
+        $readme .= "       TEMANHIDUP MASTER WEDDING MEMORY VAULT         \n";
         $readme .= "====================================================\n\n";
         $readme .= "Mempelai: {$couple->bride_name} & {$couple->groom_name}\n";
         $readme .= "Paket Akun: {$couple->plan_label}\n";
@@ -233,7 +233,7 @@ class WeddingArchiveController extends Controller
         $readme .= "- 01_Foto_Prewedding/ ({$galleryPhotos->count()} foto)\n";
         $readme .= "- 02_Foto_Photobooth_Tamu/ ({$photoboothPhotos->count()} foto)\n";
         $readme .= "- 03_Buku_Tamu_Dan_Doa_Restu.csv ({$guestbookMessages->count()} ucapan doa)\n\n";
-        $readme .= "Terima kasih telah mempercayakan momen bahagia Anda bersama NikahYuk!\n";
+        $readme .= "Terima kasih telah mempercayakan momen bahagia Anda bersama TemanHidup!\n";
 
         $zip->addFromString('README_WEDDING_VAULT.txt', $readme);
         $zip->close();

@@ -666,7 +666,7 @@
                                         class="w-full text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:outline-none">
                                     <option value="">-- Tanpa Lagu --</option>
                                     @foreach($musicTracks as $track)
-                                        <option value="{{ $track->id }}">{{ $track->title }} ({{ $track->artist ?: 'NikahYuk' }})</option>
+                                        <option value="{{ $track->id }}">{{ $track->title }} ({{ $track->artist ?: 'TemanHidup' }})</option>
                                     @endforeach
                                 </select>
                             </div>

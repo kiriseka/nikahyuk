@@ -283,7 +283,7 @@ class PlanTier extends Model
                 'can_visual_builder' => true,
                 'allowed_template_tiers' => ['free', 'bronze', 'silver', 'gold'],
                 'badge_color' => 'yellow',
-                'description' => 'Eksklusif tanpa batas. Akses seluruh tema adat beranimasi 3D, QR Scanner & bebas hapus watermark NikahYuk.',
+                'description' => 'Eksklusif tanpa batas. Akses seluruh tema adat beranimasi 3D, QR Scanner & bebas hapus watermark TemanHidup.',
                 'is_active' => true,
                 'sort_order' => 4,
             ],

@@ -185,7 +185,7 @@
                             @if($item->is_claimed)
                                 <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-0.5">
                                     <span class="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider block">Dibelikan Oleh:</span>
-                                    <p class="font-bold">{{ $item->claimed_by_guest_name ?: 'Tamu NikahYuk' }}</p>
+                                    <p class="font-bold">{{ $item->claimed_by_guest_name ?: 'Tamu TemanHidup' }}</p>
                                     @if($item->claimed_by_guest_phone)
                                         <p class="text-[10px] text-emerald-800">WA/Telp: {{ $item->claimed_by_guest_phone }}</p>
                                     @endif

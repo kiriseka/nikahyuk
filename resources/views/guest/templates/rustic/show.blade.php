@@ -1,4 +1,4 @@
-﻿@extends('guest.layouts.invitation')
+@extends('guest.layouts.invitation')
 
 @push('head')
 <style>
@@ -399,7 +399,7 @@ document.addEventListener('DOMContentLoaded', function() {
 @include('guest.templates.common._audio_player', ['couple' => $couple])
 
 <footer class="py-8 text-center text-xs opacity-40" style="background-color: #faf6f0; color: var(--c-accent);">
-    ~ NikahYuk · nikahyuk.my.id ~
+    ~ TemanHidup · temanhidup.my.id ~
 </footer>
 
 @endsection

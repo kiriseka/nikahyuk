@@ -23,7 +23,7 @@ class MusicTrackSeeder extends Seeder
             ],
             [
                 'title' => 'Janji Suci (Akustik Romantis)',
-                'artist' => 'NikahYuk Acoustic Band',
+                'artist' => 'TemanHidup Acoustic Band',
                 'category' => 'Pop Romantis',
                 'file_path' => 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
                 'sort_order' => 2,

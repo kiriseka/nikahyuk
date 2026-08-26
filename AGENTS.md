@@ -269,7 +269,7 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
 2. **Admin Dynamic Control Requirement**:
    - Every tier permission or quota limit MUST be configurable dynamically by the Admin via the app (`plan_tiers` database table and Admin Plan Tier settings UI). Never hardcode tier restrictions directly in feature code without a corresponding column and toggle/field in `PlanTier`.
 3. **White-label & Watermark Policy**:
-   - Free, Bronze, and Silver tiers CANNOT remove the NikahYuk watermark badge.
+   - Free, Bronze, and Silver tiers CANNOT remove the TemanHidup watermark badge.
    - Only Gold / VIP tier can remove the watermark badge (`can_remove_watermark = true`).
 
 </laravel-boost-guidelines>

@@ -830,7 +830,7 @@
             <div>
                 <h2 class="text-base font-semibold text-stone-900">Musik Latar Undangan (Background Music)</h2>
                 <p class="text-xs text-stone-500 mt-0.5">
-                    Pilih lagu dari Pustaka Musik NikahYuk atau unggah file audio lagu pilihan Anda sendiri.
+                    Pilih lagu dari Pustaka Musik TemanHidup atau unggah file audio lagu pilihan Anda sendiri.
                 </p>
             </div>
             <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full self-start sm:self-auto">
@@ -890,7 +890,7 @@
             <button type="button"
                     @click="$dispatch('open-upsell', {
                         title: '🎵 Upload Lagu MP3 Sendiri',
-                        message: 'Fitur mengunggah lagu MP3 custom sendiri tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.<br><br>Pada paket <strong>{{ $couple->plan_label }}</strong>, Anda dapat bebas memilih lagu dari <strong>Pustaka Musik Lengkap</strong> bawaan NikahYuk!',
+                        message: 'Fitur mengunggah lagu MP3 custom sendiri tersedia mulai dari <strong>Paket Silver (Rp 99.000)</strong> dan <strong>Gold VIP</strong>.<br><br>Pada paket <strong>{{ $couple->plan_label }}</strong>, Anda dapat bebas memilih lagu dari <strong>Pustaka Musik Lengkap</strong> bawaan TemanHidup!',
                         icon: '🎵'
                     })"
                     class="pb-3 px-3 text-xs border-b-2 border-transparent text-stone-400 hover:text-amber-800 font-medium transition-all flex items-center gap-1.5 cursor-pointer">
@@ -929,7 +929,7 @@
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-stone-900 truncate">{{ $track->title }}</p>
                             <div class="flex items-center gap-2 mt-0.5">
-                                <span class="text-[11px] text-stone-500 truncate">{{ $track->artist ?: 'NikahYuk Collection' }}</span>
+                                <span class="text-[11px] text-stone-500 truncate">{{ $track->artist ?: 'TemanHidup Collection' }}</span>
                                 <span class="text-[9px] px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-600 font-semibold shrink-0">
                                     {{ $track->category ?: 'Romantis' }}
                                 </span>

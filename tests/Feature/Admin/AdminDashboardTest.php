@@ -43,7 +43,7 @@ class AdminDashboardTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
         $response->assertOk();
-        $response->assertSee('Selamat Datang di Admin NikahYuk');
+        $response->assertSee('Selamat Datang di Admin TemanHidup');
         $response->assertSee($couple->bride_name);
         $response->assertSee('Elegant Gold');
     }

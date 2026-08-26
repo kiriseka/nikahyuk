@@ -294,8 +294,8 @@ class ReceptionScannerController extends Controller
      */
     protected function extractTokenFromQr(string $rawQr, Couple $couple): ?string
     {
-        // 1. Format: NIKAHYUK:CHECKIN:slug:token
-        if (str_starts_with($rawQr, 'NIKAHYUK:CHECKIN:')) {
+        // 1. Format: TEMANHIDUP:CHECKIN:slug:token or legacy NIKAHYUK:CHECKIN:slug:token
+        if (str_starts_with($rawQr, 'TEMANHIDUP:CHECKIN:') || str_starts_with($rawQr, 'NIKAHYUK:CHECKIN:')) {
             $parts = explode(':', $rawQr);
             if (count($parts) >= 4) {
                 $qrSlug = $parts[2];

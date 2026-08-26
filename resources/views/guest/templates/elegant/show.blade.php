@@ -59,8 +59,8 @@
 
 {{-- ─── FOOTER ─────────────────────────────────────────────── --}}
 <footer class="py-10 text-center text-sm" style="background-color: var(--c-secondary); color: var(--c-accent);">
-    <p class="font-invitation text-base italic">Made with ❤️ using NikahYuk</p>
-    <p class="mt-1 opacity-60 font-sans text-xs">nikahyuk.my.id</p>
+    <p class="font-invitation text-base italic">Made with ❤️ using TemanHidup</p>
+    <p class="mt-1 opacity-60 font-sans text-xs">temanhidup.my.id</p>
 </footer>
 
 @endsection

@@ -400,7 +400,7 @@ class TemplateController extends Controller
 
     {{-- Footer --}}
     <footer class="py-10 text-center text-xs text-stone-500 border-t border-stone-800">
-        <p>Created with &hearts; via <span class="text-amber-400 font-medium">NikahYuk</span></p>
+        <p>Created with &hearts; via <span class="text-amber-400 font-medium">TemanHidup</span></p>
     </footer>
 
 </div>

@@ -85,6 +85,6 @@
 
 {{-- Footer Watermark --}}
 <footer class="py-8 text-center text-xs bg-[#1a2832] text-[#f5e6a3]/70 font-content border-t border-[#d4af37]/20">
-    <p>Made with ❤️ using <span class="font-semibold text-white">NikahYuk</span></p>
-    <p class="text-[10px] opacity-60 mt-0.5 tracking-wider">nikahyuk.my.id</p>
+    <p>Made with ❤️ using <span class="font-semibold text-white">TemanHidup</span></p>
+    <p class="text-[10px] opacity-60 mt-0.5 tracking-wider">temanhidup.my.id</p>
 </footer>

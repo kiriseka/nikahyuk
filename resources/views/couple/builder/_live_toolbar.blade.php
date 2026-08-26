@@ -1,5 +1,5 @@
 {{-- ─── IN-PLACE LIVE VISUAL BUILDER OVERLAY & TOOLBAR ───────────────── --}}
-<div id="nikahyuk-live-builder" x-data="liveVisualBuilder()" x-cloak style="position: static !important; z-index: 2147483647 !important;">
+<div id="temanhidup-live-builder" x-data="liveVisualBuilder()" x-cloak style="position: static !important; z-index: 2147483647 !important;">
 
     {{-- ─── TOP STICKY FLOATING GLASS TOOLBAR (MOBILE-FIRST) ────────────── --}}
     <header class="fixed top-0 left-0 right-0 h-14 bg-stone-950/95 backdrop-blur-md border-b border-stone-800 px-3 sm:px-5 flex items-center justify-between text-white shadow-2xl transition-all select-none"

@@ -462,7 +462,7 @@ class Couple extends Model
      */
     public function getWahaSessionNameAttribute(): string
     {
-        return 'nikahyuk_couple_'.$this->id;
+        return 'temanhidup_couple_'.$this->id;
     }
 
     /**

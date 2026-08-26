@@ -168,7 +168,7 @@
                         <h4>Kerahasiaan WhatsApp Terjamin</h4>
                     </div>
                     <p class="text-[11px] text-stone-600 leading-relaxed">
-                        NikahYuk <strong>TIDAK PERNAH</strong> membaca, merekam, atau memiliki akses ke riwayat chat pribadi, kontak HP, panggilan, maupun media Anda. Gateway hanya bertindak sebagai pengantar pesan broadcast undangan kepada daftar tamu yang Anda tentukan. Sesi dapat Anda putuskan (logout) kapan saja.
+                        TemanHidup <strong>TIDAK PERNAH</strong> membaca, merekam, atau memiliki akses ke riwayat chat pribadi, kontak HP, panggilan, maupun media Anda. Gateway hanya bertindak sebagai pengantar pesan broadcast undangan kepada daftar tamu yang Anda tentukan. Sesi dapat Anda putuskan (logout) kapan saja.
                     </p>
                 </div>
 
@@ -179,7 +179,7 @@
                         <h4>Penafian Tanggung Jawab (Disclaimer)</h4>
                     </div>
                     <p class="text-[11px] text-stone-600 leading-relaxed">
-                        Penggunaan fitur kirim otomatis ini dilakukan secara sadar oleh pengguna. Segala bentuk sanksi, pembatasan sementara, atau pemblokiran akun oleh pihak WhatsApp akibat pengiriman masal yang agresif atau laporan dari penerima <strong>bukan merupakan tanggung jawab pihak NikahYuk</strong>.
+                        Penggunaan fitur kirim otomatis ini dilakukan secara sadar oleh pengguna. Segala bentuk sanksi, pembatasan sementara, atau pemblokiran akun oleh pihak WhatsApp akibat pengiriman masal yang agresif atau laporan dari penerima <strong>bukan merupakan tanggung jawab pihak TemanHidup</strong>.
                     </p>
                 </div>
             </div>
@@ -205,7 +205,7 @@
                             <strong class="text-stone-900">Pertahankan Jeda Pengiriman (Delay):</strong> Selalu gunakan jeda pengiriman minimal <strong>3 hingga 5 detik per pesan</strong>. Hindari mengirim terlalu cepat agar tidak memicu deteksi bot spam otomatis dari sistem keamanan WhatsApp.
                         </li>
                         <li>
-                            <strong class="text-stone-900">Pesan Terpersonalisasi:</strong> Template undangan NikahYuk secara otomatis menyertakan nama unik tamu di setiap pesan (`Halo Bapak/Ibu [Nama Tamu]...`) sehingga setiap pesan berbeda dan tidak dianggap sebagai pesan massal identik.
+                            <strong class="text-stone-900">Pesan Terpersonalisasi:</strong> Template undangan TemanHidup secara otomatis menyertakan nama unik tamu di setiap pesan (`Halo Bapak/Ibu [Nama Tamu]...`) sehingga setiap pesan berbeda dan tidak dianggap sebagai pesan massal identik.
                         </li>
                         <li>
                             <strong class="text-stone-900">Kirim Bertahap (Batching):</strong> Jika Anda memiliki ratusan tamu (misal 300+ tamu), kirim per sesi (misal 50–100 tamu per sesi), lalu beri jeda istirahat 1–2 jam sebelum memulai sesi berikutnya.
@@ -861,7 +861,7 @@
                            x-model="agreedToTerms"
                            class="mt-0.5 h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500 border-stone-300 cursor-pointer shrink-0">
                     <span class="text-[11px] text-stone-800 font-medium leading-normal">
-                        Saya memahami jaminan privasi dan menyetujui bahwa pengiriman broadcast ini dilakukan atas kesadaran saya pribadi, serta risiko penangguhan/blokir akun oleh WhatsApp berada di luar tanggung jawab NikahYuk.
+                        Saya memahami jaminan privasi dan menyetujui bahwa pengiriman broadcast ini dilakukan atas kesadaran saya pribadi, serta risiko penangguhan/blokir akun oleh WhatsApp berada di luar tanggung jawab TemanHidup.
                     </span>
                 </label>
             </div>

@@ -457,7 +457,7 @@ class GuestController extends Controller
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        $filename = 'template-tamu-nikahyuk.xlsx';
+        $filename = 'template-tamu-temanhidup.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

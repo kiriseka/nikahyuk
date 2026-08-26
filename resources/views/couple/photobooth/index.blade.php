@@ -905,7 +905,7 @@
 
                 ctx.fillStyle = '#a8a29e';
                 ctx.font = '16px monospace';
-                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+                ctx.fillText('{{ config("app.name", "TemanHidup") }} • Digital Wedding Photobooth', 450, 1080);
 
             } else if (theme === 'rose-gold') {
                 // 1. Romantic Rose Gradient
@@ -956,7 +956,7 @@
 
                 ctx.fillStyle = '#9f1239';
                 ctx.font = '16px monospace';
-                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+                ctx.fillText('{{ config("app.name", "TemanHidup") }} • Digital Wedding Photobooth', 450, 1080);
 
             } else {
                 // Default: Dark Luxury Gold
@@ -1016,7 +1016,7 @@
 
                 ctx.fillStyle = '#78716c';
                 ctx.font = '16px monospace';
-                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+                ctx.fillText('{{ config("app.name", "TemanHidup") }} • Digital Wedding Photobooth', 450, 1080);
             }
 
             canvas.toBlob((blob) => {

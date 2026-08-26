@@ -36,7 +36,7 @@
 
         <div class="pt-4 border-t border-stone-700/60 flex items-center justify-center gap-2 text-xs text-stone-400">
             <span>Dibuat dengan cinta melalui</span>
-            <a href="/" class="text-amber-400 hover:text-amber-300 font-medium transition-colors">NikahYuk</a>
+            <a href="/" class="text-amber-400 hover:text-amber-300 font-medium transition-colors">TemanHidup</a>
         </div>
     </div>
 </body>

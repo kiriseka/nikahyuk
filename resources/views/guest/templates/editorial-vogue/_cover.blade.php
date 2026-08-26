@@ -9,8 +9,8 @@
     {{-- Editorial Issue Header / Marquee Tape --}}
     <div class="absolute top-0 left-0 right-0 py-2 border-b border-[#e2d9cc]/20 bg-[#121212] overflow-hidden whitespace-nowrap">
         <div class="animate-marquee text-[10px] font-cinzel tracking-[0.3em] text-[#e2d9cc]/70">
-            <span>THE SPECIAL WEDDING ISSUE &bull; THE UNION OF TWO SOULS &bull; LOVE &bull; TIMELESS ELEGANCE &bull; NIKAHYUK EXCLUSIVE &bull;&nbsp;</span>
-            <span>THE SPECIAL WEDDING ISSUE &bull; THE UNION OF TWO SOULS &bull; LOVE &bull; TIMELESS ELEGANCE &bull; NIKAHYUK EXCLUSIVE &bull;&nbsp;</span>
+            <span>THE SPECIAL WEDDING ISSUE &bull; THE UNION OF TWO SOULS &bull; LOVE &bull; TIMELESS ELEGANCE &bull; TEMANHIDUP EXCLUSIVE &bull;&nbsp;</span>
+            <span>THE SPECIAL WEDDING ISSUE &bull; THE UNION OF TWO SOULS &bull; LOVE &bull; TIMELESS ELEGANCE &bull; TEMANHIDUP EXCLUSIVE &bull;&nbsp;</span>
         </div>
     </div>
 

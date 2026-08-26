@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function() {
 @include('guest.templates.common._audio_player', ['couple' => $couple])
 
 <footer class="py-8 text-center text-xs opacity-30 text-gray-400" style="background-color: #1a1a2e;">
-    Made with ❤️ using NikahYuk · nikahyuk.my.id
+    Made with ❤️ using TemanHidup · temanhidup.my.id
 </footer>
 
 @endsection

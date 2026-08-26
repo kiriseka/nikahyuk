@@ -23,7 +23,7 @@ class LandingPageTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        $response->assertSee('NikahYuk');
+        $response->assertSee('TemanHidup');
         $response->assertSee('Undangan Digital Paling Elegan', false);
         $response->assertSee('Fitur All-in-One');
         $response->assertSee('Pilihan Paket Fleksibel');
