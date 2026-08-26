@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $couple->bride_name }} & {{ $couple->groom_name }} — TemanHidup</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/brand/favicon.png') }}">
     <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} & {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles

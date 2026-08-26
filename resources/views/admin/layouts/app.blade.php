@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Portal') — TemanHidup</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/brand/favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,17 +48,12 @@
         {{-- Brand & Header --}}
         <div class="p-6 border-b border-stone-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-semibold shadow-inner">
-                    TH
-                </div>
-                <div>
-                    <h1 class="text-xl font-normal text-white tracking-wider" style="font-family: 'Cormorant Garamond', serif;">
-                        TemanHidup
-                    </h1>
-                    <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                        Admin Center
-                    </span>
-                </div>
+                <a href="{{ route('admin.dashboard') }}" class="block">
+                    <img src="{{ asset('assets/brand/logo-white.png') }}" alt="TemanHidup" class="h-9 w-auto object-contain">
+                </a>
+                <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                    Admin
+                </span>
             </div>
         </div>
 
@@ -186,17 +182,12 @@
             {{-- Brand & Header + Close Button --}}
             <div class="p-5 border-b border-stone-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-semibold shadow-inner">
-                        TH
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-normal text-white tracking-wider" style="font-family: 'Cormorant Garamond', serif;">
-                            TemanHidup
-                        </h1>
-                        <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                            Admin Center
-                        </span>
-                    </div>
+                    <a href="{{ route('admin.dashboard') }}" class="block">
+                        <img src="{{ asset('assets/brand/logo-white.png') }}" alt="TemanHidup" class="h-8 w-auto object-contain">
+                    </a>
+                    <span class="text-[10px] font-semibold tracking-widest uppercase text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                        Admin
+                    </span>
                 </div>
 
                 <button type="button"

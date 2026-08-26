@@ -7,7 +7,7 @@
     <meta name="description" content="Buat undangan pernikahan online mewah dan elegan dalam 5 menit. 16+ pilihan tema adat & modern, broadcast WhatsApp otomatis, RSVP real-time, dan QR Check-in hari-H.">
 
     <!-- Favicon -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>">
+    <link rel="icon" type="image/png" href="{{ asset('assets/brand/favicon.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,18 +63,9 @@
     <header class="sticky top-0 z-50 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-stone-200/70 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             {{-- Brand Logo --}}
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-amber-600 flex items-center justify-center text-xl shadow-2xs group-hover:scale-105 transition-transform">
-                    💍
-                </div>
-                <div class="flex flex-col">
-                    <span class="font-serif-luxury text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 leading-none">
-                        Teman<span class="text-amber-600 italic">Hidup</span>
-                    </span>
-                    <span class="text-[9px] uppercase tracking-widest text-stone-400 font-semibold mt-0.5">
-                        Digital Invitations
-                    </span>
-                </div>
+            <a href="{{ route('home') }}" class="flex items-center gap-2 group">
+                <img src="{{ asset('assets/brand/logo.png') }}" alt="TemanHidup" class="h-10 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform">
+                <span class="sr-only">TemanHidup</span>
             </a>
 
             {{-- Desktop Navigation Links --}}
@@ -783,10 +774,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="flex flex-col md:flex-row items-center justify-between gap-6">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">💍</span>
-                    <span class="font-serif-luxury text-2xl font-bold tracking-tight text-white">
-                        Teman<span class="text-amber-400 italic">Hidup</span>
-                    </span>
+                    <img src="{{ asset('assets/brand/logo-white.png') }}" alt="TemanHidup" class="h-10 sm:h-12 w-auto object-contain">
+                    <span class="sr-only">TemanHidup</span>
                 </div>
 
                 <div class="flex flex-wrap justify-center gap-6 text-xs text-stone-400">

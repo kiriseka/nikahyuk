@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — TemanHidup</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/brand/favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -12,11 +13,11 @@
 
 <div class="w-full max-w-sm">
     {{-- Logo --}}
-    <div class="text-center mb-10">
-        <h1 class="text-3xl font-light tracking-widest text-stone-800" style="font-family: 'Cormorant Garamond', serif;">
-            TemanHidup
-        </h1>
-        <p class="text-xs tracking-widest uppercase text-stone-400 mt-1">Wedding Invitation Platform</p>
+    <div class="text-center mb-8 flex flex-col items-center">
+        <a href="{{ route('home') }}" class="inline-block hover:opacity-90 transition-opacity">
+            <img src="{{ asset('assets/brand/logo.png') }}" alt="TemanHidup" class="h-16 sm:h-20 w-auto object-contain mx-auto">
+        </a>
+        <p class="text-xs tracking-widest uppercase text-stone-400 mt-2">Wedding Invitation Platform</p>
     </div>
 
     {{-- Card --}}
