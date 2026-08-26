@@ -2,7 +2,7 @@
 @php
     $displayName = $guest ? $guest->name : ($guestName ?: null);
     $qrToken = $guest?->unique_token ?? ($displayName ? $displayName : null);
-    $qrData = $guest ? $guest->qr_code_data : ($displayName ? "NIKAHYUK:CHECKIN:{$couple->slug}:" . urlencode($displayName) : null);
+    $qrData = $guest ? $guest->qr_code_data : ($displayName ? "TEMANHIDUP:CHECKIN:{$couple->slug}:" . urlencode($displayName) : null);
     $qrImageUrl = $qrData ? 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=' . urlencode($qrData) : null;
 @endphp
 
@@ -271,7 +271,7 @@ function qrPassDownloader(cfg) {
 
             ctx.fillStyle = '#a8a29e';
             ctx.font = '11px sans-serif';
-            ctx.fillText('Powered by NikahYuk Digital Reception System', 300, 810);
+            ctx.fillText('Powered by TemanHidup Digital Reception System', 300, 810);
 
             return canvas;
         },

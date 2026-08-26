@@ -42,7 +42,7 @@
             const href = link.getAttribute('href');
             if (href && (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:'))) {
                 e.preventDefault();
-                console.log('[NikahYuk Builder] Intercepted navigation to:', href);
+                console.log('[TemanHidup Builder] Intercepted navigation to:', href);
             }
         }
     }, true);

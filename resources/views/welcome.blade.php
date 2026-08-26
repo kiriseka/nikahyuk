@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NikahYuk - Platform Undangan Pernikahan Digital & Manajemen Resepsi #1</title>
+    <title>TemanHidup - Platform Undangan Pernikahan Digital & Manajemen Resepsi #1</title>
     <meta name="description" content="Buat undangan pernikahan online mewah dan elegan dalam 5 menit. 16+ pilihan tema adat & modern, broadcast WhatsApp otomatis, RSVP real-time, dan QR Check-in hari-H.">
 
     <!-- Favicon -->
@@ -69,7 +69,7 @@
                 </div>
                 <div class="flex flex-col">
                     <span class="font-serif-luxury text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 leading-none">
-                        Nikah<span class="text-amber-600 italic">Yuk</span>
+                        Teman<span class="text-amber-600 italic">Hidup</span>
                     </span>
                     <span class="text-[9px] uppercase tracking-widest text-stone-400 font-semibold mt-0.5">
                         Digital Invitations
@@ -375,7 +375,7 @@
                     Segala Kebutuhan Undangan Digital Anda, <span class="italic text-amber-700">Tersedia Lengkap</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-stone-500 leading-relaxed">
-                    NikahYuk bukan sekadar undangan biasa, melainkan asisten digital lengkap mulai dari persiapan, penyebaran undangan, hingga hari resepsi.
+                    TemanHidup bukan sekadar undangan biasa, melainkan asisten digital lengkap mulai dari persiapan, penyebaran undangan, hingga hari resepsi.
                 </p>
             </div>
 
@@ -648,7 +648,7 @@
                 <div class="text-center space-y-2 max-w-xl mx-auto">
                     <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Cerita Bahagia</span>
                     <h2 class="font-serif-luxury text-3xl sm:text-4xl font-light text-stone-900">
-                        Kisah dari <span class="italic text-amber-700">Pasangan NikahYuk</span>
+                        Kisah dari <span class="italic text-amber-700">Pasangan TemanHidup</span>
                     </h2>
                 </div>
 
@@ -715,7 +715,7 @@
                         <span class="text-stone-400" x-text="activeAccordion === 1 ? '−' : '+'"></span>
                     </button>
                     <div x-show="activeAccordion === 1" class="mt-3 text-xs text-stone-500 leading-relaxed pt-2 border-t border-stone-100">
-                        Undangan pernikahan Anda di NikahYuk aktif selamanya. Anda dan para tamu dapat selalu membuka link undangan untuk mengenang momen indah pernikahan kapan pun.
+                        Undangan pernikahan Anda di TemanHidup aktif selamanya. Anda dan para tamu dapat selalu membuka link undangan untuk mengenang momen indah pernikahan kapan pun.
                     </div>
                 </div>
 
@@ -726,7 +726,7 @@
                         <span class="text-stone-400" x-text="activeAccordion === 2 ? '−' : '+'"></span>
                     </button>
                     <div x-show="activeAccordion === 2" class="mt-3 text-xs text-stone-500 leading-relaxed pt-2 border-t border-stone-100">
-                        Ya, tentu saja! NikahYuk menyediakan generator link nama tamu instan dan WhatsApp Blaster yang otomatis memasukkan nama tamu (contoh: <em>Kepada Yth. Bpk. Hendra &amp; Keluarga</em>) di cover dan pesan chat.
+                        Ya, tentu saja! TemanHidup menyediakan generator link nama tamu instan dan WhatsApp Blaster yang otomatis memasukkan nama tamu (contoh: <em>Kepada Yth. Bpk. Hendra &amp; Keluarga</em>) di cover dan pesan chat.
                     </div>
                 </div>
 
@@ -764,7 +764,7 @@
                     Siap Membagikan Kebahagiaan Pernikahan Anda?
                 </h2>
                 <p class="text-xs sm:text-sm text-stone-300 max-w-xl mx-auto font-light">
-                    Bergabunglah bersama 50.000+ pasangan lainnya yang telah mempercayakan momen sakral mereka kepada NikahYuk.
+                    Bergabunglah bersama 50.000+ pasangan lainnya yang telah mempercayakan momen sakral mereka kepada TemanHidup.
                 </p>
 
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -785,7 +785,7 @@
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">💍</span>
                     <span class="font-serif-luxury text-2xl font-bold tracking-tight text-white">
-                        Nikah<span class="text-amber-400 italic">Yuk</span>
+                        Teman<span class="text-amber-400 italic">Hidup</span>
                     </span>
                 </div>
 
@@ -799,7 +799,7 @@
             </div>
 
             <div class="pt-6 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-                <p>&copy; {{ date('Y') }} NikahYuk. All rights reserved. Platform Undangan Digital &amp; Manajemen Tamu #1 di Indonesia.</p>
+                <p>&copy; {{ date('Y') }} TemanHidup. All rights reserved. Platform Undangan Digital &amp; Manajemen Tamu #1 di Indonesia.</p>
                 <div class="flex items-center gap-4 text-stone-400">
                     <span>Made with 💖 for Indonesian Weddings</span>
                 </div>

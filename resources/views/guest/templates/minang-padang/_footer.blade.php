@@ -6,6 +6,6 @@
         {{ $couple->bride_name }} &amp; {{ $couple->groom_name }}
     </p>
     <p class="text-[11px] text-[#e2d1c3]/70 pt-4">
-        Undangan Pernikahan Digital diciptakan dengan penuh cinta oleh <span class="text-[#d4af37] font-semibold">NikahYuk</span>
+        Undangan Pernikahan Digital diciptakan dengan penuh cinta oleh <span class="text-[#d4af37] font-semibold">TemanHidup</span>
     </p>
 </footer>

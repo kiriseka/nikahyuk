@@ -16,7 +16,7 @@
                     Platform Control Center
                 </span>
                 <h1 class="text-3xl sm:text-4xl font-light tracking-wide text-stone-100" style="font-family: 'Cormorant Garamond', serif;">
-                    Selamat Datang di Admin NikahYuk
+                    Selamat Datang di Admin TemanHidup
                 </h1>
                 <p class="text-xs text-stone-400 max-w-xl leading-relaxed">
                     Pantau metrik pertumbuhan platform SaaS, kelola akun mempelai, atur durasi langganan, serta moderasi ucapan tamu secara terpusat.

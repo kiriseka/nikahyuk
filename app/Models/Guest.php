@@ -180,7 +180,7 @@ class Guest extends Model
 
     public function getQrCodeDataAttribute(): string
     {
-        return "NIKAHYUK:CHECKIN:{$this->couple->slug}:{$this->unique_token}";
+        return "TEMANHIDUP:CHECKIN:{$this->couple->slug}:{$this->unique_token}";
     }
 
     /**

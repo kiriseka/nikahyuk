@@ -77,7 +77,7 @@ class CalendarController extends Controller
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Nikahyuk//Undangan Digital//ID',
+            'PRODID:-//TemanHidup//Undangan Digital//ID',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'X-WR-CALNAME:'.Event::escapeIcsText($calName),

@@ -22,9 +22,9 @@ class DatabaseSeeder extends Seeder
 
         // Create admin account
         User::firstOrCreate(
-            ['email' => 'admin@nikahyuk.my.id'],
+            ['email' => 'admin@temanhidup.my.id'],
             [
-                'name' => 'NikahYuk Admin',
+                'name' => 'TemanHidup Admin',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ]
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
         $elegantTemplate = Template::where('slug', 'elegant')->first();
 
         $demoUser = User::firstOrCreate(
-            ['email' => 'demo@nikahyuk.my.id'],
+            ['email' => 'demo@temanhidup.my.id'],
             [
                 'name' => 'Demo Couple',
                 'password' => Hash::make('password'),

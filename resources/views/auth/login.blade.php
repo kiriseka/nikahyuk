@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — NikahYuk</title>
+    <title>Login — TemanHidup</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
     {{-- Logo --}}
     <div class="text-center mb-10">
         <h1 class="text-3xl font-light tracking-widest text-stone-800" style="font-family: 'Cormorant Garamond', serif;">
-            NikahYuk
+            TemanHidup
         </h1>
         <p class="text-xs tracking-widest uppercase text-stone-400 mt-1">Wedding Invitation Platform</p>
     </div>
@@ -59,7 +59,7 @@
     </div>
 
     <p class="text-center text-xs text-stone-400 mt-6">
-        © {{ date('Y') }} NikahYuk · nikahyuk.my.id
+        © {{ date('Y') }} TemanHidup · temanhidup.my.id
     </p>
 </div>
 

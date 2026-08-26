@@ -46,12 +46,12 @@ class LoginTest extends TestCase
     public function test_admin_user_can_login_and_is_redirected_to_admin_dashboard(): void
     {
         $admin = User::factory()->admin()->create([
-            'email' => 'admin@nikahyuk.my.id',
+            'email' => 'admin@temanhidup.my.id',
             'password' => bcrypt('password123'),
         ]);
 
         $response = $this->post(route('login.attempt'), [
-            'email' => 'admin@nikahyuk.my.id',
+            'email' => 'admin@temanhidup.my.id',
             'password' => 'password123',
         ]);
 

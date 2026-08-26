@@ -44,7 +44,7 @@ class VisualBuilderTest extends TestCase
         $response = $this->actingAs($user)->get(route('couple.builder.index', $couple));
 
         $response->assertOk();
-        $response->assertSee('nikahyuk-live-builder');
+        $response->assertSee('temanhidup-live-builder');
         $response->assertSee('Mode Edit');
         $response->assertSee('Pratinjau Tamu');
         $response->assertSee('Tema &amp; Font', false);
@@ -64,7 +64,7 @@ class VisualBuilderTest extends TestCase
         $response->assertOk();
         $response->assertSee($couple->bride_name);
         $response->assertSee($couple->groom_name);
-        $response->assertSee('nikahyuk-live-builder');
+        $response->assertSee('temanhidup-live-builder');
         $response->assertSee('data-builder-section', false);
         $response->assertSee('data-builder-field', false);
     }

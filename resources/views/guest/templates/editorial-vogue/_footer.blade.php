@@ -6,6 +6,6 @@
         {{ $couple->bride_name }} &amp; {{ $couple->groom_name }}
     </p>
     <p class="text-[10px] text-[#a1a1aa]/70 pt-4 font-cinzel tracking-widest uppercase">
-        Designed exclusively with love by <span class="text-[#e2d9cc] font-semibold">NikahYuk</span>
+        Designed exclusively with love by <span class="text-[#e2d9cc] font-semibold">TemanHidup</span>
     </p>
 </footer>

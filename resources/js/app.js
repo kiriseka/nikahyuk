@@ -4,7 +4,7 @@ window.Alpine = Alpine;
 window.Livewire = Livewire;
 
 /**
- * NikahYuk - Global Application Script
+ * TemanHidup - Global Application Script
  * Universal Alpine.js components, toast notifications, modals, and animation utilities.
  */
 
@@ -93,7 +93,7 @@ window.upsellModalComponent = function () {
                     '<strong>100% BEBAS HAPUS WATERMARK</strong> (White-Label)',
                     'Buka <strong>Semua 16+ Tema Eksklusif</strong> Adat & Animasi 3D',
                     'Lagu MP3 Kustom, Segmentasi Tamu & WhatsApp Blaster',
-                    'Dukungan VIP & Prioritas Server NikahYuk'
+                    'Dukungan VIP & Prioritas Server TemanHidup'
                 ]
             }
         },
@@ -234,7 +234,7 @@ window.qrPassDownloader = function (cfg) {
 
             ctx.fillStyle = '#a8a29e';
             ctx.font = '11px sans-serif';
-            ctx.fillText('Powered by NikahYuk Digital Reception System', 300, 810);
+            ctx.fillText('Powered by TemanHidup Digital Reception System', 300, 810);
 
             return canvas;
         },

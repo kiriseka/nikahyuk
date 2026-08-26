@@ -208,7 +208,7 @@ function upsellModalComponent() {
                     '<strong>100% BEBAS HAPUS WATERMARK</strong> (White-Label)',
                     'Buka <strong>Semua 16+ Tema Eksklusif</strong> Adat & Animasi 3D',
                     'Lagu MP3 Kustom, Segmentasi Tamu & WhatsApp Blaster',
-                    'Dukungan VIP & Prioritas Server NikahYuk'
+                    'Dukungan VIP & Prioritas Server TemanHidup'
                 ]
             }
         },

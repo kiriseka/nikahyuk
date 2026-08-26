@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@yield('title', 'Dashboard') — NikahYuk</title>
+    <title>@yield('title', 'Dashboard') — TemanHidup</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,7 +135,7 @@
 
             <a href="{{ route('couple.dashboard', $couple) }}" class="flex items-center gap-2">
                 <span class="text-xl sm:text-2xl font-light tracking-wider text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
-                    NikahYuk
+                    TemanHidup
                 </span>
                 <span class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
                     Couple Portal
@@ -186,7 +186,7 @@
                         {{ $couple->bride_name }} & {{ $couple->groom_name }}
                     </p>
                     <p class="text-[11px] text-stone-500 mt-0.5 truncate">
-                        nikahyuk.my.id/{{ $couple->slug }}
+                        temanhidup.my.id/{{ $couple->slug }}
                     </p>
                 </div>
             </div>
@@ -301,7 +301,7 @@
                 <div class="flex flex-col h-full overflow-hidden">
                     <div class="flex items-center justify-between pb-3 mb-3 border-b border-stone-100 shrink-0">
                         <span class="text-xl font-light tracking-widest text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
-                            NikahYuk
+                            TemanHidup
                         </span>
                         <button type="button"
                                 @click="mobileMenuOpen = false"

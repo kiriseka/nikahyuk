@@ -23,7 +23,7 @@
                 Tambah Template & Kode Desain Undangan
             </h1>
             <p class="text-xs text-stone-500 mt-1">
-                Daftarkan tema desain undangan baru ke dalam katalog NikahYuk dan tuliskan kode Blade/HTML visualnya secara langsung.
+                Daftarkan tema desain undangan baru ke dalam katalog TemanHidup dan tuliskan kode Blade/HTML visualnya secara langsung.
             </p>
         </div>
 

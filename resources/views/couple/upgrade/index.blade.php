@@ -143,7 +143,7 @@
                             <span class="text-emerald-800 font-semibold">100% Bebas Hapus Watermark</span>
                         @else
                             <span class="text-stone-400 font-medium">ℹ</span>
-                            <span class="text-stone-500">Watermark NikahYuk Ditampilkan</span>
+                            <span class="text-stone-500">Watermark TemanHidup Ditampilkan</span>
                         @endif
                     </li>
                 </ul>
@@ -178,8 +178,8 @@
         <div class="flex items-center justify-between flex-wrap gap-4">
             <div>
                 <span class="px-2 py-0.5 bg-yellow-100 text-yellow-800 font-bold text-[10px] rounded uppercase tracking-wider">Fitur Eksklusif Gold VIP</span>
-                <h3 class="text-base font-bold text-stone-900 mt-1">Pengaturan Watermark NikahYuk (White-Label)</h3>
-                <p class="text-xs text-stone-500 mt-0.5">Sebagai pemegang paket Gold VIP, Anda memiliki kebebasan untuk menampilkan atau menyembunyikan branding NikahYuk di footer undangan digital.</p>
+                <h3 class="text-base font-bold text-stone-900 mt-1">Pengaturan Watermark TemanHidup (White-Label)</h3>
+                <p class="text-xs text-stone-500 mt-0.5">Sebagai pemegang paket Gold VIP, Anda memiliki kebebasan untuk menampilkan atau menyembunyikan branding TemanHidup di footer undangan digital.</p>
             </div>
 
             <form method="POST" action="{{ route('couple.upgrade.process', $couple) }}" class="flex items-center gap-3">
@@ -189,7 +189,7 @@
                     <input type="checkbox" name="show_watermark" value="1" {{ $couple->show_watermark ? 'checked' : '' }}
                            onchange="this.form.submit()"
                            class="rounded text-stone-900 focus:ring-stone-500">
-                    <span>Tampilkan Watermark NikahYuk</span>
+                    <span>Tampilkan Watermark TemanHidup</span>
                 </label>
             </form>
         </div>

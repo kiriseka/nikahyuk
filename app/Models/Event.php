@@ -172,7 +172,7 @@ class Event extends Model
      */
     public function toIcsEventString(): string
     {
-        $uid = 'event-'.$this->id.'-'.md5((string) $this->created_at).'@nikahyuk.com';
+        $uid = 'event-'.$this->id.'-'.md5((string) $this->created_at).'@temanhidup.com';
         $stamp = gmdate('Ymd\THis\Z');
         $start = $this->start_time ? $this->start_time->copy()->setTimezone('UTC')->format('Ymd\THis\Z') : gmdate('Ymd\THis\Z');
         $end = $this->end_time

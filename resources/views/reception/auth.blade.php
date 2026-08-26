@@ -88,7 +88,7 @@
         </div>
 
         <p class="text-[10px] text-stone-600 text-center mt-6">
-            Powered by NikahYuk Digital Reception System
+            Powered by TemanHidup Digital Reception System
         </p>
     </div>
 
