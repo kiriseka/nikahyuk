@@ -7,7 +7,17 @@
     uploadFrameModalOpen: false,
     qrStandeeModalOpen: false,
     previewPhotoModalOpen: false,
-    selectedPhoto: null
+    testFrameModalOpen: false,
+    selectedPhoto: null,
+    selectedTestFrame: null,
+    photoFilter: 'all',
+    copiedLink: false,
+    standeeTheme: 'luxury-gold',
+    copyStudioLink() {
+        navigator.clipboard.writeText('{{ $studioUrl }}');
+        this.copiedLink = true;
+        setTimeout(() => this.copiedLink = false, 2500);
+    }
 }">
 
     {{-- Page Header --}}
@@ -28,7 +38,7 @@
                 @endif
             </div>
             <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-                Sediakan bingkai twibbon digital pernikahan agar tamu dapat berfoto selfie langsung di smartphone mereka &amp; membagikannya ke Instagram.
+                Sediakan bingkai twibbon digital pernikahan agar tamu dapat berfoto selfie dengan filter &amp; rasio sempurna (1:1, 4:5, 9:16) di smartphone mereka.
             </p>
         </div>
 
@@ -118,10 +128,15 @@
             <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-2xs flex items-center justify-between">
                 <div>
                     <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">Link Studio Tamu</span>
-                    <a href="{{ $studioUrl }}" target="_blank" class="text-xs font-bold text-amber-700 hover:underline flex items-center gap-1 mt-0.5">
-                        <span>/photobooth</span>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    </a>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <a href="{{ $studioUrl }}" target="_blank" class="text-xs font-bold text-amber-700 hover:underline flex items-center gap-1">
+                            <span>/photobooth</span>
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                        <button type="button" @click="copyStudioLink()" class="px-2 py-0.5 rounded bg-stone-100 hover:bg-stone-200 text-stone-700 text-[10px] font-semibold transition-colors cursor-pointer">
+                            <span x-text="copiedLink ? '✓ Disalin' : 'Salin'"></span>
+                        </button>
+                    </div>
                 </div>
                 <span class="text-2xl">🔗</span>
             </div>
@@ -135,7 +150,7 @@
                         <span>🖼️</span> Koleksi Frame Twibbon Kustom
                     </h3>
                     <p class="text-xs text-stone-500 mt-0.5">
-                        Unggah gambar bingkai transparan format PNG (contoh: ornamen bunga, nama pengantin, hashtag).
+                        Unggah gambar bingkai transparan format PNG dengan pilihan rasio 1:1 (Persegi), 4:5 (Portrait), atau 9:16 (Story).
                     </p>
                 </div>
 
@@ -154,43 +169,104 @@
                 @endif
             </div>
 
+            {{-- Aspect Ratio Guidelines Box --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-stone-50/70 rounded-2xl border border-stone-200/80 text-xs">
+                <div class="flex items-start gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-stone-900 text-white font-mono text-[10px] font-bold">1:1</span>
+                    <div>
+                        <strong class="text-stone-900 block text-[11px]">Square Feed (1080 x 1080)</strong>
+                        <span class="text-[10px] text-stone-500">Standar umum, cocok untuk feed IG &amp; cetak square.</span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500 text-stone-950 font-mono text-[10px] font-bold">4:5</span>
+                    <div>
+                        <strong class="text-stone-900 block text-[11px]">Portrait Feed (1080 x 1350)</strong>
+                        <span class="text-[10px] text-stone-500">Tampilan vertikal ideal di feed Instagram &amp; photobooth strip.</span>
+                    </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white font-mono text-[10px] font-bold">9:16</span>
+                    <div>
+                        <strong class="text-stone-900 block text-[11px]">Story Fullscreen (1080 x 1920)</strong>
+                        <span class="text-[10px] text-stone-500">Pas penuh di layar smartphone &amp; Instagram Stories / TikTok.</span>
+                    </div>
+                </div>
+            </div>
+
             @if($frames->isEmpty())
-                <div class="py-8 text-center bg-stone-50/60 rounded-2xl border border-dashed border-stone-200 space-y-2">
+                <div class="py-10 text-center bg-stone-50/60 rounded-2xl border border-dashed border-stone-200 space-y-2">
                     <p class="text-xs font-semibold text-stone-700">Belum ada bingkai kustom yang diunggah.</p>
                     <p class="text-[11px] text-stone-500 max-w-sm mx-auto">
-                        Studio photobooth tamu saat ini akan otomatis menyediakan template frame elegan standar (Gold Luxury &amp; Minimalist).
+                        Studio photobooth tamu saat ini aktif dengan 3 preset template elegan (Gold Luxury, Modern Minimalist, dan Retro Polaroid).
                     </p>
-                    <div class="pt-1">
+                    <div class="pt-2">
                         <button type="button"
                                 @click="uploadFrameModalOpen = true"
-                                class="px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 cursor-pointer">
-                            + Unggah Frame Desain Sendiri
+                                class="px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 cursor-pointer shadow-2xs">
+                            + Unggah Twibbon Kustom Pertama
                         </button>
                     </div>
                 </div>
             @else
-                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                     @foreach($frames as $frame)
-                        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 flex flex-col items-center text-center space-y-2 relative group">
-                            <div class="w-full aspect-square rounded-xl bg-white border border-stone-200/80 flex items-center justify-center p-2 relative overflow-hidden">
-                                {{-- Checkered background for PNG transparency visibility --}}
-                                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:8px_8px]"></div>
-                                <img src="{{ $frame->frame_url }}" alt="{{ $frame->name }}" class="max-w-full max-h-full object-contain relative z-10">
+                        <div class="bg-white border border-stone-200 rounded-2xl p-3 flex flex-col items-center text-center space-y-2.5 relative group shadow-2xs hover:border-amber-400 transition-all">
+                            
+                            {{-- Dynamic Aspect Ratio Preview Box --}}
+                            @php
+                                $aspectClass = match($frame->aspect_ratio) {
+                                    '4:5' => 'aspect-[4/5]',
+                                    '9:16' => 'aspect-[9/16]',
+                                    default => 'aspect-square'
+                                };
+                            @endphp
+                            <div class="w-full {{ $aspectClass }} max-h-48 rounded-xl bg-stone-900/5 border border-stone-200 flex items-center justify-center p-2 relative overflow-hidden">
+                                {{-- Checkered transparency pattern --}}
+                                <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:8px_8px]"></div>
+                                <img src="{{ $frame->frame_url }}" alt="{{ $frame->name }}" class="w-full h-full object-contain relative z-10">
+                                
+                                @if(!$frame->is_active)
+                                    <div class="absolute inset-0 bg-stone-950/60 z-20 flex items-center justify-center text-white text-[10px] font-bold uppercase tracking-wider">
+                                        Nonaktif
+                                    </div>
+                                @endif
                             </div>
 
-                            <div class="w-full">
-                                <h4 class="text-xs font-bold text-stone-900 truncate">{{ $frame->name }}</h4>
-                                <span class="text-[10px] text-stone-500 font-mono">Rasio: {{ $frame->aspect_ratio }}</span>
+                            <div class="w-full text-left">
+                                <div class="flex items-center justify-between gap-1">
+                                    <h4 class="text-xs font-bold text-stone-900 truncate" title="{{ $frame->name }}">{{ $frame->name }}</h4>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold shrink-0 {{ $frame->aspect_ratio === '9:16' ? 'bg-rose-100 text-rose-800' : ($frame->aspect_ratio === '4:5' ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-800') }}">
+                                        {{ $frame->aspect_ratio }}
+                                    </span>
+                                </div>
                             </div>
 
-                            <form method="POST" action="{{ route('couple.photobooth.frames.destroy', [$couple, $frame]) }}"
-                                  onsubmit="return confirm('Hapus bingkai twibbon ini?')" class="w-full">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="w-full py-1 text-[11px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors font-semibold cursor-pointer">
-                                    🗑️ Hapus
+                            {{-- Frame Actions Toolbar --}}
+                            <div class="w-full pt-2 border-t border-stone-100 flex items-center justify-between text-xs gap-1">
+                                <form method="POST" action="{{ route('couple.photobooth.frames.toggle', [$couple, $frame]) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-[11px] font-semibold {{ $frame->is_active ? 'text-emerald-700 hover:text-emerald-800' : 'text-stone-400 hover:text-stone-600' }} cursor-pointer" title="{{ $frame->is_active ? 'Nonaktifkan frame' : 'Aktifkan frame' }}">
+                                        {{ $frame->is_active ? '✓ Aktif' : 'Off' }}
+                                    </button>
+                                </form>
+
+                                <button type="button"
+                                        @click="selectedTestFrame = {{ $frame->toJson() }}; testFrameModalOpen = true"
+                                        class="text-[11px] text-stone-600 hover:text-amber-700 font-semibold cursor-pointer" title="Uji Twibbon dengan Foto">
+                                    🔍 Uji
                                 </button>
-                            </form>
+
+                                <form method="POST" action="{{ route('couple.photobooth.frames.destroy', [$couple, $frame]) }}"
+                                      onsubmit="return confirm('Hapus bingkai twibbon ini?')" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-800 font-semibold cursor-pointer" title="Hapus Frame">
+                                        🗑️
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -210,9 +286,23 @@
                 </div>
 
                 @if($photosCount > 0)
-                <span class="text-xs text-stone-500 font-medium">
-                    Total: <strong class="text-stone-900">{{ $photosCount }} Foto</strong>
-                </span>
+                <div class="flex items-center gap-1.5 text-xs">
+                    <button type="button" @click="photoFilter = 'all'"
+                            :class="photoFilter === 'all' ? 'bg-stone-900 text-white font-bold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
+                            class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                        Semua ({{ $photosCount }})
+                    </button>
+                    <button type="button" @click="photoFilter = 'approved'"
+                            :class="photoFilter === 'approved' ? 'bg-emerald-700 text-white font-bold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
+                            class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                        Tampil ({{ $photos->where('is_approved', true)->count() }})
+                    </button>
+                    <button type="button" @click="photoFilter = 'hidden'"
+                            :class="photoFilter === 'hidden' ? 'bg-rose-700 text-white font-bold' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
+                            class="px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                        Disembunyikan ({{ $photos->where('is_approved', false)->count() }})
+                    </button>
+                </div>
                 @endif
             </div>
 
@@ -226,7 +316,7 @@
                         Cetak QR Standee dan letakkan di meja tamu agar para undangan dapat berfoto dan mengirimkan kenangan manis mereka di sini.
                     </p>
                     <div class="pt-2">
-                        <button type="button" @click="qrStandeeModalOpen = true" class="px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 cursor-pointer">
+                        <button type="button" @click="qrStandeeModalOpen = true" class="px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 cursor-pointer shadow-2xs">
                             🖨️ Lihat &amp; Cetak QR Meja
                         </button>
                     </div>
@@ -234,7 +324,8 @@
             @else
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     @foreach($photos as $photo)
-                        <div class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-2xs flex flex-col group transition-all hover:border-stone-400">
+                        <div class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-2xs flex flex-col group transition-all hover:border-stone-400"
+                             x-show="photoFilter === 'all' || (photoFilter === 'approved' && {{ $photo->is_approved ? 'true' : 'false' }}) || (photoFilter === 'hidden' && !{{ $photo->is_approved ? 'true' : 'false' }})">
                             
                             {{-- Photo Thumbnail with preview trigger --}}
                             <div class="relative aspect-square bg-stone-100 cursor-pointer overflow-hidden"
@@ -299,11 +390,56 @@
 
     @endif
 
-    {{-- MODAL 1: Upload Custom Twibbon Frame --}}
+    {{-- MODAL 1: Upload Custom Twibbon Frame with Live Simulator --}}
     <div x-show="uploadFrameModalOpen"
          x-cloak
+         x-data="{
+             previewDataUrl: null,
+             detectedWidth: 0,
+             detectedHeight: 0,
+             detectedRatio: '',
+             selectedRatio: '1:1',
+             samplePhotoIndex: 0,
+             samplePhotos: [
+                 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+                 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+                 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80'
+             ],
+             handleFileChange(e) {
+                 const file = e.target.files[0];
+                 if (!file) return;
+                 if (file.type !== 'image/png') {
+                     alert('Mohon pilih file format PNG transparan.');
+                     return;
+                 }
+                 const reader = new FileReader();
+                 reader.onload = (event) => {
+                     this.previewDataUrl = event.target.result;
+                     const img = new Image();
+                     img.onload = () => {
+                         this.detectedWidth = img.naturalWidth;
+                         this.detectedHeight = img.naturalHeight;
+                         const aspect = img.naturalWidth / img.naturalHeight;
+                         if (Math.abs(aspect - 1.0) < 0.08) {
+                             this.detectedRatio = '1:1 (Square)';
+                             this.selectedRatio = '1:1';
+                         } else if (Math.abs(aspect - 0.8) < 0.08) {
+                             this.detectedRatio = '4:5 (Portrait)';
+                             this.selectedRatio = '4:5';
+                         } else if (Math.abs(aspect - 0.5625) < 0.08) {
+                             this.detectedRatio = '9:16 (Story)';
+                             this.selectedRatio = '9:16';
+                         } else {
+                             this.detectedRatio = `${img.naturalWidth} x ${img.naturalHeight} px`;
+                         }
+                     };
+                     img.src = event.target.result;
+                 };
+                 reader.readAsDataURL(file);
+             }
+         }"
          @keydown.escape.window="uploadFrameModalOpen = false"
-         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-3 sm:p-4 bg-stone-950/80 backdrop-blur-sm"
          style="display: none;">
         
         <div x-show="uploadFrameModalOpen"
@@ -314,71 +450,186 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              @click.stop
-             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden text-left p-6 space-y-4">
+             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-2xl overflow-hidden text-left p-5 sm:p-6 space-y-4">
             
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
-                    <span>🖼️</span> Unggah Bingkai Twibbon Kustom
-                </h3>
-                <button @click="uploadFrameModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1">✕</button>
+            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <span>🖼️</span> Unggah Bingkai Twibbon Kustom
+                    </h3>
+                    <p class="text-[11px] text-stone-500">Uji pratinjau twibbon Anda secara live sebelum disimpan.</p>
+                </div>
+                <button @click="uploadFrameModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1 text-lg">✕</button>
             </div>
 
-            <form method="POST" action="{{ route('couple.photobooth.frames.store', $couple) }}" enctype="multipart/form-data" class="space-y-4 text-xs">
-                @csrf
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+                
+                {{-- Left: Upload Form --}}
+                <form method="POST" action="{{ route('couple.photobooth.frames.store', $couple) }}" enctype="multipart/form-data" class="space-y-3.5 text-xs">
+                    @csrf
 
-                <div>
-                    <label class="block font-semibold text-stone-700 mb-1">
-                        Nama Bingkai *
-                    </label>
-                    <input type="text"
-                           name="name"
-                           required
-                           placeholder="Contoh: Gold Elegant / #BudiAni2026 Floral"
-                           class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-stone-900 transition-colors">
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">
+                            Nama Bingkai Twibbon *
+                        </label>
+                        <input type="text"
+                               name="name"
+                               required
+                               placeholder="Contoh: Gold Elegant / #BudiAni2026"
+                               class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-stone-900 transition-colors">
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">
+                            Rasio Ukuran Frame *
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="flex flex-col items-center justify-center p-2 rounded-xl border cursor-pointer transition-all text-center"
+                                   :class="selectedRatio === '1:1' ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-bold' : 'border-stone-200 bg-stone-50 text-stone-600'">
+                                <input type="radio" name="aspect_ratio" value="1:1" x-model="selectedRatio" class="hidden">
+                                <span class="text-xs font-mono">1:1</span>
+                                <span class="text-[9px] font-normal text-stone-500">Square</span>
+                            </label>
+
+                            <label class="flex flex-col items-center justify-center p-2 rounded-xl border cursor-pointer transition-all text-center"
+                                   :class="selectedRatio === '4:5' ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-bold' : 'border-stone-200 bg-stone-50 text-stone-600'">
+                                <input type="radio" name="aspect_ratio" value="4:5" x-model="selectedRatio" class="hidden">
+                                <span class="text-xs font-mono">4:5</span>
+                                <span class="text-[9px] font-normal text-stone-500">Portrait</span>
+                            </label>
+
+                            <label class="flex flex-col items-center justify-center p-2 rounded-xl border cursor-pointer transition-all text-center"
+                                   :class="selectedRatio === '9:16' ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-bold' : 'border-stone-200 bg-stone-50 text-stone-600'">
+                                <input type="radio" name="aspect_ratio" value="9:16" x-model="selectedRatio" class="hidden">
+                                <span class="text-xs font-mono">9:16</span>
+                                <span class="text-[9px] font-normal text-stone-500">Story</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">
+                            Pilih File PNG Transparan *
+                        </label>
+                        <input type="file"
+                               name="frame"
+                               accept="image/png"
+                               required
+                               @change="handleFileChange($event)"
+                               class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-600 focus:outline-none file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-800">
+                        
+                        {{-- Auto-detection dimensions badge --}}
+                        <div x-show="previewDataUrl" class="mt-2 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] space-y-0.5" style="display: none;">
+                            <div class="font-bold flex items-center gap-1">
+                                <span>✓ Terdeteksi:</span>
+                                <span x-text="detectedWidth + ' × ' + detectedHeight + ' px'"></span>
+                            </div>
+                            <div class="text-emerald-700">
+                                Rekomendasi Rasio: <strong x-text="detectedRatio"></strong>
+                            </div>
+                        </div>
+
+                        <p class="text-[10px] text-stone-500 mt-1.5 leading-relaxed">
+                            ⚠️ Gunakan format <strong>PNG transparan</strong> agar wajah tamu terlihat di lubang bingkai.
+                        </p>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2">
+                        <button type="button" @click="uploadFrameModalOpen = false" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold transition-colors cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-2xs">
+                            Unggah Frame
+                        </button>
+                    </div>
+                </form>
+
+                {{-- Right: Live Simulator Preview --}}
+                <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200 flex flex-col items-center justify-center space-y-2">
+                    <div class="w-full flex items-center justify-between text-[11px] font-semibold text-stone-600">
+                        <span>Simulator Tampilan Tamu:</span>
+                        <button type="button" @click="samplePhotoIndex = (samplePhotoIndex + 1) % samplePhotos.length" class="text-amber-700 hover:underline text-[10px] cursor-pointer">
+                            🔄 Ganti Foto Contoh
+                        </button>
+                    </div>
+
+                    <div class="w-full max-w-[210px] rounded-2xl overflow-hidden shadow-md border border-stone-300 relative bg-stone-900 flex items-center justify-center transition-all duration-300"
+                         :style="'aspect-ratio: ' + (selectedRatio === '4:5' ? '4/5' : (selectedRatio === '9:16' ? '9/16' : '1/1'))">
+                        
+                        {{-- Sample Photo Background --}}
+                        <img :src="samplePhotos[samplePhotoIndex]" alt="Sample Photo" class="absolute inset-0 w-full h-full object-cover">
+
+                        {{-- Uploaded Twibbon Preview Overlay --}}
+                        <template x-if="previewDataUrl">
+                            <img :src="previewDataUrl" alt="Twibbon Preview" class="absolute inset-0 w-full h-full object-contain pointer-events-none z-10">
+                        </template>
+
+                        <template x-if="!previewDataUrl">
+                            <div class="absolute inset-0 border-4 border-dashed border-white/60 rounded-2xl flex flex-col items-center justify-center p-3 text-center text-white bg-black/40 backdrop-blur-2xs pointer-events-none z-10">
+                                <span class="text-2xl">🖼️</span>
+                                <span class="text-[10px] font-bold mt-1">Pilih File PNG</span>
+                                <span class="text-[8px] text-stone-300">Pratinjau otomatis tampil di sini</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <p class="text-[10px] text-stone-400 text-center font-mono" x-text="'Rasio Simulator: ' + selectedRatio"></p>
                 </div>
 
-                <div>
-                    <label class="block font-semibold text-stone-700 mb-1">
-                        Rasio Ukuran *
-                    </label>
-                    <select name="aspect_ratio" class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:outline-none focus:border-stone-900">
-                        <option value="1:1">1:1 (Persegi / Square - Standar)</option>
-                        <option value="4:5">4:5 (Portrait Feed Instagram)</option>
-                        <option value="9:16">9:16 (Instagram Story / Fullscreen Mobile)</option>
-                    </select>
-                </div>
+            </div>
 
-                <div>
-                    <label class="block font-semibold text-stone-700 mb-1">
-                        File Desain PNG Transparan *
-                    </label>
-                    <input type="file"
-                           name="frame"
-                           accept="image/png"
-                           required
-                           class="w-full text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-600 focus:outline-none">
-                    <p class="text-[10px] text-stone-500 mt-1 leading-relaxed">
-                        ⚠️ <strong>Penting:</strong> Gunakan format <strong>PNG transparan</strong> agar wajah tamu terlihat di tengah bingkai. Resolusi yang disarankan min. 1080x1080 px (Maks. 5MB).
-                    </p>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" @click="uploadFrameModalOpen = false" class="px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-semibold transition-colors cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-2xs">
-                        Unggah Frame
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 
-    {{-- MODAL 2: QR Standee Card for Dinner Tables (Print-Ready) --}}
+    {{-- MODAL 2: Test Frame Simulator Modal --}}
+    <div x-show="testFrameModalOpen"
+         x-cloak
+         x-data="{
+             sampleIdx: 0,
+             sampleList: [
+                 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+                 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
+                 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80'
+             ]
+         }"
+         @keydown.escape.window="testFrameModalOpen = false"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-sm"
+         style="display: none;">
+        
+        <div x-show="testFrameModalOpen"
+             @click.stop
+             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-sm overflow-hidden text-center p-5 space-y-4">
+            
+            <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+                <div class="text-left">
+                    <h3 class="text-xs font-bold text-stone-900 truncate" x-text="selectedTestFrame?.name"></h3>
+                    <span class="text-[10px] text-stone-500 font-mono" x-text="'Rasio: ' + selectedTestFrame?.aspect_ratio"></span>
+                </div>
+                <button @click="testFrameModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1">✕</button>
+            </div>
+
+            <template x-if="selectedTestFrame">
+                <div class="space-y-3">
+                    <div class="w-full max-w-[240px] mx-auto rounded-2xl overflow-hidden shadow-xl border border-stone-300 relative bg-stone-950 flex items-center justify-center transition-all duration-300"
+                         :style="'aspect-ratio: ' + (selectedTestFrame.aspect_ratio === '4:5' ? '4/5' : (selectedTestFrame.aspect_ratio === '9:16' ? '9/16' : '1/1'))">
+                        
+                        <img :src="sampleList[sampleIdx]" alt="Sample Photo" class="absolute inset-0 w-full h-full object-cover">
+                        <img :src="selectedTestFrame.frame_url || '/storage/' + selectedTestFrame.frame_path" alt="Frame" class="absolute inset-0 w-full h-full object-contain pointer-events-none z-10">
+                    </div>
+
+                    <button type="button" @click="sampleIdx = (sampleIdx + 1) % sampleList.length" class="text-xs font-semibold text-amber-800 hover:underline cursor-pointer">
+                        🔄 Ganti Foto Contoh
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    {{-- MODAL 3: QR Standee Card for Dinner Tables (Print-Ready & Customizable) --}}
     <div x-show="qrStandeeModalOpen"
          x-cloak
          @keydown.escape.window="qrStandeeModalOpen = false"
-         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm no-print"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/85 backdrop-blur-sm no-print"
          style="display: none;">
         
         <div x-show="qrStandeeModalOpen"
@@ -389,61 +640,179 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              @click.stop
-             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-sm overflow-hidden text-center p-6 space-y-4">
+             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-sm overflow-hidden text-center p-5 space-y-3.5">
             
-            <div class="flex items-center justify-between no-print">
-                <h3 class="text-sm font-bold text-stone-900">🖨️ QR Standee Meja Tamu</h3>
+            <div class="flex items-center justify-between no-print border-b border-stone-100 pb-2">
+                <div class="text-left">
+                    <h3 class="text-sm font-bold text-stone-900">🖨️ QR Standee Meja Tamu</h3>
+                    <p class="text-[10px] text-stone-500">Cetak &amp; letakkan di meja makan tamu</p>
+                </div>
                 <button @click="qrStandeeModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1">✕</button>
+            </div>
+
+            {{-- Theme Selector Pills --}}
+            <div class="flex items-center justify-center gap-1.5 no-print text-[10px]">
+                <button type="button"
+                        @click="standeeTheme = 'luxury-gold'"
+                        :class="standeeTheme === 'luxury-gold' ? 'bg-stone-900 text-amber-300 font-bold shadow-xs' : 'bg-stone-100 text-stone-600'"
+                        class="px-2.5 py-1 rounded-full transition-all cursor-pointer">
+                    🌑 Dark Luxury
+                </button>
+                <button type="button"
+                        @click="standeeTheme = 'minimal-white'"
+                        :class="standeeTheme === 'minimal-white' ? 'bg-amber-500 text-stone-950 font-bold shadow-xs' : 'bg-stone-100 text-stone-600'"
+                        class="px-2.5 py-1 rounded-full transition-all cursor-pointer">
+                    ⚪ Clean White
+                </button>
+                <button type="button"
+                        @click="standeeTheme = 'rose-gold'"
+                        :class="standeeTheme === 'rose-gold' ? 'bg-rose-900 text-rose-200 font-bold shadow-xs' : 'bg-stone-100 text-stone-600'"
+                        class="px-2.5 py-1 rounded-full transition-all cursor-pointer">
+                    🌸 Rose Gold
+                </button>
             </div>
 
             {{-- Printable Card Preview --}}
             <div id="printable-standee-container">
-                <div id="printable-standee" class="p-6 rounded-2xl bg-gradient-to-b from-stone-900 to-stone-950 text-white border border-stone-800 shadow-lg space-y-3">
+                
+                {{-- Theme 1: Dark Luxury Gold --}}
+                <div x-show="standeeTheme === 'luxury-gold'" id="printable-standee-dark" class="p-6 rounded-2xl bg-gradient-to-b from-stone-900 to-stone-950 text-white border border-stone-800 shadow-xl space-y-3">
                     <span class="text-xs uppercase tracking-[0.3em] text-amber-400 font-mono font-bold block">
                         Virtual Photo Booth
                     </span>
-                    <h2 class="text-xl font-serif text-white font-semibold">
+                    <h2 class="text-xl font-serif text-white font-semibold" style="font-family: 'Cormorant Garamond', serif;">
                         {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
                     </h2>
                     
-                    {{-- QR Code Image --}}
                     <div class="w-44 h-44 bg-white rounded-2xl p-2.5 mx-auto shadow-md flex items-center justify-center">
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($studioUrl) }}&margin=4"
                              alt="QR Code Photobooth"
                              class="w-full h-full object-contain">
                     </div>
 
-                    <div class="space-y-1 pt-1">
-                        <p class="text-xs font-semibold text-stone-200">
-                            Scan untuk Berfoto dengan Filter &amp; Twibbon Spesial!
+                    <div class="space-y-0.5 pt-1">
+                        <p class="text-xs font-semibold text-amber-300">
+                            Scan untuk Berfoto &amp; Twibbon Spesial!
                         </p>
                         <p class="text-[10px] text-stone-400">
-                            Bagikan ke Instagram Story &amp; kirim ke pengantin
+                            Buka kamera HP &amp; bagikan momen manis Anda
                         </p>
                     </div>
                 </div>
+
+                {{-- Theme 2: Minimalist Clean White --}}
+                <div x-show="standeeTheme === 'minimal-white'" id="printable-standee-white" class="p-6 rounded-2xl bg-white text-stone-900 border-2 border-stone-900 shadow-xl space-y-3" style="display: none;">
+                    <span class="text-xs uppercase tracking-[0.3em] text-stone-600 font-mono font-bold block">
+                        • PHOTOBOOTH DIGITAL •
+                    </span>
+                    <h2 class="text-xl font-serif text-stone-900 font-bold" style="font-family: 'Cormorant Garamond', serif;">
+                        {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
+                    </h2>
+                    
+                    <div class="w-44 h-44 bg-stone-50 border border-stone-300 rounded-2xl p-2.5 mx-auto shadow-sm flex items-center justify-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($studioUrl) }}&margin=4"
+                             alt="QR Code Photobooth"
+                             class="w-full h-full object-contain">
+                    </div>
+
+                    <div class="space-y-0.5 pt-1">
+                        <p class="text-xs font-bold text-stone-900">
+                            Arahkan Kamera HP ke QR Code
+                        </p>
+                        <p class="text-[10px] text-stone-500">
+                            Dapatkan bingkai twibbon pernikahan eksklusif
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Theme 3: Romantic Rose Gold --}}
+                <div x-show="standeeTheme === 'rose-gold'" id="printable-standee-rose" class="p-6 rounded-2xl bg-gradient-to-b from-stone-900 via-rose-950 to-stone-950 text-white border border-rose-800 shadow-xl space-y-3" style="display: none;">
+                    <span class="text-xs uppercase tracking-[0.3em] text-rose-300 font-mono font-bold block">
+                        ✨ Wedding Moments ✨
+                    </span>
+                    <h2 class="text-xl font-serif text-rose-100 font-semibold" style="font-family: 'Cormorant Garamond', serif;">
+                        {{ $couple->bride_nickname ?? $couple->bride_name }} &amp; {{ $couple->groom_nickname ?? $couple->groom_name }}
+                    </h2>
+                    
+                    <div class="w-44 h-44 bg-white rounded-2xl p-2.5 mx-auto shadow-md flex items-center justify-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ urlencode($studioUrl) }}&margin=4"
+                             alt="QR Code Photobooth"
+                             class="w-full h-full object-contain">
+                    </div>
+
+                    <div class="space-y-0.5 pt-1">
+                        <p class="text-xs font-semibold text-rose-300">
+                            Foto Bersama &amp; Simpan Kenangan
+                        </p>
+                        <p class="text-[10px] text-rose-200/70">
+                            Kirim ucapan manis ke pengantin
+                        </p>
+                    </div>
+                </div>
+
             </div>
 
             {{-- Modal Action Buttons (hidden during print) --}}
-            <div class="pt-2 grid grid-cols-2 gap-2 no-print">
+            <div class="pt-1 grid grid-cols-2 gap-2 no-print">
                 <button type="button"
                         onclick="downloadStandeePng()"
                         class="py-2.5 px-3 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
                     <span>📥</span>
-                    <span>Unduh PNG</span>
+                    <span>Unduh PNG (300 DPI)</span>
                 </button>
 
                 <button type="button"
                         onclick="window.print()"
                         class="py-2.5 px-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
                     <span>🖨️</span>
-                    <span>Cetak</span>
+                    <span>Cetak Standee</span>
                 </button>
             </div>
         </div>
     </div>
 
-    {{-- PRINT STYLES & STAND-ALONE CANVAS DOWNLOAD SCRIPT --}}
+    {{-- MODAL 4: Zoom Photo Preview Lightbox --}}
+    <div x-show="previewPhotoModalOpen"
+         x-cloak
+         @keydown.escape.window="previewPhotoModalOpen = false"
+         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/90 backdrop-blur-md"
+         style="display: none;">
+        
+        <div x-show="previewPhotoModalOpen"
+             @click.stop
+             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden text-left p-6 space-y-4">
+            
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-stone-900" x-text="selectedPhoto?.guest_name"></h3>
+                    <p class="text-[11px] text-stone-500" x-text="selectedPhoto ? new Date(selectedPhoto.created_at).toLocaleString('id-ID') : ''"></p>
+                </div>
+                <button @click="previewPhotoModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1 text-base">✕</button>
+            </div>
+
+            <template x-if="selectedPhoto">
+                <div class="space-y-3">
+                    <div class="w-full max-h-[60vh] bg-stone-950 rounded-2xl overflow-hidden border border-stone-200 flex items-center justify-center">
+                        <img :src="selectedPhoto.photo_url || (selectedPhoto.photo_path ? '/storage/' + selectedPhoto.photo_path : '')" class="w-full h-full object-contain">
+                    </div>
+
+                    <template x-if="selectedPhoto.caption">
+                        <p class="text-xs text-stone-700 italic bg-stone-50 p-3 rounded-xl border border-stone-200" x-text="'“' + selectedPhoto.caption + '”'"></p>
+                    </template>
+
+                    <div class="flex justify-end pt-1">
+                        <a :href="selectedPhoto.photo_url || (selectedPhoto.photo_path ? '/storage/' + selectedPhoto.photo_path : '')"
+                           download
+                           class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5">
+                            <span>📥 Unduh Foto Asli</span>
+                        </a>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    {{-- PRINT STYLES & MULTI-THEME STAND-ALONE CANVAS DOWNLOAD SCRIPT --}}
     <style>
         @media print {
             body * {
@@ -457,7 +826,7 @@
                 left: 50% !important;
                 top: 50% !important;
                 transform: translate(-50%, -50%) !important;
-                width: 360px !important;
+                width: 380px !important;
                 max-width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -476,117 +845,191 @@
         async function downloadStandeePng() {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = 800;
-            canvas.height = 1050;
+            canvas.width = 900;
+            canvas.height = 1200;
 
-            // 1. Dark Luxury Gradient Background
-            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            grad.addColorStop(0, '#1c1917');
-            grad.addColorStop(1, '#0c0a09');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const theme = Alpine.$data(document.querySelector('[x-data]')).standeeTheme || 'luxury-gold';
 
-            // 2. Gold Border
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 14;
-            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+            if (theme === 'minimal-white') {
+                // 1. Clean White Background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(34, 34, canvas.width - 68, canvas.height - 68);
+                // Border
+                ctx.strokeStyle = '#1c1917';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
 
-            // 3. Header Texts
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 22px monospace';
-            ctx.fillText('VIRTUAL PHOTO BOOTH', 400, 110);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#78716c';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText('• PHOTOBOOTH DIGITAL •', 450, 115);
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 44px serif';
-            ctx.fillText('{{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', 400, 175);
+                ctx.fillStyle = '#0c0a09';
+                ctx.font = 'bold 48px serif';
+                ctx.fillText('{{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', 450, 185);
 
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(300, 210);
-            ctx.lineTo(500, 210);
-            ctx.stroke();
+                ctx.strokeStyle = '#0c0a09';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(350, 220); ctx.lineTo(550, 220); ctx.stroke();
 
-            // 4. White Card for QR Code
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.roundRect(175, 260, 450, 450, 28);
-            ctx.fill();
+                // QR Container
+                ctx.fillStyle = '#f5f5f4';
+                ctx.beginPath();
+                ctx.roundRect(200, 275, 500, 500, 32);
+                ctx.fill();
 
-            const qrImg = new Image();
-            qrImg.crossOrigin = 'anonymous';
-            await new Promise((resolve) => {
-                qrImg.onload = () => {
-                    ctx.drawImage(qrImg, 200, 285, 400, 400);
-                    resolve();
-                };
-                qrImg.onerror = () => resolve();
-                qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data={{ urlencode($studioUrl) }}&margin=4';
-            });
+                ctx.strokeStyle = '#e7e5e4';
+                ctx.lineWidth = 3;
+                ctx.stroke();
 
-            // 5. Instructions
-            ctx.fillStyle = '#fde68a';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.fillText('Scan untuk Berfoto & Twibbon Spesial!', 400, 780);
+                const qrImg = new Image();
+                qrImg.crossOrigin = 'anonymous';
+                await new Promise((resolve) => {
+                    qrImg.onload = () => {
+                        ctx.drawImage(qrImg, 225, 300, 450, 450);
+                        resolve();
+                    };
+                    qrImg.onerror = () => resolve();
+                    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=450x450&data={{ urlencode($studioUrl) }}&margin=4';
+                });
 
-            ctx.fillStyle = '#a8a29e';
-            ctx.font = '19px sans-serif';
-            ctx.fillText('Buka kamera smartphone, scan QR Code di atas,', 400, 830);
-            ctx.fillText('dan bagikan foto kenangan Anda!', 400, 865);
+                ctx.fillStyle = '#0c0a09';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillText('Arahkan Kamera HP ke QR Code', 450, 855);
 
-            ctx.fillStyle = '#78716c';
-            ctx.font = '15px monospace';
-            ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 400, 970);
+                ctx.fillStyle = '#78716c';
+                ctx.font = '20px sans-serif';
+                ctx.fillText('Ambil foto selfie & dapatkan twibbon spesial pernikahan!', 450, 905);
+
+                ctx.fillStyle = '#a8a29e';
+                ctx.font = '16px monospace';
+                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+
+            } else if (theme === 'rose-gold') {
+                // 1. Romantic Rose Gradient
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#1c1917');
+                grad.addColorStop(0.5, '#4c0519');
+                grad.addColorStop(1, '#0c0a09');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = '#fda4af';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText('✨ WEDDING MOMENTS ✨', 450, 115);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 48px serif';
+                ctx.fillText('{{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', 450, 185);
+
+                // White Card for QR Code
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(200, 275, 500, 500, 32);
+                ctx.fill();
+
+                const qrImg = new Image();
+                qrImg.crossOrigin = 'anonymous';
+                await new Promise((resolve) => {
+                    qrImg.onload = () => {
+                        ctx.drawImage(qrImg, 225, 300, 450, 450);
+                        resolve();
+                    };
+                    qrImg.onerror = () => resolve();
+                    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=450x450&data={{ urlencode($studioUrl) }}&margin=4';
+                });
+
+                ctx.fillStyle = '#fecdd3';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillText('Foto Bersama & Simpan Kenangan', 450, 855);
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '20px sans-serif';
+                ctx.fillText('Scan QR Code & bagikan foto ke pengantin!', 450, 905);
+
+                ctx.fillStyle = '#9f1239';
+                ctx.font = '16px monospace';
+                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+
+            } else {
+                // Default: Dark Luxury Gold
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#1c1917');
+                grad.addColorStop(1, '#0c0a09');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText('VIRTUAL PHOTO BOOTH', 450, 115);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 48px serif';
+                ctx.fillText('{{ addslashes($couple->bride_nickname ?? $couple->bride_name) }} & {{ addslashes($couple->groom_nickname ?? $couple->groom_name) }}', 450, 185);
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(330, 220); ctx.lineTo(570, 220); ctx.stroke();
+
+                // White Card for QR Code
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(200, 275, 500, 500, 32);
+                ctx.fill();
+
+                const qrImg = new Image();
+                qrImg.crossOrigin = 'anonymous';
+                await new Promise((resolve) => {
+                    qrImg.onload = () => {
+                        ctx.drawImage(qrImg, 225, 300, 450, 450);
+                        resolve();
+                    };
+                    qrImg.onerror = () => resolve();
+                    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=450x450&data={{ urlencode($studioUrl) }}&margin=4';
+                });
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 26px sans-serif';
+                ctx.fillText('Scan untuk Berfoto & Twibbon Spesial!', 450, 855);
+
+                ctx.fillStyle = '#a8a29e';
+                ctx.font = '20px sans-serif';
+                ctx.fillText('Buka kamera smartphone, scan QR Code di atas,', 450, 900);
+                ctx.fillText('dan bagikan foto kenangan Anda!', 450, 935);
+
+                ctx.fillStyle = '#78716c';
+                ctx.font = '16px monospace';
+                ctx.fillText('{{ config("app.name", "NikahYuk") }} • Digital Wedding Photobooth', 450, 1080);
+            }
 
             canvas.toBlob((blob) => {
                 if (!blob) return;
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.download = 'Standee-Photobooth-{{ $couple->slug }}.png';
+                a.download = `Standee-Photobooth-${theme}-{{ $couple->slug }}.png`;
                 a.href = url;
                 a.click();
                 URL.revokeObjectURL(url);
             }, 'image/png');
         }
     </script>
-
-    {{-- MODAL 3: Zoom Photo Preview --}}
-    <div x-show="previewPhotoModalOpen"
-         x-cloak
-         @keydown.escape.window="previewPhotoModalOpen = false"
-         class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-stone-950/90 backdrop-blur-md"
-         style="display: none;">
-        
-        <div x-show="previewPhotoModalOpen"
-             @click.stop
-             class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden text-left p-6 space-y-4">
-            
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-bold text-stone-900" x-text="selectedPhoto?.guest_name"></h3>
-                    <p class="text-[11px] text-stone-500" x-text="selectedPhoto ? new Date(selectedPhoto.created_at).toLocaleString('id-ID') : ''"></p>
-                </div>
-                <button @click="previewPhotoModalOpen = false" type="button" class="text-stone-400 hover:text-stone-700 p-1">✕</button>
-            </div>
-
-            <template x-if="selectedPhoto">
-                <div class="space-y-3">
-                    <div class="w-full aspect-square bg-stone-100 rounded-2xl overflow-hidden border border-stone-200">
-                        <img :src="selectedPhoto.photo_url || (selectedPhoto.photo_path ? '/storage/' + selectedPhoto.photo_path : '')" class="w-full h-full object-contain">
-                    </div>
-
-                    <template x-if="selectedPhoto.caption">
-                        <p class="text-xs text-stone-700 italic bg-stone-50 p-3 rounded-xl border border-stone-200" x-text="'“' + selectedPhoto.caption + '”'"></p>
-                    </template>
-                </div>
-            </template>
-        </div>
-    </div>
 
 </div>
 

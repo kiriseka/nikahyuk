@@ -100,6 +100,21 @@ class PhotoboothController extends Controller
     }
 
     /**
+     * Toggle active status of a custom twibbon frame.
+     */
+    public function toggleFrame(Couple $couple, PhotoboothFrame $frame): RedirectResponse
+    {
+        abort_unless($frame->couple_id === $couple->id, 403);
+
+        $frame->update(['is_active' => ! $frame->is_active]);
+
+        $statusText = $frame->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->route('couple.photobooth.index', $couple)
+            ->with('success', "Frame twibbon '{$frame->name}' berhasil {$statusText}.");
+    }
+
+    /**
      * Toggle approval moderation status of a guest photobooth photo.
      */
     public function toggleApproval(Couple $couple, PhotoboothPhoto $photo): RedirectResponse

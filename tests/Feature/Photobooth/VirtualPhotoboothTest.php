@@ -284,4 +284,98 @@ class VirtualPhotoboothTest extends TestCase
         $this->assertEquals(5, $tier->max_photobooth_frames);
         $this->assertEquals(200, $tier->max_photobooth_photos);
     }
+
+    public function test_couple_can_toggle_frame_active_status(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'silver',
+            'is_active' => true,
+        ]);
+
+        $frame = PhotoboothFrame::factory()->create([
+            'couple_id' => $couple->id,
+            'name' => 'Rustic Floral',
+            'aspect_ratio' => '4:5',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($user)->patch(route('couple.photobooth.frames.toggle', [$couple, $frame]));
+        $response->assertRedirect(route('couple.photobooth.index', $couple));
+        $response->assertSessionHas('success');
+
+        $frame->refresh();
+        $this->assertFalse($frame->is_active);
+
+        // Toggle back to active
+        $response2 = $this->actingAs($user)->patch(route('couple.photobooth.frames.toggle', [$couple, $frame]));
+        $response2->assertRedirect(route('couple.photobooth.index', $couple));
+        $frame->refresh();
+        $this->assertTrue($frame->is_active);
+    }
+
+    public function test_couple_can_upload_frames_with_various_aspect_ratios(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'gold',
+            'is_active' => true,
+        ]);
+
+        // Upload 4:5
+        $file45 = UploadedFile::fake()->image('story_4_5.png', 1080, 1350);
+        $res45 = $this->actingAs($user)->post(route('couple.photobooth.frames.store', $couple), [
+            'name' => 'Instagram Portrait 4:5',
+            'aspect_ratio' => '4:5',
+            'frame' => $file45,
+        ]);
+        $res45->assertRedirect(route('couple.photobooth.index', $couple));
+        $this->assertDatabaseHas('photobooth_frames', [
+            'couple_id' => $couple->id,
+            'name' => 'Instagram Portrait 4:5',
+            'aspect_ratio' => '4:5',
+        ]);
+
+        // Upload 9:16
+        $file916 = UploadedFile::fake()->image('story_9_16.png', 1080, 1920);
+        $res916 = $this->actingAs($user)->post(route('couple.photobooth.frames.store', $couple), [
+            'name' => 'Story Fullscreen 9:16',
+            'aspect_ratio' => '9:16',
+            'frame' => $file916,
+        ]);
+        $res916->assertRedirect(route('couple.photobooth.index', $couple));
+        $this->assertDatabaseHas('photobooth_frames', [
+            'couple_id' => $couple->id,
+            'name' => 'Story Fullscreen 9:16',
+            'aspect_ratio' => '9:16',
+        ]);
+    }
+
+    public function test_guest_studio_renders_frames_and_presets(): void
+    {
+        $couple = Couple::factory()->create([
+            'plan' => 'silver',
+            'is_active' => true,
+        ]);
+
+        PhotoboothFrame::factory()->create([
+            'couple_id' => $couple->id,
+            'name' => 'Boho Chic Frame',
+            'aspect_ratio' => '9:16',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('photobooth.studio', $couple));
+        $response->assertOk();
+        $response->assertSee('Boho Chic Frame');
+        $response->assertSee('9:16');
+        $response->assertSee('Gold Luxury');
+        $response->assertSee('Modern Minimal');
+    }
 }
