@@ -23,6 +23,8 @@ use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\SeatingTableController;
 use App\Http\Controllers\Couple\ThemeController;
 use App\Http\Controllers\Couple\UpgradeController;
+use App\Http\Controllers\Couple\VideoController;
+use App\Http\Controllers\Couple\VisualBuilderController;
 use App\Http\Controllers\Couple\WeddingArchiveController;
 use App\Http\Controllers\Couple\WhatsappBlasterController;
 use App\Http\Controllers\Couple\WhatsappTemplateController;
@@ -169,6 +171,16 @@ Route::prefix('{couple:slug}')
         Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');
         Route::put('theme', [ThemeController::class, 'update'])->name('theme.update');
 
+        // Visual Builder (Live WYSIWYG In-Place Editor)
+        Route::get('builder', [VisualBuilderController::class, 'index'])->name('builder.index');
+        Route::get('builder/preview', [VisualBuilderController::class, 'preview'])->name('builder.preview');
+        Route::post('builder/update-field', [VisualBuilderController::class, 'updateField'])->name('builder.update-field');
+        Route::post('builder/upload-photo', [VisualBuilderController::class, 'uploadPhoto'])->name('builder.upload-photo');
+        Route::post('builder/remove-photo', [VisualBuilderController::class, 'removePhoto'])->name('builder.remove-photo');
+        Route::post('builder/toggle-section', [VisualBuilderController::class, 'toggleSection'])->name('builder.toggle-section');
+        Route::post('builder/update-theme', [VisualBuilderController::class, 'updateTheme'])->name('builder.update-theme');
+        Route::post('builder/reorder-sections', [VisualBuilderController::class, 'reorderSections'])->name('builder.reorder-sections');
+
         // Events (ceremony / reception schedule)
         Route::resource('events', EventController::class)
             ->except(['show']);
@@ -177,6 +189,13 @@ Route::prefix('{couple:slug}')
         Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::delete('gallery/{galleryPhoto}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+        // Video Embed (YouTube / Vimeo links)
+        Route::get('videos', [VideoController::class, 'index'])->name('videos.index');
+        Route::post('videos', [VideoController::class, 'store'])->name('videos.store');
+        Route::put('videos/{video}', [VideoController::class, 'update'])->name('videos.update');
+        Route::delete('videos/{video}', [VideoController::class, 'destroy'])->name('videos.destroy');
+        Route::post('videos/reorder', [VideoController::class, 'reorder'])->name('videos.reorder');
 
         // Gift / bank accounts
         Route::resource('gift-accounts', GiftAccountController::class)

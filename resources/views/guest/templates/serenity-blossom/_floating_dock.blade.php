@@ -43,6 +43,14 @@
         </a>
         @endif
 
+        {{-- Video --}}
+        @if($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())
+        <a href="#video" class="p-2 sm:px-3 rounded-full text-[#537a99] hover:text-[#d87a88] hover:bg-pink-50 transition-all flex flex-col items-center gap-0.5 text-[10px] font-semibold">
+            <span>🎬</span>
+            <span class="hidden sm:inline">Video</span>
+        </a>
+        @endif
+
         {{-- Gift --}}
         @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
         <a href="#gift" class="p-2 sm:px-3 rounded-full text-[#537a99] hover:text-[#d87a88] hover:bg-pink-50 transition-all flex flex-col items-center gap-0.5 text-[10px] font-semibold">

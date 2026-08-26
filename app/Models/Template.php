@@ -63,6 +63,11 @@ class Template extends Model
         };
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
     public function couples(): HasMany
     {
         return $this->hasMany(Couple::class);

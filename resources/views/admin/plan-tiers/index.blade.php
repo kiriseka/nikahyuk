@@ -147,6 +147,11 @@
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
                             </div>
                             <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. Video</label>
+                                <input type="number" name="max_videos" value="{{ old('max_videos', $tier->max_videos) }}" placeholder="∞ Unlimited"
+                                       class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
+                            </div>
+                            <div>
                                 <label class="block text-[11px] font-semibold text-stone-600 mb-1">Maks. WA Blast/Sesi</label>
                                 <input type="number" name="max_whatsapp_blast_batch" value="{{ old('max_whatsapp_blast_batch', $tier->max_whatsapp_blast_batch) }}" placeholder="∞ Unlimited"
                                        class="w-full text-xs bg-white border border-stone-300 rounded-lg px-2.5 py-2 focus:border-amber-500 focus:outline-none">
@@ -223,6 +228,18 @@
                                 <input type="checkbox" name="can_bulk_download_album" value="1" {{ $tier->can_bulk_download_album ? 'checked' : '' }}
                                        class="rounded text-amber-600 focus:ring-amber-500">
                                 <span class="font-medium text-stone-700">📦 Unduh Massal Album (.ZIP)</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_video" value="1" {{ $tier->can_video ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">🎬 Video Pernikahan (YouTube / Vimeo)</span>
+                            </label>
+
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">
+                                <input type="checkbox" name="can_visual_builder" value="1" {{ $tier->can_visual_builder ? 'checked' : '' }}
+                                       class="rounded text-amber-600 focus:ring-amber-500">
+                                <span class="font-medium text-stone-700">🎨 Visual Builder (Live In-Place Editor)</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer hover:border-amber-400 transition-colors">

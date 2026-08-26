@@ -51,7 +51,16 @@
     </style>
     @stack('head')
 </head>
-<body class="antialiased">
+<body class="antialiased @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
+    @if(!empty($isBuilder))
+        @include('couple.builder._live_toolbar', [
+            'couple' => $couple,
+            'availableSections' => $availableSections ?? \App\Models\Couple::defaultSections(),
+            'currentSections' => $currentSections ?? $couple->sections_config ?? \App\Models\Couple::defaultSections(),
+            'musicTracks' => $musicTracks ?? collect(),
+            'templates' => $templates ?? collect(),
+        ])
+    @endif
     @yield('content')
     @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
     @include('guest.components.watermark', ['couple' => $couple])

@@ -9,19 +9,19 @@
         {{-- Section Subtitle --}}
         <div data-aos="fade-down" data-aos-duration="1000">
             <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-pink-100/80 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#537a99] shadow-2xs mb-4">
-                🌸 {{ $couple->greeting_badge_text }} 🌸
+                🌸 <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span> 🌸
             </span>
         </div>
 
         {{-- Couple Names Title --}}
         <h1 data-aos="zoom-in" data-aos-duration="1200" class="font-script text-5xl sm:text-7xl text-[#223547] mb-6 leading-tight">
-            {{ $couple->bride_nickname ?? $couple->bride_name }}
+            <span data-builder-field="bride_nickname">{{ $couple->bride_nickname ?? $couple->bride_name }}</span>
             <span class="block sm:inline text-[#d87a88] text-4xl sm:text-5xl font-light sm:mx-2">&amp;</span>
-            {{ $couple->groom_nickname ?? $couple->groom_name }}
+            <span data-builder-field="groom_nickname">{{ $couple->groom_nickname ?? $couple->groom_name }}</span>
         </h1>
 
         {{-- Couple Main Portrait Photo with Floral Oval Frame --}}
-        <div data-aos="zoom-in-up" data-aos-duration="1300" class="relative my-4">
+        <div data-aos="zoom-in-up" data-aos-duration="1300" class="relative my-4" data-builder-photo="couple_photo">
             <div class="w-64 h-80 sm:w-72 sm:h-96 rounded-[48px] p-2 bg-gradient-to-b from-[#d87a88]/40 via-white to-[#537a99]/40 shadow-2xl shadow-pink-900/10 relative overflow-hidden group">
                 <div class="w-full h-full rounded-[40px] overflow-hidden bg-[#fdf2f5] relative">
                     @if($couple->couple_photo_url)
@@ -58,7 +58,7 @@
             </p>
             @if($couple->venue_name)
             <p class="text-xs text-[#537a99] font-medium mt-1">
-                📍 {{ $couple->venue_name }}
+                📍 <span data-builder-field="venue_name">{{ $couple->venue_name }}</span>
             </p>
             @endif
         </div>

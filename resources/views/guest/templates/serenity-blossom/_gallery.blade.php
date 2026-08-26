@@ -1,5 +1,5 @@
 {{-- ─── GALLERY SECTION ──────────────────────────────────────── --}}
-<section id="gallery" class="relative py-20 px-6 overflow-hidden"
+<section id="gallery" data-builder-section="gallery" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('gallery')) builder-section-hidden @endif"
          x-data="{
              lightboxOpen: false,
              currentIndex: 0,
@@ -27,10 +27,10 @@
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
-                Dokumentasi
+            <p data-builder-section="gallery" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('gallery', 'Dokumentasi') }}
             </p>
-            <h2 class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
+            <h2 data-builder-section="gallery" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547] mb-8">
                 {{ $couple->getSectionTitle('gallery', 'Galeri Foto') }}
             </h2>
         </div>

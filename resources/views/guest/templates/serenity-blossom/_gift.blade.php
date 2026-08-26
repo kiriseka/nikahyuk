@@ -1,5 +1,5 @@
 {{-- ─── GIFT / DIGITAL ANGPAO SECTION ───────────────────────── --}}
-<section id="gift" class="relative py-20 px-6 overflow-hidden"
+<section id="gift" data-builder-section="gift" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('gift')) builder-section-hidden @endif"
          x-data="{
              copiedKey: null,
              copyToClipboard(text, key) {
@@ -14,14 +14,14 @@
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
-                Tanda Kasih
+            <p data-builder-section="gift" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#d87a88] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('gift', 'Tanda Kasih') }}
             </p>
-            <h2 class="font-script text-4xl sm:text-5xl text-[#223547] mb-4">
+            <h2 data-builder-section="gift" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547] mb-4">
                 {{ $couple->getSectionTitle('gift', 'Hadiah & Tanda Kasih') }}
             </h2>
-            <p class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
-                Doa restu Anda merupakan karunia terindah bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui pilihan berikut:
+            <p data-builder-section="gift" data-builder-part="content" class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
+                {{ $couple->getSectionContent('gift', 'Doa restu Anda merupakan karunia terindah bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui pilihan berikut:') }}
             </p>
         </div>
 

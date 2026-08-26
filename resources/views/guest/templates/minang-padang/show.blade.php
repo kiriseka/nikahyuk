@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -324,7 +324,10 @@
         @endif
 
         {{-- 10. Gift & Tanda Kasih Section --}}
-        @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+        {{-- VIDEO --}}
+@include('guest.templates.common._video', ['couple' => $couple])
+
+@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
             @include('guest.templates.minang-padang._gift', ['couple' => $couple])
         @endif
 

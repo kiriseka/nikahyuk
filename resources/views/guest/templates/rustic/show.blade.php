@@ -1,4 +1,4 @@
-@extends('guest.layouts.invitation')
+﻿@extends('guest.layouts.invitation')
 
 @push('head')
 <style>
@@ -316,6 +316,9 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 </section>
 @endif
+
+{{-- VIDEO --}}
+@include('guest.templates.common._video', ['couple' => $couple])
 
 @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 <section class="py-20 px-6" style="background-color: #f0e9dc;">

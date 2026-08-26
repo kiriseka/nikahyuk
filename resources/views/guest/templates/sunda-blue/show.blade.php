@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -712,7 +712,10 @@
             @endif
 
             {{-- 9. Digital Gifts / Angpao --}}
-            @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
+            {{-- VIDEO --}}
+@include('guest.templates.common._video', ['couple' => $couple])
+
+@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
             @include('guest.templates.sunda-blue._gift', ['couple' => $couple])
             @endif
 

@@ -130,6 +130,11 @@ class Couple extends Model
         return $this->hasMany(LoveStory::class)->orderBy('order')->orderBy('id');
     }
 
+    public function coupleVideos(): HasMany
+    {
+        return $this->hasMany(CoupleVideo::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function photoboothFrames(): HasMany
     {
         return $this->hasMany(PhotoboothFrame::class)->orderBy('order')->orderBy('id');
@@ -163,22 +168,136 @@ class Couple extends Model
     /**
      * Default modular section configuration.
      *
-     * @return array<string, array{allowed: bool, enabled: bool, title: string}>
+     * @return array<string, array{allowed: bool, enabled: bool, title: string, subtitle: string, content: string}>
      */
     public static function defaultSections(): array
     {
         return [
-            'quote' => ['allowed' => true, 'enabled' => true, 'title' => 'Ayat & Kutipan Suci'],
-            'story' => ['allowed' => true, 'enabled' => true, 'title' => 'Cerita Cinta'],
-            'countdown' => ['allowed' => true, 'enabled' => true, 'title' => 'Hitung Mundur'],
-            'events' => ['allowed' => true, 'enabled' => true, 'title' => 'Rangkaian Acara'],
-            'location' => ['allowed' => true, 'enabled' => true, 'title' => 'Peta & Lokasi'],
-            'gallery' => ['allowed' => true, 'enabled' => true, 'title' => 'Galeri Foto'],
-            'gift' => ['allowed' => true, 'enabled' => true, 'title' => 'Tanda Kasih / Hadiah Digital'],
-            'rsvp' => ['allowed' => true, 'enabled' => true, 'title' => 'Konfirmasi Kehadiran (RSVP)'],
-            'guestbook' => ['allowed' => true, 'enabled' => true, 'title' => 'Buku Tamu & Doa Restu'],
-            'music' => ['allowed' => true, 'enabled' => true, 'title' => 'Musik Latar'],
+            'profile' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Mempelai yang Berbahagia',
+                'subtitle' => 'Pasangan Mempelai',
+                'content' => 'Maha Suci Allah yang telah menciptakan makhluk-Nya berpasang-pasangan. Dengan memohon rahmat dan ridho-Nya, kami mengumumkan pernikahan kami:',
+            ],
+            'quote' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Ayat & Kutipan Suci',
+                'subtitle' => 'Untaian Doa & Firman',
+                'content' => '',
+            ],
+            'story' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Cerita Cinta',
+                'subtitle' => 'Kisah Perjalanan Kami',
+                'content' => '',
+            ],
+            'countdown' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Hitung Mundur',
+                'subtitle' => 'Menuju Hari Bahagia',
+                'content' => '',
+            ],
+            'events' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Rangkaian Acara',
+                'subtitle' => 'Jadwal & Agenda',
+                'content' => '',
+            ],
+            'location' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Peta & Lokasi',
+                'subtitle' => 'Petunjuk Arah Gedung',
+                'content' => '',
+            ],
+            'gallery' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Galeri Foto',
+                'subtitle' => 'Momen Bahagia Kami',
+                'content' => '',
+            ],
+            'video' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Video Pernikahan',
+                'subtitle' => 'Koleksi Video Spesial',
+                'content' => '',
+            ],
+            'gift' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Tanda Kasih',
+                'subtitle' => 'Amplop Digital & Kado',
+                'content' => '',
+            ],
+            'rsvp' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Konfirmasi Kehadiran',
+                'subtitle' => 'Mohon Konfirmasi Kehadiran',
+                'content' => '',
+            ],
+            'guestbook' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Buku Tamu',
+                'subtitle' => 'Untaian Doa & Ucapan Restu',
+                'content' => '',
+            ],
+            'footer' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Kami Yang Berbahagia,',
+                'subtitle' => 'Ungkapan Terima Kasih',
+                'content' => 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kami.',
+            ],
+            'music' => [
+                'allowed' => true,
+                'enabled' => true,
+                'title' => 'Musik Latar',
+                'subtitle' => 'Lagu Pengiring',
+                'content' => '',
+            ],
         ];
+    }
+
+    /**
+     * Get the ordered list of section keys for template rendering.
+     *
+     * @return array<int, string>
+     */
+    public function getOrderedSections(): array
+    {
+        $defaultOrder = [
+            'quote',
+            'profile',
+            'countdown',
+            'events',
+            'location',
+            'story',
+            'gallery',
+            'video',
+            'gift',
+            'rsvp',
+            'guestbook',
+            'footer',
+        ];
+
+        $config = $this->sections_config;
+        if (! empty($config['_order']) && is_array($config['_order'])) {
+            $savedOrder = array_values(array_intersect($config['_order'], $defaultOrder));
+            $missing = array_diff($defaultOrder, $savedOrder);
+
+            return array_values(array_merge($savedOrder, $missing));
+        }
+
+        return $defaultOrder;
     }
 
     /**
@@ -210,7 +329,27 @@ class Couple extends Model
     {
         $config = $this->sections_config ?? self::defaultSections();
 
-        return $config[$sectionKey]['title'] ?? $default;
+        return ! empty($config[$sectionKey]['title']) ? $config[$sectionKey]['title'] : $default;
+    }
+
+    /**
+     * Get the customized section subtitle or default.
+     */
+    public function getSectionSubtitle(string $sectionKey, string $default = ''): string
+    {
+        $config = $this->sections_config ?? self::defaultSections();
+
+        return ! empty($config[$sectionKey]['subtitle']) ? $config[$sectionKey]['subtitle'] : $default;
+    }
+
+    /**
+     * Get the customized section content/description or default.
+     */
+    public function getSectionContent(string $sectionKey, string $default = ''): string
+    {
+        $config = $this->sections_config ?? self::defaultSections();
+
+        return ! empty($config[$sectionKey]['content']) ? $config[$sectionKey]['content'] : $default;
     }
 
     /**
@@ -658,6 +797,30 @@ class Couple extends Model
         return $this->galleryPhotos()->count() < $limit;
     }
 
+    public function canUploadVideo(): bool
+    {
+        return (bool) $this->tierSetting()->can_video;
+    }
+
+    public function getVideoLimitAttribute(): ?int
+    {
+        return $this->tierSetting()->max_videos;
+    }
+
+    public function canAddVideo(): bool
+    {
+        if (! $this->canUploadVideo()) {
+            return false;
+        }
+
+        $limit = $this->video_limit;
+        if ($limit === null) {
+            return true;
+        }
+
+        return $this->coupleVideos()->count() < $limit;
+    }
+
     public function canAddEvent(): bool
     {
         $limit = $this->events_limit;
@@ -950,6 +1113,11 @@ class Couple extends Model
     public function getBulkDownloadPhotosLimitAttribute(): ?int
     {
         return $this->tierSetting()->max_bulk_download_photos;
+    }
+
+    public function canUseVisualBuilder(): bool
+    {
+        return (bool) ($this->tierSetting()->can_visual_builder ?? true);
     }
 
     /**

@@ -36,6 +36,9 @@
 @include('guest.templates.elegant._gallery', ['photos' => $couple->galleryPhotos])
 @endif
 
+{{-- ─── VIDEO ──────────────────────────────────────────────── --}}
+@include('guest.templates.common._video', ['couple' => $couple])
+
 {{-- ─── GIFT / ANGPAO ──────────────────────────────────────── --}}
 @if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
 @include('guest.templates.elegant._gift', ['accounts' => $couple->giftAccounts])

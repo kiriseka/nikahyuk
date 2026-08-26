@@ -265,8 +265,14 @@
                     </p>
 
                     <div class="grid grid-cols-2 gap-2 pt-1">
+                        <a href="{{ route('couple.builder.index', $couple) }}" class="col-span-2 p-2.5 rounded-xl border border-amber-500/50 bg-amber-50/40 hover:bg-amber-100/50 transition-all text-xs font-bold text-stone-900 flex items-center justify-between shadow-2xs">
+                            <span class="flex items-center gap-2">
+                                <span>🎨</span> <span>Visual Builder (Live Editor)</span>
+                            </span>
+                            <span class="text-[10px] text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full font-semibold">Instan &rarr;</span>
+                        </a>
                         <a href="{{ route('couple.theme.edit', $couple) }}" class="p-2.5 rounded-xl border border-stone-200/70 hover:border-amber-400 hover:bg-amber-50/30 transition-all text-xs font-medium text-stone-700 flex items-center gap-2">
-                            <span>🎨</span> <span>Tema &amp; Desain</span>
+                            <span>🎭</span> <span>Tema &amp; Desain</span>
                         </a>
                         <a href="{{ route('couple.invitation-settings.edit', $couple) }}" class="p-2.5 rounded-xl border border-stone-200/70 hover:border-amber-400 hover:bg-amber-50/30 transition-all text-xs font-medium text-stone-700 flex items-center gap-2">
                             <span>📝</span> <span>Konten &amp; Profil</span>

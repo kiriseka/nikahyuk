@@ -14,6 +14,11 @@
     </div>
 
     <div class="flex items-center gap-2">
+        <a href="{{ route('couple.builder.index', $couple) }}"
+           class="px-4 py-2.5 bg-amber-500 text-stone-950 rounded-xl text-xs font-bold hover:bg-amber-400 transition-colors flex items-center gap-1.5 shadow-xs">
+            <span>🎨 Visual Builder (Live)</span>
+        </a>
+
         <a href="{{ route('invite.show', $couple) }}" target="_blank"
            class="px-4 py-2.5 bg-white border border-stone-200 text-stone-700 rounded-xl text-xs font-semibold hover:bg-stone-50 transition-colors flex items-center gap-1.5 shadow-xs">
             <span>Lihat Hasil Undangan</span>
@@ -22,6 +27,24 @@
             </svg>
         </a>
     </div>
+</div>
+
+{{-- Visual Builder Promo Banner --}}
+<div class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center text-lg shrink-0">
+            🎨
+        </div>
+        <div>
+            <h4 class="text-xs font-bold text-stone-900">Ingin mengedit teks &amp; foto langsung sambil melihat tampilan undangan?</h4>
+            <p class="text-[11px] text-stone-500 mt-0.5">Gunakan <strong>Visual Builder (Live In-Place Editor)</strong> untuk kemudahan edit dengan pratinjau instan di HP, Tablet, dan Desktop.</p>
+        </div>
+    </div>
+    <a href="{{ route('couple.builder.index', $couple) }}"
+       class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold self-start sm:self-auto shrink-0 shadow-xs flex items-center gap-1.5 transition-colors">
+        <span>Buka Visual Builder</span>
+        <span>&rarr;</span>
+    </a>
 </div>
 
 

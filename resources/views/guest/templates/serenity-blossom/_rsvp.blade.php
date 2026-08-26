@@ -1,17 +1,17 @@
 {{-- ─── RSVP SECTION ────────────────────────────────────────── --}}
-<section id="rsvp" class="relative py-20 px-6 overflow-hidden">
+<section id="rsvp" data-builder-section="rsvp" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('rsvp')) builder-section-hidden @endif">
     <div class="max-w-xl mx-auto text-center relative z-10">
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">
-            <p class="text-xs uppercase tracking-[0.3em] text-[#537a99] font-semibold mb-2">
-                Konfirmasi
+            <p data-builder-section="rsvp" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#537a99] font-semibold mb-2">
+                {{ $couple->getSectionSubtitle('rsvp', 'Konfirmasi') }}
             </p>
-            <h2 class="font-script text-4xl sm:text-5xl text-[#223547] mb-4">
+            <h2 data-builder-section="rsvp" data-builder-part="title" class="font-script text-4xl sm:text-5xl text-[#223547] mb-4">
                 {{ $couple->getSectionTitle('rsvp', 'Konfirmasi Kehadiran') }}
             </h2>
-            <p class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
-                Mohon konfirmasikan kehadiran Bapak/Ibu/Saudara/i untuk membantu kami mempersiapkan jamuan terbaik:
+            <p data-builder-section="rsvp" data-builder-part="content" class="text-xs sm:text-sm text-[#537a99] max-w-md mx-auto mb-10 leading-relaxed">
+                {{ $couple->getSectionContent('rsvp', 'Mohon konfirmasikan kehadiran Bapak/Ibu/Saudara/i untuk membantu kami mempersiapkan jamuan terbaik:') }}
             </p>
         </div>
 
