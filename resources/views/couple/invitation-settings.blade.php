@@ -455,7 +455,7 @@
             </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <div>
                 <label class="block text-xs font-semibold text-stone-700 mb-1">Tanggal Pernikahan Utama</label>
                 <input type="date"
@@ -468,6 +468,36 @@
             </div>
 
             <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Jam Acara Mulai (Countdown)</label>
+                <input type="time"
+                       name="wedding_time"
+                       value="{{ old('wedding_time', $couple->wedding_time ?? '08:00') }}"
+                       class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                @error('wedding_time')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Zona Waktu Acara</label>
+                <select name="timezone"
+                        class="w-full text-xs bg-stone-50/50 border border-stone-200 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-stone-900 focus:outline-none">
+                    <option value="Asia/Jakarta" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Asia/Jakarta' ? 'selected' : '' }}>WIB (UTC+7) — Jakarta, Sumatera, Jawa</option>
+                    <option value="Asia/Makassar" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Asia/Makassar' ? 'selected' : '' }}>WITA (UTC+8) — Bali, Makassar, Balikpapan</option>
+                    <option value="Asia/Jayapura" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Asia/Jayapura' ? 'selected' : '' }}>WIT (UTC+9) — Maluku, Papua</option>
+                    <option value="Asia/Singapore" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Asia/Singapore' ? 'selected' : '' }}>SGT (UTC+8) — Singapore / Malaysia</option>
+                    <option value="Asia/Tokyo" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Asia/Tokyo' ? 'selected' : '' }}>JST (UTC+9) — Tokyo / Japan</option>
+                    <option value="Australia/Sydney" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Australia/Sydney' ? 'selected' : '' }}>AEST (UTC+10) — Sydney / Australia</option>
+                    <option value="Europe/London" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'Europe/London' ? 'selected' : '' }}>GMT/BST (UTC+0/+1) — London</option>
+                    <option value="America/New_York" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'America/New_York' ? 'selected' : '' }}>EST/EDT (UTC-5) — New York</option>
+                    <option value="UTC" {{ old('timezone', $couple->timezone ?? 'Asia/Jakarta') === 'UTC' ? 'selected' : '' }}>UTC</option>
+                </select>
+                @error('timezone')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="sm:col-span-2 md:col-span-3">
                 <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Tempat / Gedung</label>
                 <input type="text"
                        name="venue_name"

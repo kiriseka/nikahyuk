@@ -140,6 +140,8 @@ class VisualBuilderController extends Controller
             'cover_title',
             'greeting_badge',
             'wedding_date',
+            'wedding_time',
+            'timezone',
             'quote_arabic',
             'quote_content',
             'quote_source',

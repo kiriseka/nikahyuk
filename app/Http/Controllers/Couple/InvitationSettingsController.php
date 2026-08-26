@@ -54,6 +54,8 @@ class InvitationSettingsController extends Controller
             'cover_title' => ['nullable', 'string', 'max:100'],
             'greeting_badge' => ['nullable', 'string', 'max:100'],
             'wedding_date' => ['nullable', 'date'],
+            'wedding_time' => ['nullable', 'string', 'max:10'],
+            'timezone' => ['nullable', 'string', 'max:50'],
             'quote_arabic' => ['nullable', 'string', 'max:2000'],
             'quote_content' => ['nullable', 'string', 'max:3000'],
             'quote_source' => ['nullable', 'string', 'max:100'],
@@ -211,6 +213,8 @@ class InvitationSettingsController extends Controller
             'couple_photo' => $couplePhotoPath,
 
             'wedding_date' => $validated['wedding_date'] ?? null,
+            'wedding_time' => $validated['wedding_time'] ?? '08:00',
+            'timezone' => $validated['timezone'] ?? 'Asia/Jakarta',
             'story' => $couple->story,
             'quote_arabic' => $validated['quote_arabic'] ?? null,
             'quote_content' => $validated['quote_content'] ?? null,

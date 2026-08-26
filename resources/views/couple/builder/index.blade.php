@@ -446,11 +446,36 @@
                         </button>
 
                         <div x-show="activeSection === 'location'" x-cloak class="p-4 pt-1 space-y-3 border-t border-stone-800">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Tanggal Utama</label>
+                                    <input type="date" x-model="form.wedding_date" id="field_wedding_date"
+                                           @input.debounce.400ms="saveField('wedding_date', form.wedding_date)"
+                                           class="w-full text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-stone-300 mb-1">Jam Mulai</label>
+                                    <input type="time" x-model="form.wedding_time" id="field_wedding_time"
+                                           @input.debounce.400ms="saveField('wedding_time', form.wedding_time)"
+                                           class="w-full text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:outline-none">
+                                </div>
+                            </div>
+
                             <div>
-                                <label class="block text-[11px] font-medium text-stone-300 mb-1">Tanggal Pernikahan Utama</label>
-                                <input type="date" x-model="form.wedding_date" id="field_wedding_date"
-                                       @input.debounce.400ms="saveField('wedding_date', form.wedding_date)"
-                                       class="w-full text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:outline-none">
+                                <label class="block text-[11px] font-medium text-stone-300 mb-1">Zona Waktu Acara</label>
+                                <select x-model="form.timezone" id="field_timezone"
+                                        @change="saveField('timezone', form.timezone)"
+                                        class="w-full text-xs bg-stone-900 border border-stone-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:outline-none">
+                                    <option value="Asia/Jakarta">WIB (UTC+7) — Jakarta, Sumatera, Jawa</option>
+                                    <option value="Asia/Makassar">WITA (UTC+8) — Bali, Makassar</option>
+                                    <option value="Asia/Jayapura">WIT (UTC+9) — Maluku, Papua</option>
+                                    <option value="Asia/Singapore">SGT (UTC+8) — Singapore</option>
+                                    <option value="Asia/Tokyo">JST (UTC+9) — Tokyo</option>
+                                    <option value="Australia/Sydney">AEST (UTC+10) — Sydney</option>
+                                    <option value="Europe/London">GMT/BST (UTC+0/+1) — London</option>
+                                    <option value="America/New_York">EST/EDT (UTC-5) — New York</option>
+                                    <option value="UTC">UTC</option>
+                                </select>
                             </div>
 
                             <div>
@@ -763,6 +788,8 @@
                     greeting_badge: "{{ addslashes($couple->greeting_badge ?? '') }}",
 
                     wedding_date: "{{ $couple->wedding_date?->format('Y-m-d') ?? '' }}",
+                    wedding_time: "{{ $couple->wedding_time ?? '08:00' }}",
+                    timezone: "{{ $couple->timezone ?? 'Asia/Jakarta' }}",
                     quote_arabic: "{{ addslashes($couple->quote_arabic ?? '') }}",
                     quote_content: "{{ addslashes($couple->quote_content ?? '') }}",
                     quote_source: "{{ addslashes($couple->quote_source ?? '') }}",

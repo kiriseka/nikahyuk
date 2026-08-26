@@ -1,8 +1,3 @@
-{{-- ─── HITUNG MUNDUR / COUNTDOWN ──────────────────────────── --}}
-@php
-    $targetDate = $couple->wedding_date ? $couple->wedding_date->format('Y-m-d H:i:s') : now()->addDays(30)->format('Y-m-d H:i:s');
-@endphp
-
 <section id="countdown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#354a59] via-[#2a3c48] to-[#354a59] text-white">
     {{-- Background Megamendung Clouds for 3D Depth --}}
     <div class="absolute top-6 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
@@ -17,31 +12,7 @@
     </div>
 
     <div class="relative z-10 max-w-xl mx-auto text-center"
-         x-data="{
-             target: new Date('{{ $targetDate }}').getTime(),
-             days: '00',
-             hours: '00',
-             minutes: '00',
-             seconds: '00',
-             isFinished: false,
-             init() {
-                 this.update();
-                 setInterval(() => this.update(), 1000);
-             },
-             update() {
-                 const now = new Date().getTime();
-                 const diff = this.target - now;
-                 if (diff <= 0) {
-                     this.isFinished = true;
-                     this.days = '00'; this.hours = '00'; this.minutes = '00'; this.seconds = '00';
-                     return;
-                 }
-                 this.days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
-                 this.hours = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-                 this.minutes = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-                 this.seconds = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
-             }
-         }">
+         x-data="countdownTimer('{{ $couple->countdown_target_iso ?? ($couple->wedding_date ? $couple->wedding_date->format('Y-m-d\T08:00:00+07:00') : now()->addMonths(3)->format('Y-m-d\T08:00:00+07:00')) }}')">
 
         {{-- Siger Sunda Motif with AOS --}}
         <div class="flex justify-center mb-2" data-aos="zoom-in">

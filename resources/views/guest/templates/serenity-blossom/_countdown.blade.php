@@ -2,7 +2,7 @@
 @if(!empty($isBuilder) || ($couple->wedding_date && $couple->hasSection('countdown')))
 <section id="countdown" data-builder-section="countdown" class="relative py-20 px-6 overflow-hidden @if(!empty($isBuilder) && !$couple->hasSection('countdown')) builder-section-hidden @endif">
     <div class="max-w-xl mx-auto text-center relative z-10"
-         x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->addMonths(3)->format('Y-m-d') }}')">
+         x-data="countdownTimer('{{ $couple->countdown_target_iso ?? ($couple->wedding_date ? $couple->wedding_date->format('Y-m-d\T08:00:00+07:00') : now()->addMonths(3)->format('Y-m-d\T08:00:00+07:00')) }}')">
         
         {{-- Section Subtitle & Title --}}
         <div data-aos="fade-down" data-aos-duration="1000">

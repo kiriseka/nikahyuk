@@ -33,6 +33,8 @@ class CoupleFactory extends Factory
             'groom_parents' => 'Bpk. '.fake()->name('male').' & Ibu '.fake()->name('female'),
             'groom_instagram' => '@'.fake()->userName(),
             'wedding_date' => fake()->dateTimeBetween('+1 month', '+6 months')->format('Y-m-d'),
+            'wedding_time' => '08:00',
+            'timezone' => 'Asia/Jakarta',
             'venue_name' => fake()->company().' Hall',
             'venue_address' => fake()->address(),
             'venue_lat' => -6.2088,

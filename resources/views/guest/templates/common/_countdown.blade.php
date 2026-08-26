@@ -2,17 +2,16 @@
 <section class="py-12 px-6" style="background-color: var(--c-secondary, #f8f6f2);">
     <div class="max-w-xl mx-auto text-center"
          x-data="{
-            targetDate: new Date('{{ $couple->wedding_date->format('Y-m-d') }}T09:00:00').getTime(),
+            targetDate: new Date('{{ $couple->countdown_target_iso ?? $couple->wedding_date->format('Y-m-d\T08:00:00+07:00') }}').getTime(),
             days: '00',
             hours: '00',
             minutes: '00',
             seconds: '00',
             isPast: false,
             updateCountdown() {
-                const now = new Date().getTime();
-                const diff = this.targetDate - now;
+                const diff = this.targetDate - Date.now();
 
-                if (diff <= 0) {
+                if (isNaN(diff) || diff <= 0) {
                     this.isPast = true;
                     this.days = '00';
                     this.hours = '00';
@@ -26,10 +25,10 @@
                 const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
                 const s = Math.floor((diff % (1000 * 60)) / 1000);
 
-                this.days = d < 10 ? '0' + d : d;
-                this.hours = h < 10 ? '0' + h : h;
-                this.minutes = m < 10 ? '0' + m : m;
-                this.seconds = s < 10 ? '0' + s : s;
+                this.days = d < 10 ? '0' + d : String(d);
+                this.hours = h < 10 ? '0' + h : String(h);
+                this.minutes = m < 10 ? '0' + m : String(m);
+                this.seconds = s < 10 ? '0' + s : String(s);
             },
             init() {
                 this.updateCountdown();

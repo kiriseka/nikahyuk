@@ -1,5 +1,4 @@
-{{-- ─── JAVANESE KERATON COUNTDOWN SECTION ────────────────────────── --}}
-<section id="countdown" class="relative" data-aos="fade-up" x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->format('Y-m-d') }}')">
+<section id="countdown" class="relative" data-aos="fade-up" x-data="countdownTimer('{{ $couple->countdown_target_iso ?? ($couple->wedding_date ? $couple->wedding_date->format('Y-m-d\T08:00:00+07:00') : now()->addMonths(3)->format('Y-m-d\T08:00:00+07:00')) }}')">
     <div class="jk-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         <p class="text-xs uppercase tracking-[0.3em] text-[#e5c158] font-cinzel font-semibold mb-1">
             {{ $couple->getSectionTitle('countdown', 'Hitung Mundur') }}

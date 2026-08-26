@@ -1,5 +1,4 @@
-{{-- ─── JAPANESE ZEN COUNTDOWN SECTION ────────────────────────── --}}
-<section id="countdown" class="relative" data-aos="fade-up" x-data="countdownTimer('{{ $couple->wedding_date?->format('Y-m-d') ?? now()->format('Y-m-d') }}')">
+<section id="countdown" class="relative" data-aos="fade-up" x-data="countdownTimer('{{ $couple->countdown_target_iso ?? ($couple->wedding_date ? $couple->wedding_date->format('Y-m-d\T08:00:00+07:00') : now()->addMonths(3)->format('Y-m-d\T08:00:00+07:00')) }}')">
     <div class="jz-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         <p class="text-xs uppercase tracking-[0.3em] text-[#db7093] font-zen font-semibold mb-1">
             {{ $couple->getSectionTitle('countdown', 'Hitung Mundur') }}

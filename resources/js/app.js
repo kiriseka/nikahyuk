@@ -294,13 +294,28 @@ window.qrPassDownloader = function (cfg) {
 };
 
 // 4. Universal Countdown Timer Component
-window.countdownTimer = function (targetDate) {
+window.countdownTimer = function (target) {
+    let targetMs = 0;
+    if (typeof target === 'number') {
+        targetMs = target;
+    } else if (typeof target === 'string') {
+        const clean = target.trim();
+        if (clean.includes('T') || clean.includes('+') || clean.endsWith('Z')) {
+            targetMs = new Date(clean).getTime();
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+            targetMs = new Date(clean + 'T08:00:00+07:00').getTime();
+        } else {
+            targetMs = new Date(clean).getTime();
+        }
+    }
+
     return {
-        target: new Date(targetDate + 'T00:00:00').getTime(),
+        target: targetMs,
         days: '00',
         hours: '00',
         minutes: '00',
         seconds: '00',
+        isFinished: false,
 
         init() {
             this.update();
@@ -308,10 +323,18 @@ window.countdownTimer = function (targetDate) {
         },
 
         update() {
-            const now = new Date().getTime();
-            const diff = this.target - now;
+            if (!this.target || isNaN(this.target)) {
+                this.days = '00';
+                this.hours = '00';
+                this.minutes = '00';
+                this.seconds = '00';
+                return;
+            }
 
-            if (diff <= 0) {
+            const diff = this.target - Date.now();
+
+            if (isNaN(diff) || diff <= 0) {
+                this.isFinished = true;
                 this.days = '00';
                 this.hours = '00';
                 this.minutes = '00';

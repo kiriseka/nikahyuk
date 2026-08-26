@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\Storage;
     'groom_photo',
     'couple_photo',
     'wedding_date',
+    'wedding_time',
+    'timezone',
     'venue_name',
     'venue_address',
     'venue_maps_url',
@@ -566,6 +569,68 @@ class Couple extends Model
         }
 
         return 'QS. Ar-Rum: 21';
+    }
+
+    /**
+     * Get the resolved ISO 8601 target datetime string with timezone offset for live countdown timers.
+     */
+    public function getCountdownTargetIsoAttribute(): ?string
+    {
+        if (! $this->wedding_date) {
+            return null;
+        }
+
+        $timeStr = $this->wedding_time;
+        if (! $timeStr && $this->relationLoaded('events') && $this->events->isNotEmpty()) {
+            $firstEvent = $this->events->sortBy('start_time')->first();
+            if ($firstEvent?->start_time) {
+                $timeStr = $firstEvent->start_time->format('H:i');
+            }
+        }
+
+        $timeStr = $timeStr ?: '08:00';
+        $tz = $this->timezone ?: 'Asia/Jakarta';
+        $dateStr = $this->wedding_date->format('Y-m-d');
+
+        try {
+            return Carbon::parse("{$dateStr} {$timeStr}:00", $tz)->toIso8601String();
+        } catch (\Throwable $e) {
+            return "{$dateStr}T{$timeStr}:00+07:00";
+        }
+    }
+
+    /**
+     * Get human-readable timezone label (e.g., WIB (UTC+7), WITA (UTC+8), WIT (UTC+9)).
+     */
+    public function getTimezoneLabelAttribute(): string
+    {
+        return match ($this->timezone) {
+            'Asia/Jakarta' => 'WIB (UTC+7)',
+            'Asia/Makassar' => 'WITA (UTC+8)',
+            'Asia/Jayapura' => 'WIT (UTC+9)',
+            'Asia/Singapore' => 'SGT (UTC+8)',
+            'Asia/Tokyo' => 'JST (UTC+9)',
+            'Europe/London' => 'GMT/BST (UTC+0/+1)',
+            'America/New_York' => 'EST/EDT (UTC-5/-4)',
+            'UTC' => 'UTC',
+            default => $this->timezone ?: 'WIB (UTC+7)',
+        };
+    }
+
+    /**
+     * Get formatted wedding time display string (e.g. 08:00 WIB).
+     */
+    public function getFormattedWeddingTimeAttribute(): string
+    {
+        $time = $this->wedding_time ?: '08:00';
+        $tzShort = match ($this->timezone) {
+            'Asia/Jakarta' => 'WIB',
+            'Asia/Makassar' => 'WITA',
+            'Asia/Jayapura' => 'WIT',
+            default => $this->timezone_label,
+        };
+
+        return "{$time} {$tzShort}";
     }
 
     /**
