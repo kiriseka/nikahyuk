@@ -187,6 +187,7 @@ Route::prefix('{couple:slug}')
         Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
         Route::post('upgrade/checkout', [UpgradeController::class, 'checkout'])->name('upgrade.checkout');
         Route::get('upgrade/orders/{order}', [UpgradeController::class, 'showOrder'])->name('upgrade.order');
+        Route::post('upgrade/orders/{order}/sync', [UpgradeController::class, 'syncOrder'])->name('upgrade.order.sync');
 
         // Theme / Template Selection
         Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');

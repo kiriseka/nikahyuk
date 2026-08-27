@@ -59,6 +59,28 @@
             </div>
         </div>
 
+        {{-- Pending Sync Banner --}}
+        @if($order->isPending())
+        <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-0.5 text-amber-900">
+                <p class="font-bold flex items-center gap-1.5">
+                    <span>⏳</span>
+                    <span>Status Menunggu Pembayaran</span>
+                </p>
+                <p class="text-[11px] text-amber-800">
+                    Jika Anda sudah menyelesaikan pembayaran di Midtrans, klik tombol di samping untuk menyinkronkan status secara instan.
+                </p>
+            </div>
+            <form method="POST" action="{{ route('couple.upgrade.order.sync', [$couple, $order]) }}">
+                @csrf
+                <button type="submit"
+                        class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                    <span>🔄 Cek Status Midtrans</span>
+                </button>
+            </form>
+        </div>
+        @endif
+
         {{-- Item Table --}}
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">

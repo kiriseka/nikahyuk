@@ -17,8 +17,18 @@ class UpgradeController extends Controller
     /**
      * Display the 4-tier pricing & plan comparison matrix and billing history.
      */
-    public function show(Request $request, Couple $couple): View
+    public function show(Request $request, Couple $couple, MidtransService $midtransService): View
     {
+        // Auto-sync any recent pending orders in the background
+        $pendingOrders = $couple->orders()
+            ->where('status', Order::STATUS_PENDING)
+            ->where('created_at', '>=', now()->subHours(24))
+            ->get();
+
+        foreach ($pendingOrders as $pendingOrder) {
+            $midtransService->syncOrderStatus($pendingOrder);
+        }
+
         $tiers = PlanTier::where('is_active', true)
             ->orderBy('sort_order')
             ->get();
@@ -32,11 +42,11 @@ class UpgradeController extends Controller
                 ->get();
         }
 
-        $currentTier = $couple->tierSetting();
+        $currentTier = $couple->fresh()->tierSetting();
         $orders = $couple->orders()->latest()->take(10)->get();
 
-        $midtransClientKey = config('services.midtrans.client_key');
-        $midtransSnapUrl = config('services.midtrans.snap_url');
+        $midtransClientKey = $midtransService->getClientKey();
+        $midtransSnapUrl = $midtransService->getSnapJsUrl();
 
         return view('couple.upgrade.index', compact(
             'couple',
@@ -63,12 +73,23 @@ class UpgradeController extends Controller
         $tier = PlanTier::getFor($validated['plan']);
 
         if (! $tier) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Paket yang dipilih tidak valid.'], 422);
+            }
+
             return back()->with('error', 'Paket yang dipilih tidak valid.');
         }
 
         // If tier is Free (Rp 0), activate directly
         if ($tier->price <= 0) {
             $couple->update(['plan' => $tier->code]);
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'free_activated',
+                    'message' => "Selamat! Akun Anda aktif pada paket '{$tier->name}'.",
+                ]);
+            }
 
             return redirect()->route('couple.upgrade.show', $couple)
                 ->with('success', "Selamat! Akun Anda aktif pada paket '{$tier->name}'.");
@@ -85,12 +106,27 @@ class UpgradeController extends Controller
         ]);
 
         // Generate Midtrans Snap token
-        $snapToken = $midtransService->createSnapToken($order);
-        $order->update(['snap_token' => $snapToken]);
+        try {
+            $snapToken = $midtransService->createSnapToken($order);
+            $order->update(['snap_token' => $snapToken]);
+        } catch (\Throwable $e) {
+            $order->update(['status' => Order::STATUS_FAILED]);
+
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Gagal menghubungkan ke Midtrans: '.$e->getMessage(),
+                ], 422);
+            }
+
+            return redirect()->route('couple.upgrade.show', $couple)
+                ->with('error', 'Gagal memproses pembayaran via Midtrans: '.$e->getMessage());
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'status' => 'success',
+                'order_id' => $order->id,
                 'order_number' => $order->order_number,
                 'amount' => $order->amount,
                 'amount_formatted' => $order->amount_formatted,
@@ -108,10 +144,16 @@ class UpgradeController extends Controller
     /**
      * Show digital order invoice details.
      */
-    public function showOrder(Request $request, Couple $couple, Order $order): View|JsonResponse
+    public function showOrder(Request $request, Couple $couple, Order $order, MidtransService $midtransService): View|JsonResponse
     {
         if ($order->couple_id !== $couple->id) {
             abort(403, 'Akses ditolak.');
+        }
+
+        // Auto-sync status with Midtrans if still pending
+        if ($order->isPending()) {
+            $midtransService->syncOrderStatus($order);
+            $order->refresh();
         }
 
         if ($request->wantsJson()) {
@@ -123,6 +165,40 @@ class UpgradeController extends Controller
         }
 
         return view('couple.upgrade.invoice', compact('couple', 'order'));
+    }
+
+    /**
+     * Synchronize live order status directly from Midtrans API.
+     */
+    public function syncOrder(Request $request, Couple $couple, Order $order, MidtransService $midtransService): JsonResponse|RedirectResponse
+    {
+        if ($order->couple_id !== $couple->id) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $isPaid = $midtransService->syncOrderStatus($order);
+        $order->refresh();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'is_paid' => $isPaid,
+                'order_status' => $order->status,
+                'status_label' => $order->status_label,
+                'plan' => $couple->fresh()->plan,
+                'message' => $isPaid
+                    ? 'Pembayaran berhasil diverifikasi! Paket akun Anda telah aktif.'
+                    : "Status pembayaran saat ini: {$order->status_label}.",
+            ]);
+        }
+
+        if ($isPaid) {
+            return redirect()->route('couple.upgrade.order', [$couple, $order])
+                ->with('success', 'Pembayaran berhasil diverifikasi! Paket akun Anda telah aktif.');
+        }
+
+        return redirect()->route('couple.upgrade.order', [$couple, $order])
+            ->with('info', "Status pembayaran terkini: {$order->status_label}.");
     }
 
     /**

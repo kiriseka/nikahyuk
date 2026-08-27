@@ -46,19 +46,50 @@
             this.isProcessing = false;
             if (data.status === 'success' && data.snap_token) {
                 if (window.snap && typeof window.snap.pay === 'function') {
+                    const orderId = data.order_id;
+                    const syncUrl = '{{ url('/') }}/{{ $couple->slug }}/upgrade/orders/' + orderId + '/sync';
+
                     window.snap.pay(data.snap_token, {
                         onSuccess: function(result) {
-                            window.location.reload();
+                            fetch(syncUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json'
+                                }
+                            }).finally(() => {
+                                window.location.reload();
+                            });
                         },
                         onPending: function(result) {
-                            window.location.reload();
+                            fetch(syncUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json'
+                                }
+                            }).finally(() => {
+                                window.location.reload();
+                            });
                         },
                         onError: function(result) {
                             alert('Pembayaran gagal atau dibatalkan. Silakan coba kembali.');
                             window.location.reload();
                         },
                         onClose: function() {
-                            window.location.reload();
+                            if (orderId) {
+                                fetch(syncUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                        'Accept': 'application/json'
+                                    }
+                                }).finally(() => {
+                                    window.location.reload();
+                                });
+                            } else {
+                                window.location.reload();
+                            }
                         }
                     });
                 } else {
