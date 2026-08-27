@@ -97,6 +97,90 @@ class OrderCheckoutTest extends TestCase
         ]);
     }
 
+    public function test_bronze_couple_can_upgrade_to_silver_or_gold(): void
+    {
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'bronze',
+        ]);
+
+        // 1. Bronze upgrading to Gold
+        $response = $this->actingAs($user)
+            ->postJson(route('couple.upgrade.checkout', $couple), [
+                'plan' => 'gold',
+                'terms_accepted' => 1,
+            ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'status' => 'success',
+            'plan_name' => 'Gold / VIP',
+        ]);
+    }
+
+    public function test_gold_couple_cannot_buy_or_upgrade_any_plans(): void
+    {
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'gold',
+        ]);
+
+        // Attempting to buy silver
+        $response = $this->actingAs($user)
+            ->postJson(route('couple.upgrade.checkout', $couple), [
+                'plan' => 'silver',
+                'terms_accepted' => 1,
+            ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'status' => 'error',
+            'message' => 'Anda telah memiliki paket tertinggi (Gold / VIP). Seluruh fitur eksklusif telah aktif dan Anda tidak dapat membeli paket lain.',
+        ]);
+
+        // Attempting to buy gold again
+        $responseGold = $this->actingAs($user)
+            ->postJson(route('couple.upgrade.checkout', $couple), [
+                'plan' => 'gold',
+                'terms_accepted' => 1,
+            ]);
+
+        $responseGold->assertStatus(422);
+    }
+
+    public function test_couple_cannot_downgrade_or_repurchase_lower_or_current_tier(): void
+    {
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'silver',
+        ]);
+
+        // Silver trying to buy Bronze
+        $responseBronze = $this->actingAs($user)
+            ->postJson(route('couple.upgrade.checkout', $couple), [
+                'plan' => 'bronze',
+                'terms_accepted' => 1,
+            ]);
+
+        $responseBronze->assertStatus(422);
+        $responseBronze->assertJson([
+            'status' => 'error',
+            'message' => "Anda saat ini berada pada paket 'Silver / Pro'. Anda hanya dapat melakukan upgrade ke paket yang lebih tinggi.",
+        ]);
+
+        // Silver trying to buy Silver again
+        $responseSilver = $this->actingAs($user)
+            ->postJson(route('couple.upgrade.checkout', $couple), [
+                'plan' => 'silver',
+                'terms_accepted' => 1,
+            ]);
+
+        $responseSilver->assertStatus(422);
+    }
+
     public function test_couple_can_view_invoice_for_their_order(): void
     {
         $user = User::factory()->create(['role' => 'couple']);

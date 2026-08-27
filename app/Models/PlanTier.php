@@ -105,6 +105,39 @@ class PlanTier extends Model
     }
 
     /**
+     * Get numeric hierarchy rank for tier comparison (1: Free, 2: Bronze, 3: Silver, 4: Gold).
+     */
+    public function rank(): int
+    {
+        $code = strtolower($this->code ?? self::CODE_FREE);
+
+        return match ($code) {
+            self::CODE_BRONZE => 2,
+            self::CODE_SILVER => 3,
+            self::CODE_GOLD, 'premium' => 4,
+            default => 1,
+        };
+    }
+
+    /**
+     * Check if this tier is the highest flagship tier.
+     */
+    public function isHighestTier(): bool
+    {
+        return $this->rank() >= 4;
+    }
+
+    /**
+     * Check if this tier is strictly higher than another tier.
+     */
+    public function isHigherThan(PlanTier|string $other): bool
+    {
+        $otherTier = is_string($other) ? static::getFor($other) : $other;
+
+        return $this->rank() > $otherTier->rank();
+    }
+
+    /**
      * Retrieve a tier configuration by its code with memory-safe fallback.
      */
     public static function getFor(string $code): self

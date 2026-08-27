@@ -109,9 +109,30 @@
 }">
 
     {{-- Header Banner --}}
+    @if($couple->isHighestTier())
+    <div class="bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-300 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                👑
+            </div>
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-stone-900">Paket Tertinggi Aktif: {{ $currentTier->name }}</h2>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900 uppercase tracking-wider">Maksimal</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                    Selamat! Anda telah memiliki paket terlengkap TemanHidup dengan akses seluruh 16+ tema adat 3D tanpa batas, upload custom musik, kuota tamu unlimited, dan white-label bebas watermark.
+                </p>
+            </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-amber-300 text-amber-900 font-bold text-xs shrink-0 whitespace-nowrap shadow-2xs">
+            ✓ Semua Fitur Terbuka
+        </span>
+    </div>
+    @else
     <div class="bg-white border border-stone-200/80 rounded-2xl p-6 sm:p-8 shadow-xs relative overflow-hidden">
         <div class="relative z-10 max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $currentTier->code === 'gold' ? 'bg-yellow-100 text-yellow-900 border border-yellow-300' : ($currentTier->code === 'silver' ? 'bg-slate-100 text-slate-900 border border-slate-300' : ($currentTier->code === 'bronze' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-700 border border-stone-200')) }} mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $currentTier->code === 'silver' ? 'bg-slate-100 text-slate-900 border border-slate-300' : ($currentTier->code === 'bronze' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-700 border border-stone-200') }} mb-3">
                 <span>Paket Aktif: <strong>{{ $currentTier->name }}</strong></span>
             </span>
 
@@ -127,6 +148,7 @@
             💍
         </div>
     </div>
+    @endif
 
     {{-- Pricing Cards Grid --}}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -136,6 +158,7 @@
             $isPopular = $tier->code === 'silver';
             $isGold = $tier->code === 'gold';
             $isFree = $tier->price <= 0;
+            $canUpgrade = $couple->canUpgradeTo($tier);
         @endphp
 
         <div class="bg-white rounded-2xl border transition-all duration-200 flex flex-col justify-between relative shadow-xs hover:shadow-md {{ $isCurrent ? 'ring-2 ring-stone-900 border-stone-900' : ($isPopular ? 'border-amber-400' : 'border-stone-200/80') }}">
@@ -236,23 +259,24 @@
             <div class="p-6 pt-0 mt-4">
                 @if($isCurrent)
                 <button type="button" disabled
-                        class="w-full py-2.5 px-4 bg-stone-100 text-stone-400 rounded-xl text-xs font-semibold cursor-not-allowed">
-                    Paket Sedang Aktif
+                        class="w-full py-2.5 px-4 bg-stone-100 text-stone-600 rounded-xl text-xs font-bold border border-stone-200 cursor-not-allowed flex items-center justify-center gap-1.5">
+                    <span>✓ Paket Sedang Aktif</span>
                 </button>
-                @elseif($isFree)
-                <form method="POST" action="{{ route('couple.upgrade.process', $couple) }}" onsubmit="return confirm('Pindah ke paket Gratis?')">
-                    @csrf
-                    <input type="hidden" name="plan" value="{{ $tier->code }}">
-                    <button type="submit"
-                            class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold transition-all shadow-xs bg-stone-900 hover:bg-stone-800 text-white">
-                        Pilih {{ $tier->name }} &rarr;
-                    </button>
-                </form>
+                @elseif($couple->isHighestTier())
+                <button type="button" disabled
+                        class="w-full py-2.5 px-4 bg-stone-50 text-stone-400 rounded-xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
+                    Termasuk di Paket Anda
+                </button>
+                @elseif(! $canUpgrade)
+                <button type="button" disabled
+                        class="w-full py-2.5 px-4 bg-stone-50 text-stone-400 rounded-xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
+                    Paket Lebih Rendah
+                </button>
                 @else
                 <button type="button"
                         @click="openCheckout('{{ $tier->code }}', '{{ $tier->name }}', {{ $tier->price }}, '{{ $tier->price_formatted }}')"
-                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs {{ $isGold ? 'bg-amber-600 hover:bg-amber-700 text-white' : ($isPopular ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-stone-900 hover:bg-stone-800 text-white') }}">
-                    Pilih &amp; Bayar {{ $tier->name }} &rarr;
+                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer {{ $isGold ? 'bg-amber-600 hover:bg-amber-700 text-white' : ($isPopular ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-stone-900 hover:bg-stone-800 text-white') }}">
+                    Upgrade ke {{ $tier->name }} &rarr;
                 </button>
                 @endif
             </div>

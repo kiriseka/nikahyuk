@@ -807,6 +807,24 @@ class Couple extends Model
         return ! $this->isFree();
     }
 
+    /**
+     * Check if the couple is already at the highest tier (Gold / VIP).
+     */
+    public function isHighestTier(): bool
+    {
+        return $this->tierSetting()->isHighestTier();
+    }
+
+    /**
+     * Check if the couple can upgrade to the given target tier.
+     */
+    public function canUpgradeTo(PlanTier|string $targetTier): bool
+    {
+        $target = is_string($targetTier) ? PlanTier::getFor($targetTier) : $targetTier;
+
+        return $target->rank() > $this->tierSetting()->rank();
+    }
+
     public function getPlanLabelAttribute(): string
     {
         return $this->tierSetting()->name;

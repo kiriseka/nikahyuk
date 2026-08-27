@@ -80,6 +80,31 @@ class UpgradeController extends Controller
             return back()->with('error', 'Paket yang dipilih tidak valid.');
         }
 
+        // Rule 1 & 2: Highest tier cannot buy other plans, and couples can only upgrade to higher tiers
+        if ($couple->isHighestTier()) {
+            $currentName = $couple->tierSetting()->name;
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "Anda telah memiliki paket tertinggi ({$currentName}). Seluruh fitur eksklusif telah aktif dan Anda tidak dapat membeli paket lain.",
+                ], 422);
+            }
+
+            return back()->with('error', "Anda telah memiliki paket tertinggi ({$currentName}).");
+        }
+
+        if (! $couple->canUpgradeTo($tier)) {
+            $currentName = $couple->tierSetting()->name;
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => "Anda saat ini berada pada paket '{$currentName}'. Anda hanya dapat melakukan upgrade ke paket yang lebih tinggi.",
+                ], 422);
+            }
+
+            return back()->with('error', "Anda saat ini berada pada paket '{$currentName}'. Anda hanya dapat melakukan upgrade ke paket yang lebih tinggi.");
+        }
+
         // If tier is Free (Rp 0), activate directly
         if ($tier->price <= 0) {
             $couple->update(['plan' => $tier->code]);
@@ -213,17 +238,25 @@ class UpgradeController extends Controller
 
         $newTier = PlanTier::getFor($validated['plan']);
 
-        $updateData = [
-            'plan' => $validated['plan'],
-        ];
+        $updateData = [];
 
-        if ($newTier->can_remove_watermark && $request->has('show_watermark')) {
+        // If attempting to change plan directly
+        if ($validated['plan'] !== $couple->plan) {
+            if ($couple->isHighestTier() || ! $couple->canUpgradeTo($newTier)) {
+                return back()->with('error', 'Anda hanya dapat melakukan upgrade ke paket yang lebih tinggi.');
+            }
+            $updateData['plan'] = $validated['plan'];
+        }
+
+        if ($couple->canRemoveWatermark() && $request->has('show_watermark')) {
             $updateData['show_watermark'] = $request->boolean('show_watermark');
         }
 
-        $couple->update($updateData);
+        if (! empty($updateData)) {
+            $couple->update($updateData);
+        }
 
         return redirect()->route('couple.upgrade.show', $couple)
-            ->with('success', "Pengaturan paket diperbarui ke '{$newTier->name}'.");
+            ->with('success', 'Pengaturan paket berhasil diperbarui.');
     }
 }
