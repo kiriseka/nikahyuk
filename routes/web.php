@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BrandSettingController;
 use App\Http\Controllers\Admin\CoupleController as AdminCoupleController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GuestbookController as AdminGuestbookController;
@@ -33,6 +34,8 @@ use App\Http\Controllers\Guest\GiftRegistryClaimController;
 use App\Http\Controllers\Guest\InvitationController;
 use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\Payment\MidtransWebhookController;
 use App\Models\Couple;
 use App\Models\PlanTier;
 use App\Models\Template;
@@ -53,6 +56,18 @@ Route::get('/', function () {
 
     return view('welcome', compact('templates', 'tiers', 'demoCouple'));
 })->name('home');
+
+// Midtrans Payment Webhook / Notification Handler (Public POST)
+Route::post('payments/midtrans/notification', [MidtransWebhookController::class, 'handle'])
+    ->name('payments.midtrans.notification');
+
+// Public Legal & Company Information Pages (Required for Midtrans Approval)
+Route::name('pages.')->group(function () {
+    Route::get('terms', [PageController::class, 'terms'])->name('terms');
+    Route::get('privacy', [PageController::class, 'privacy'])->name('privacy');
+    Route::get('refund-policy', [PageController::class, 'refundPolicy'])->name('refund');
+    Route::get('contact', [PageController::class, 'contact'])->name('contact');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -95,6 +110,10 @@ Route::prefix('admin')
 
         // Dynamic Plan Tiers & Limits Management
         Route::resource('plan-tiers', AdminPlanTierController::class)->only(['index', 'update']);
+
+        // Brand, Contact & Legal Settings
+        Route::get('brand-settings', [BrandSettingController::class, 'edit'])->name('brand-settings.edit');
+        Route::put('brand-settings', [BrandSettingController::class, 'update'])->name('brand-settings.update');
     });
 
 // Impersonation leave route (accessible by couple auth if impersonator_id is in session)
@@ -163,9 +182,11 @@ Route::prefix('{couple:slug}')
         // Dashboard overview
         Route::get('/', [CoupleDashboardController::class, 'index'])->name('dashboard');
 
-        // Subscription Upgrade & Plans
+        // Subscription Upgrade, Midtrans Checkout & Plans
         Route::get('upgrade', [UpgradeController::class, 'show'])->name('upgrade.show');
         Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
+        Route::post('upgrade/checkout', [UpgradeController::class, 'checkout'])->name('upgrade.checkout');
+        Route::get('upgrade/orders/{order}', [UpgradeController::class, 'showOrder'])->name('upgrade.order');
 
         // Theme / Template Selection
         Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');

@@ -138,6 +138,11 @@ class Couple extends Model
         return $this->hasMany(CoupleVideo::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->latest();
+    }
+
     public function photoboothFrames(): HasMany
     {
         return $this->hasMany(PhotoboothFrame::class)->orderBy('order')->orderBy('id');

@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('orders', function (Blueprint $table): void {
+            $table->id();
+            $table->string('order_number')->unique();
+            $table->foreignId('couple_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('plan_tier_code'); // bronze, silver, gold
+            $table->unsignedInteger('amount'); // in IDR
+            $table->string('status')->default('pending'); // pending, paid, failed, expired, cancelled
+            $table->string('snap_token')->nullable();
+            $table->string('payment_type')->nullable(); // qris, bank_transfer, gopay, cstore, credit_card
+            $table->json('payment_payload')->nullable();
+            $table->timestamp('paid_at')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('orders');
+    }
+};

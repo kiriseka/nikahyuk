@@ -260,7 +260,16 @@
                 @endforeach
             </nav>
 
-            <div class="p-4 pt-2 border-t border-stone-100 mt-auto">
+            <div class="p-4 pt-2 border-t border-stone-100 mt-auto space-y-2">
+                <div class="flex items-center justify-between text-[10px] text-stone-400 px-1">
+                    <a href="{{ route('pages.terms') }}" target="_blank" class="hover:text-stone-700 underline">S&amp;K</a>
+                    <span>·</span>
+                    <a href="{{ route('pages.privacy') }}" target="_blank" class="hover:text-stone-700 underline">Privasi</a>
+                    <span>·</span>
+                    <a href="{{ route('pages.refund') }}" target="_blank" class="hover:text-stone-700 underline">Refund</a>
+                    <span>·</span>
+                    <a href="{{ route('pages.contact') }}" target="_blank" class="hover:text-stone-700 underline">Bantuan</a>
+                </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-stone-500 hover:text-red-600 hover:bg-red-50 transition-colors font-medium">
@@ -344,15 +353,24 @@
 
                 <div class="pt-3 border-t border-stone-100 space-y-2 shrink-0">
                     <a href="{{ route('invite.show', $couple) }}" target="_blank"
-                       class="w-full flex items-center justify-center gap-2 py-3 bg-stone-100 text-stone-700 text-xs font-semibold rounded-xl hover:bg-stone-200 transition-colors">
+                       class="w-full flex items-center justify-center gap-2 py-2.5 bg-stone-100 text-stone-700 text-xs font-semibold rounded-xl hover:bg-stone-200 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                         </svg>
                         Buka Undangan Tamu
                     </a>
+                    <div class="flex items-center justify-center gap-3 text-[10px] text-stone-400 py-1">
+                        <a href="{{ route('pages.terms') }}" target="_blank" class="hover:text-stone-700 underline">S&amp;K</a>
+                        <span>·</span>
+                        <a href="{{ route('pages.privacy') }}" target="_blank" class="hover:text-stone-700 underline">Privasi</a>
+                        <span>·</span>
+                        <a href="{{ route('pages.refund') }}" target="_blank" class="hover:text-stone-700 underline">Refund</a>
+                        <span>·</span>
+                        <a href="{{ route('pages.contact') }}" target="_blank" class="hover:text-stone-700 underline">Bantuan</a>
+                    </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="w-full py-2.5 text-center text-xs text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors">
+                        <button type="submit" class="w-full py-2 text-center text-xs text-red-600 font-medium rounded-xl hover:bg-red-50 transition-colors">
                             Keluar dari Akun
                         </button>
                     </form>

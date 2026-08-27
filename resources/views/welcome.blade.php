@@ -770,24 +770,63 @@
     </main>
 
     {{-- Luxury Footer --}}
-    <footer class="bg-stone-900 text-white border-t border-stone-800 py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('assets/brand/logo-white.png') }}" alt="TemanHidup" class="h-10 sm:h-12 w-auto object-contain">
-                    <span class="sr-only">TemanHidup</span>
+    <footer class="bg-stone-900 text-white border-t border-stone-800 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-stone-800">
+                {{-- Column 1: Brand & Office Info --}}
+                <div class="md:col-span-5 space-y-3">
+                    <img src="{{ asset('assets/brand/logo-white.png') }}" alt="{{ $brandSetting->brand_name ?? 'TemanHidup' }}" class="h-10 w-auto object-contain">
+                    <p class="text-xs text-stone-400 leading-relaxed max-w-sm">
+                        {{ $brandSetting->tagline ?? 'Platform SaaS Undangan Pernikahan Digital & Manajemen Tamu #1 di Indonesia. Solusi modern, elegan, dan praktis untuk hari bahagia Anda.' }}
+                    </p>
+                    <div class="text-[11px] text-stone-400 space-y-1 pt-1">
+                        <p>📍 {{ $brandSetting->address ?? 'Jl. Kemang Raya No. 18, Jakarta Selatan 12730' }}</p>
+                        <p>✉️ <a href="mailto:{{ $brandSetting->email ?? 'support@temanhidup.id' }}" class="text-amber-400 hover:underline">{{ $brandSetting->email ?? 'support@temanhidup.id' }}</a> · 💬 <a href="{{ $brandSetting->whatsapp_url ?? 'https://wa.me/6281234567890' }}" class="text-amber-400 hover:underline" target="_blank">{{ $brandSetting->phone ?? '+62 812-3456-7890' }}</a></p>
+                        <p>⏰ {{ $brandSetting->operating_hours ?? 'Senin – Sabtu: 08.00 – 21.00 WIB' }}</p>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap justify-center gap-6 text-xs text-stone-400">
-                    <a href="#fitur" class="hover:text-amber-400 transition-colors">Fitur Unggulan</a>
-                    <a href="#tema" class="hover:text-amber-400 transition-colors">Katalog Tema</a>
-                    <a href="#paket" class="hover:text-amber-400 transition-colors">Paket Harga</a>
-                    <a href="#faq" class="hover:text-amber-400 transition-colors">Tanya Jawab</a>
-                    <a href="{{ route('login') }}" class="hover:text-amber-400 transition-colors">Masuk Akun</a>
+                {{-- Column 2: Navigation --}}
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Navigasi Utama</h4>
+                    <ul class="space-y-2 text-xs text-stone-400">
+                        <li><a href="#fitur" class="hover:text-white transition-colors">Fitur Unggulan</a></li>
+                        <li><a href="#tema" class="hover:text-white transition-colors">Katalog 16+ Tema</a></li>
+                        <li><a href="#paket" class="hover:text-white transition-colors">Pilihan Paket Harga</a></li>
+                        <li><a href="#testimoni" class="hover:text-white transition-colors">Cerita Pasangan</a></li>
+                        <li><a href="#faq" class="hover:text-white transition-colors">Tanya Jawab (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                {{-- Column 3: Legal & Support (Midtrans Requirement) --}}
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Legal &amp; Bantuan</h4>
+                    <ul class="space-y-2 text-xs text-stone-400">
+                        <li><a href="{{ route('pages.terms') }}" class="hover:text-white transition-colors">Syarat &amp; Ketentuan Layanan</a></li>
+                        <li><a href="{{ route('pages.privacy') }}" class="hover:text-white transition-colors">Kebijakan Privasi (UU PDP)</a></li>
+                        <li><a href="{{ route('pages.refund') }}" class="hover:text-white transition-colors">Kebijakan Pengembalian Dana (Refund)</a></li>
+                        <li><a href="{{ route('pages.contact') }}" class="hover:text-white transition-colors">Hubungi Kami &amp; Bantuan CS</a></li>
+                        <li><a href="{{ route('login') }}" class="hover:text-white transition-colors">Masuk Dashboard Mempelai</a></li>
+                    </ul>
                 </div>
             </div>
 
-            <div class="pt-6 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            {{-- Trust & Payment Badges --}}
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="text-[11px] text-stone-400 font-semibold">Metode Pembayaran Resmi:</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">Midtrans</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">QRIS</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">Virtual Account (BCA/Mandiri/BRI/BNI)</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">GoPay / ShopeePay</span>
+                </div>
+                <div class="flex items-center gap-2 text-stone-400 text-[11px]">
+                    <span>🔒 256-Bit SSL Enkripsi Terproteksi</span>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
                 <p>&copy; {{ date('Y') }} TemanHidup. All rights reserved. Platform Undangan Digital &amp; Manajemen Tamu #1 di Indonesia.</p>
                 <div class="flex items-center gap-4 text-stone-400">
                     <span>Made with 💖 for Indonesian Weddings</span>

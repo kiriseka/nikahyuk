@@ -57,6 +57,10 @@
                 Masuk
             </button>
         </form>
+
+        <p class="text-center text-[11px] text-stone-400 mt-6 leading-relaxed">
+            Dengan masuk atau mendaftar, Anda menyetujui <a href="{{ route('pages.terms') }}" target="_blank" class="text-stone-700 underline font-medium">Syarat &amp; Ketentuan</a> serta <a href="{{ route('pages.privacy') }}" target="_blank" class="text-stone-700 underline font-medium">Kebijakan Privasi</a> TemanHidup.
+        </p>
     </div>
 
     <p class="text-center text-xs text-stone-400 mt-6">

@@ -272,4 +272,12 @@ When creating or modifying guest invitation templates (`resources/views/guest/te
    - Free, Bronze, and Silver tiers CANNOT remove the TemanHidup watermark badge.
    - Only Gold / VIP tier can remove the watermark badge (`can_remove_watermark = true`).
 
+=== branding & identity rules ===
+
+# Brand Identity Rule
+
+- **Brand Name**: The platform is exclusively named **TemanHidup**.
+- **Rebranding Mandate**: The legacy name "NikahYuk" is completely and permanently rebranded.
+- **Strict Prohibition**: NEVER mention, display, or refer to "NikahYuk" anywhere in views, code, documentation, comments, meta tags, or responses. Always use **TemanHidup** exclusively.
+
 </laravel-boost-guidelines>
