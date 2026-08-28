@@ -187,8 +187,8 @@ class RegisterController extends Controller
 
         $couple = $user->couple;
 
-        return redirect()->route('couple.dashboard', ['couple' => $couple->slug])
-            ->with('success', 'Selamat datang di TemanHidup! Akun dan undangan Anda telah berhasil dibuat.');
+        return redirect()->route('couple.onboarding', ['couple' => $couple->slug])
+            ->with('success', 'Selamat datang di TemanHidup! Silakan lengkapi profil mempelai untuk memulai.');
     }
 
     /**

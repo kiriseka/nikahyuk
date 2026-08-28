@@ -20,6 +20,7 @@ use App\Http\Controllers\Couple\GuestbookController as CoupleGuestbookController
 use App\Http\Controllers\Couple\GuestController;
 use App\Http\Controllers\Couple\InvitationSettingsController;
 use App\Http\Controllers\Couple\LoveStoryController;
+use App\Http\Controllers\Couple\OnboardingController;
 use App\Http\Controllers\Couple\PhotoboothController;
 use App\Http\Controllers\Couple\ReceptionController;
 use App\Http\Controllers\Couple\SeatingTableController;
@@ -186,6 +187,11 @@ Route::prefix('{couple:slug}')
     ->name('couple.')
     ->middleware(['auth', 'role:couple', 'couple.owner'])
     ->group(function () {
+        // Onboarding Wizard (for new couples)
+        Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+        Route::post('onboarding', [OnboardingController::class, 'save'])->name('onboarding.save');
+        Route::post('onboarding/skip', [OnboardingController::class, 'skip'])->name('onboarding.skip');
+
         // Dashboard overview
         Route::get('/', [CoupleDashboardController::class, 'index'])->name('dashboard');
 

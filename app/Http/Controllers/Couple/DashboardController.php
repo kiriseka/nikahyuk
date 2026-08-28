@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Couple;
 
 use App\Http\Controllers\Controller;
 use App\Models\Couple;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,8 +13,12 @@ class DashboardController extends Controller
     /**
      * Show the couple's main dashboard overview.
      */
-    public function index(Request $request, Couple $couple): View
+    public function index(Request $request, Couple $couple): View|RedirectResponse
     {
+        if (! $couple->is_onboarded && ! $request->has('skip_onboarding')) {
+            return redirect()->route('couple.onboarding', $couple);
+        }
+
         $couple->load(['events', 'galleryPhotos', 'giftAccounts', 'guests', 'theme', 'template']);
 
         $stats = [

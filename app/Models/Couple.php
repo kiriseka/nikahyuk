@@ -56,6 +56,7 @@ use Illuminate\Support\Facades\Storage;
     'subscription_expires_at',
     'show_watermark',
     'is_active',
+    'is_onboarded',
 ])]
 class Couple extends Model
 {
@@ -69,6 +70,7 @@ class Couple extends Model
             'subscription_expires_at' => 'datetime',
             'show_watermark' => 'boolean',
             'is_active' => 'boolean',
+            'is_onboarded' => 'boolean',
             'venue_lat' => 'float',
             'venue_lng' => 'float',
             'sections_config' => 'array',

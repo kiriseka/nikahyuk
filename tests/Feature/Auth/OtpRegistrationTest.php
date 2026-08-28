@@ -105,7 +105,7 @@ class OtpRegistrationTest extends TestCase
             'plan' => 'free',
         ]);
 
-        $response->assertRedirect(route('couple.dashboard', ['couple' => 'amanda-putri']));
+        $response->assertRedirect(route('couple.onboarding', ['couple' => 'amanda-putri']));
         $this->assertAuthenticated();
         $this->assertDatabaseMissing('otp_verifications', ['email' => $email]);
     }

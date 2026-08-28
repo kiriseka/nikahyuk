@@ -42,6 +42,7 @@ class CoupleFactory extends Factory
             'story' => fake()->paragraph(),
             'plan' => 'free',
             'is_active' => true,
+            'is_onboarded' => true,
         ];
     }
 }
