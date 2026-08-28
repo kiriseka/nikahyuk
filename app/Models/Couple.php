@@ -541,14 +541,30 @@ class Couple extends Model
     }
 
     /**
+     * Determine if custom quote data has been configured for this couple.
+     */
+    public function hasCustomQuote(): bool
+    {
+        return ! empty($this->quote_arabic) || ! empty($this->quote_content) || ! empty($this->quote_source);
+    }
+
+    /**
      * Get the resolved Arabic or original scripture text for the quote.
      */
     public function getQuoteArabicTextAttribute(): ?string
     {
-        if ($this->quote_arabic !== null) {
+        // 1. If explicit Arabic / scripture text is provided, use it.
+        if (! empty($this->quote_arabic)) {
             return $this->quote_arabic;
         }
 
+        // 2. If the couple has configured a custom quote (e.g. Christian, Catholic, Universal, or custom poem),
+        // but left the original/Arabic text empty, do NOT fall back to the default Islamic verse.
+        if ($this->hasCustomQuote()) {
+            return null;
+        }
+
+        // 3. Brand new / unconfigured couple fallback (Default Ar-Rum: 21)
         return 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ';
     }
 
@@ -561,6 +577,10 @@ class Couple extends Model
             return $this->quote_content;
         }
 
+        if (! empty($this->quote_arabic) || ! empty($this->quote_source)) {
+            return '';
+        }
+
         return 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. Sungguh, pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir.';
     }
 
@@ -571,6 +591,10 @@ class Couple extends Model
     {
         if (! empty($this->quote_source)) {
             return $this->quote_source;
+        }
+
+        if (! empty($this->quote_arabic) || ! empty($this->quote_content)) {
+            return '';
         }
 
         return 'QS. Ar-Rum: 21';

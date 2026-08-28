@@ -440,4 +440,40 @@ class InvitationSettingsTest extends TestCase
         $this->assertSame('The Engagement Of', $couple->cover_title);
         $this->assertSame('Walimatul Ursy', $couple->greeting_badge);
     }
+
+    public function test_quote_logic_omits_arabic_when_christian_or_custom_quote_is_set(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'quote_arabic' => null,
+            'quote_content' => null,
+            'quote_source' => null,
+        ]);
+
+        // 1. Initial / unconfigured couple defaults to Islamic Ar-Rum 21
+        $this->assertFalse($couple->hasCustomQuote());
+        $this->assertNotNull($couple->quote_arabic_text);
+        $this->assertStringContainsString('وَمِنْ آيَاتِهِ', $couple->quote_arabic_text);
+        $this->assertSame('QS. Ar-Rum: 21', $couple->quote_source_text);
+
+        // 2. Set Christian 1 Korintus quote (no arabic text)
+        $couple->update([
+            'quote_arabic' => null,
+            'quote_content' => 'Kasih itu sabar; kasih itu murah hati.',
+            'quote_source' => '1 Korintus 13:4-7',
+        ]);
+
+        $this->assertTrue($couple->hasCustomQuote());
+        $this->assertNull($couple->quote_arabic_text, 'Arabic text must be null when custom non-Arabic quote is set');
+        $this->assertSame('Kasih itu sabar; kasih itu murah hati.', $couple->quote_content_text);
+        $this->assertSame('1 Korintus 13:4-7', $couple->quote_source_text);
+
+        // 3. Guest invitation page does not display Arabic text for 1 Korintus
+        $response = $this->get(route('invite.show', $couple));
+        $response->assertOk();
+        $response->assertSee('Kasih itu sabar; kasih itu murah hati.');
+        $response->assertSee('1 Korintus 13:4-7');
+        $response->assertDontSee('وَمِنْ آيَاتِهِ');
+    }
 }
