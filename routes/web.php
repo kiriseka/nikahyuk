@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController;
 use App\Http\Controllers\Admin\PlanTierController as AdminPlanTierController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Couple\BudgetPlannerController;
@@ -85,6 +86,12 @@ Route::post('/register', [RegisterController::class, 'sendOtp'])->name('register
 Route::get('/register/verify-otp', [RegisterController::class, 'showOtpForm'])->name('register.verify');
 Route::post('/register/verify-otp', [RegisterController::class, 'verifyOtp'])->name('register.verify-otp')->middleware('throttle:15,1');
 Route::post('/register/resend-otp', [RegisterController::class, 'resendOtp'])->name('register.resend-otp')->middleware('throttle:10,1');
+
+// Password Reset Routes (public)
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:10,1');
+Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:15,1');
 
 /*
 |--------------------------------------------------------------------------

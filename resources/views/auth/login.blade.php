@@ -24,6 +24,18 @@
     <div class="bg-white rounded-sm shadow-sm border border-stone-100 px-8 py-10">
         <h2 class="text-sm font-medium text-stone-700 mb-6 tracking-wide">Masuk ke Akun Anda</h2>
 
+        @if(session('success'))
+        <div class="mb-5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-sm text-xs text-emerald-800">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        @if(session('status'))
+        <div class="mb-5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-sm text-xs text-emerald-800">
+            {{ session('status') }}
+        </div>
+        @endif
+
         @if($errors->any())
         <div class="mb-5 p-3 bg-red-50 border border-red-200 rounded-sm">
             @foreach($errors->all() as $error)
@@ -42,7 +54,10 @@
             </div>
 
             <div>
-                <label for="password" class="block text-xs tracking-widest uppercase text-stone-400 mb-2">Password</label>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="password" class="block text-xs tracking-widest uppercase text-stone-400">Password</label>
+                    <a href="{{ route('password.request') }}" class="text-xs text-amber-800 hover:text-amber-900 font-medium">Lupa Password?</a>
+                </div>
                 <input type="password" name="password" id="password" required
                        class="w-full border-b border-stone-300 py-2 text-sm text-stone-700 bg-transparent focus:outline-none focus:border-stone-600 transition-colors">
             </div>
