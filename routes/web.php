@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\MusicTrackController as AdminMusicTrackController
 use App\Http\Controllers\Admin\PlanTierController as AdminPlanTierController;
 use App\Http\Controllers\Admin\TemplateController as AdminTemplateController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Couple\BudgetPlannerController;
 use App\Http\Controllers\Couple\DashboardController as CoupleDashboardController;
 use App\Http\Controllers\Couple\EventController;
@@ -77,6 +78,12 @@ Route::name('pages.')->group(function () {
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+
+Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [RegisterController::class, 'sendOtp'])->name('register.send-otp')->middleware('throttle:10,1');
+Route::get('/register/verify-otp', [RegisterController::class, 'showOtpForm'])->name('register.verify');
+Route::post('/register/verify-otp', [RegisterController::class, 'verifyOtp'])->name('register.verify-otp')->middleware('throttle:15,1');
+Route::post('/register/resend-otp', [RegisterController::class, 'resendOtp'])->name('register.resend-otp')->middleware('throttle:10,1');
 
 /*
 |--------------------------------------------------------------------------

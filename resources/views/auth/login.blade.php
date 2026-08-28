@@ -58,6 +58,15 @@
             </button>
         </form>
 
+        <div class="mt-6 pt-5 border-t border-stone-100 text-center">
+            <p class="text-xs text-stone-500">
+                Belum memiliki akun?
+                <a href="{{ route('register') }}" class="font-semibold text-amber-800 hover:text-amber-900 transition-colors ml-1">
+                    Daftar Gratis di sini
+                </a>
+            </p>
+        </div>
+
         <p class="text-center text-[11px] text-stone-400 mt-6 leading-relaxed">
             Dengan masuk atau mendaftar, Anda menyetujui <a href="{{ route('pages.terms') }}" target="_blank" class="text-stone-700 underline font-medium">Syarat &amp; Ketentuan</a> serta <a href="{{ route('pages.privacy') }}" target="_blank" class="text-stone-700 underline font-medium">Kebijakan Privasi</a> TemanHidup.
         </p>

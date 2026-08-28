@@ -102,7 +102,7 @@
                        class="px-4 py-2.5 rounded-full text-xs font-bold text-stone-700 hover:text-stone-900 hover:bg-stone-100 transition-colors">
                         Masuk Akun
                     </a>
-                    <a href="{{ route('login') }}"
+                    <a href="{{ route('register') }}"
                        class="px-6 py-2.5 rounded-full bg-gold-gradient hover:opacity-95 text-white text-xs font-bold tracking-wide shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
                         Buat Undangan Gratis
                     </a>
@@ -136,7 +136,7 @@
                     @endif
                 @else
                     <a href="{{ route('login') }}" class="w-full py-2.5 text-center rounded-xl border border-stone-200 text-xs font-bold text-stone-700">Masuk Akun</a>
-                    <a href="{{ route('login') }}" class="w-full py-2.5 text-center rounded-xl bg-gold-gradient text-white text-xs font-bold shadow-sm">Buat Undangan Gratis</a>
+                    <a href="{{ route('register') }}" class="w-full py-2.5 text-center rounded-xl bg-gold-gradient text-white text-xs font-bold shadow-sm">Buat Undangan Gratis</a>
                 @endauth
             </div>
         </div>
@@ -173,7 +173,7 @@
 
                         {{-- CTAs --}}
                         <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                            <a href="{{ route('login') }}"
+                            <a href="{{ route('register') }}"
                                class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-gradient text-white text-sm font-bold tracking-wide shadow-lg hover:shadow-xl hover:opacity-95 transition-all transform hover:-translate-y-0.5 text-center flex items-center justify-center gap-2">
                                 <span>Mulai Buat Undangan (Gratis)</span>
                                 <span>&rarr;</span>
@@ -486,7 +486,7 @@
                         </div>
 
                         <div class="p-4 bg-stone-50 border-t border-stone-100 flex items-center justify-between">
-                            <a href="{{ route('login') }}" class="text-xs font-bold text-stone-900 hover:text-amber-700">
+                            <a href="{{ route('register') }}" class="text-xs font-bold text-stone-900 hover:text-amber-700">
                                 Gunakan Tema Ini &rarr;
                             </a>
                             <span class="text-[11px] text-stone-400 font-medium">Responsive Mobile</span>
@@ -623,7 +623,7 @@
                     </div>
 
                     <div class="pt-6">
-                        <a href="{{ route('login') }}"
+                        <a href="{{ route('register') }}"
                            class="w-full py-3 rounded-xl text-center text-xs font-bold uppercase tracking-wider block transition-all shadow-xs {{ $isBestSeller ? 'bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold' : 'bg-stone-900 hover:bg-stone-800 text-white' }}">
                             Pilih Paket {{ $tier->name }} &rarr;
                         </a>
@@ -759,7 +759,7 @@
                 </p>
 
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a href="{{ route('login') }}"
+                    <a href="{{ route('register') }}"
                        class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-gradient text-white text-sm font-bold shadow-lg hover:shadow-xl hover:opacity-95 transition-all">
                         Buat Undangan Sekarang (Gratis) &rarr;
                     </a>
