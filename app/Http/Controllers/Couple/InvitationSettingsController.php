@@ -126,6 +126,7 @@ class InvitationSettingsController extends Controller
 
         $defaultSections = Couple::defaultSections();
         $currentConfig = $couple->sections_config ?? $defaultSections;
+        $hasSubmittedSections = $request->has('sections');
         $submittedSections = $request->input('sections', []);
         $submittedTitles = $request->input('section_titles', []);
 
@@ -133,9 +134,13 @@ class InvitationSettingsController extends Controller
         foreach ($defaultSections as $key => $default) {
             $isAllowed = (bool) ($currentConfig[$key]['allowed'] ?? true);
 
+            $isEnabled = $hasSubmittedSections
+                ? ($isAllowed && isset($submittedSections[$key]) && (bool) $submittedSections[$key])
+                : (bool) ($currentConfig[$key]['enabled'] ?? $default['enabled']);
+
             $newSectionsConfig[$key] = [
                 'allowed' => $isAllowed,
-                'enabled' => $isAllowed && isset($submittedSections[$key]) && (bool) $submittedSections[$key],
+                'enabled' => $isEnabled,
                 'title' => ! empty($submittedTitles[$key]) ? trim($submittedTitles[$key]) : ($currentConfig[$key]['title'] ?? $default['title']),
             ];
         }
@@ -195,8 +200,8 @@ class InvitationSettingsController extends Controller
         }
 
         $couple->update([
-            'cover_title' => $validated['cover_title'] ?? null,
-            'greeting_badge' => $validated['greeting_badge'] ?? null,
+            'cover_title' => $request->has('cover_title') ? ($validated['cover_title'] ?? null) : $couple->cover_title,
+            'greeting_badge' => $request->has('greeting_badge') ? ($validated['greeting_badge'] ?? null) : $couple->greeting_badge,
 
             'bride_name' => $validated['bride_name'],
             'bride_nickname' => $validated['bride_nickname'] ?? null,
@@ -215,7 +220,6 @@ class InvitationSettingsController extends Controller
             'wedding_date' => $validated['wedding_date'] ?? null,
             'wedding_time' => $validated['wedding_time'] ?? '08:00',
             'timezone' => $validated['timezone'] ?? 'Asia/Jakarta',
-            'story' => $couple->story,
             'quote_arabic' => $validated['quote_arabic'] ?? null,
             'quote_content' => $validated['quote_content'] ?? null,
             'quote_source' => $validated['quote_source'] ?? null,

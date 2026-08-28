@@ -72,7 +72,6 @@ class InvitationSettingsTest extends TestCase
             'venue_address' => 'Jl. Asia Afrika Senayan Jakarta',
             'venue_lat' => -6.219500,
             'venue_lng' => 106.800000,
-            'story' => 'Ini adalah kisah cinta kami yang sangat indah.',
             'music_mode' => 'library',
             'music_track_id' => $musicTrack->id,
             'sections' => [
@@ -419,5 +418,26 @@ class InvitationSettingsTest extends TestCase
         $this->assertSame('1 Korintus 13:4', $couple->quote_source);
         $this->assertTrue($couple->hasSection('quote'));
         $this->assertSame('Untaian Firman Suci', $couple->getSectionTitle('quote'));
+    }
+
+    public function test_updating_settings_without_cover_title_or_greeting_badge_preserves_existing_values(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'cover_title' => 'The Engagement Of',
+            'greeting_badge' => 'Walimatul Ursy',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('couple.invitation-settings.update', $couple), [
+            'bride_name' => 'Siti Sarah',
+            'groom_name' => 'Radityo Baskoro',
+        ]);
+
+        $response->assertRedirect(route('couple.invitation-settings.edit', $couple));
+        $couple->refresh();
+
+        $this->assertSame('The Engagement Of', $couple->cover_title);
+        $this->assertSame('Walimatul Ursy', $couple->greeting_badge);
     }
 }
