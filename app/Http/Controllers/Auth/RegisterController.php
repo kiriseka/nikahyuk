@@ -42,14 +42,8 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
-            'bride_name' => ['required', 'string', 'max:255'],
-            'groom_name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:couples,slug', 'regex:/^[a-z0-9-]+$/'],
-            'wedding_date' => ['nullable', 'date'],
         ], [
             'email.unique' => 'Email ini sudah terdaftar. Silakan login atau gunakan email lain.',
-            'slug.unique' => 'Tautan / slug ini sudah digunakan pasangan lain. Silakan pilih slug lain.',
-            'slug.regex' => 'Format slug hanya boleh berisi huruf kecil, angka, dan tanda minus (-).',
             'password.min' => 'Password minimal harus 6 karakter.',
         ]);
 
@@ -59,10 +53,6 @@ class RegisterController extends Controller
             'name' => $validated['name'],
             'email' => $normalizedEmail,
             'password' => Hash::make($validated['password']),
-            'bride_name' => $validated['bride_name'],
-            'groom_name' => $validated['groom_name'],
-            'slug' => Str::slug($validated['slug']),
-            'wedding_date' => $validated['wedding_date'] ?? null,
         ];
 
         $otp = $this->otpService->generateOtp($normalizedEmail, $payload);
@@ -152,14 +142,26 @@ class RegisterController extends Controller
             $templateId = Template::where('is_active', true)->value('id')
                 ?? Template::where('slug', 'elegant')->value('id');
 
+            // Generate unique slug based on user's name
+            $baseSlug = Str::slug($payload['name']);
+            if (empty($baseSlug)) {
+                $baseSlug = 'undangan-'.strtolower(Str::random(5));
+            }
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Couple::where('slug', $slug)->exists()) {
+                $slug = $baseSlug.'-'.$counter;
+                $counter++;
+            }
+
             // 2. Create Couple profile
             $couple = Couple::create([
                 'user_id' => $user->id,
                 'template_id' => $templateId,
-                'slug' => $payload['slug'],
-                'bride_name' => $payload['bride_name'],
-                'groom_name' => $payload['groom_name'],
-                'wedding_date' => $payload['wedding_date'] ?? null,
+                'slug' => $slug,
+                'bride_name' => $payload['name'],
+                'groom_name' => 'Pasangan',
+                'wedding_date' => null,
                 'plan' => 'free',
                 'sections_config' => $defaultSections,
                 'subscription_expires_at' => now()->addDays(30),

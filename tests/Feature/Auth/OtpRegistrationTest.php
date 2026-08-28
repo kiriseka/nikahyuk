@@ -36,7 +36,7 @@ class OtpRegistrationTest extends TestCase
     {
         $response = $this->get(route('register'));
         $response->assertOk();
-        $response->assertSee('Daftar Akun Mempelai');
+        $response->assertSee('Buat Akun Gratis');
     }
 
     public function test_user_can_submit_registration_and_receive_queued_otp_email(): void
@@ -44,13 +44,9 @@ class OtpRegistrationTest extends TestCase
         Mail::fake();
 
         $formData = [
-            'name' => 'Amanda & Rizky',
+            'name' => 'Amanda Putri',
             'email' => 'amanda@example.com',
             'password' => 'secret123',
-            'bride_name' => 'Amanda Putri',
-            'groom_name' => 'Rizky Pratama',
-            'slug' => 'amanda-rizky',
-            'wedding_date' => '2026-12-12',
         ];
 
         $response = $this->post(route('register.send-otp'), $formData);
@@ -67,20 +63,17 @@ class OtpRegistrationTest extends TestCase
         });
     }
 
-    public function test_registration_validation_fails_with_duplicate_email_or_invalid_slug(): void
+    public function test_registration_validation_fails_with_duplicate_email_or_short_password(): void
     {
         User::factory()->create(['email' => 'existing@example.com']);
 
         $response = $this->post(route('register.send-otp'), [
             'name' => 'Test User',
             'email' => 'existing@example.com',
-            'password' => 'secret123',
-            'bride_name' => 'Bride',
-            'groom_name' => 'Groom',
-            'slug' => 'valid-slug',
+            'password' => '123',
         ]);
 
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasErrors(['email', 'password']);
     }
 
     public function test_user_can_verify_valid_otp_and_account_is_created(): void
@@ -88,13 +81,9 @@ class OtpRegistrationTest extends TestCase
         $otpService = app(OtpVerificationService::class);
         $email = 'amanda@example.com';
         $payload = [
-            'name' => 'Amanda & Rizky',
+            'name' => 'Amanda Putri',
             'email' => $email,
             'password' => Hash::make('secret123'),
-            'bride_name' => 'Amanda Putri',
-            'groom_name' => 'Rizky Pratama',
-            'slug' => 'amanda-rizky',
-            'wedding_date' => '2026-12-12',
         ];
 
         $otp = $otpService->generateOtp($email, $payload);
@@ -105,20 +94,18 @@ class OtpRegistrationTest extends TestCase
                 'otp' => $otp,
             ]);
 
-        $response->assertRedirect(route('couple.dashboard', ['couple' => 'amanda-rizky']));
-
         $this->assertDatabaseHas('users', [
             'email' => $email,
             'role' => 'couple',
         ]);
 
         $this->assertDatabaseHas('couples', [
-            'slug' => 'amanda-rizky',
+            'slug' => 'amanda-putri',
             'bride_name' => 'Amanda Putri',
-            'groom_name' => 'Rizky Pratama',
             'plan' => 'free',
         ]);
 
+        $response->assertRedirect(route('couple.dashboard', ['couple' => 'amanda-putri']));
         $this->assertAuthenticated();
         $this->assertDatabaseMissing('otp_verifications', ['email' => $email]);
     }
@@ -131,9 +118,6 @@ class OtpRegistrationTest extends TestCase
             'name' => 'Amanda',
             'email' => $email,
             'password' => Hash::make('secret123'),
-            'bride_name' => 'Amanda',
-            'groom_name' => 'Rizky',
-            'slug' => 'amanda-rizky-invalid',
         ];
 
         $otpService->generateOtp($email, $payload);
@@ -160,9 +144,6 @@ class OtpRegistrationTest extends TestCase
             'name' => 'Amanda',
             'email' => $email,
             'password' => Hash::make('secret123'),
-            'bride_name' => 'Amanda',
-            'groom_name' => 'Rizky',
-            'slug' => 'amanda-rizky-expired',
         ];
 
         $otp = $otpService->generateOtp($email, $payload);
