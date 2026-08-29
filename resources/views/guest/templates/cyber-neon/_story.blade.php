@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON STORY SECTION ────────────────────────── --}}
-<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up">
+<section id="story" class="relative text-center py-10 overflow-hidden" data-aos="fade-up" data-builder-section="story" class="@if(!empty($isBuilder) && !$couple->hasSection('story')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-bold mb-1">Our Journey</p>
         <h2 class="text-2xl sm:text-3xl text-white font-bold">

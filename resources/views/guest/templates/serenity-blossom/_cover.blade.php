@@ -62,7 +62,7 @@
                         <img src="{{ $couple->couple_photo_url }}" alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}" class="w-full h-full object-cover">
                     @else
                         <span class="font-serif text-xl sm:text-2xl text-[#537a99] font-semibold">
-                            {{ mb_substr($couple->bride_nickname ?? $couple->bride_name, 0, 1) }} &amp; {{ mb_substr($couple->groom_nickname ?? $couple->groom_name, 0, 1) }}
+                            {{ $couple->bride_initial }} &amp; {{ $couple->groom_initial }}
                         </span>
                     @endif
                 </div>

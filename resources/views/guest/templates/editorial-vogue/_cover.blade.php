@@ -4,7 +4,8 @@
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
      x-transition:leave-end="opacity-0 scale-105 -translate-y-full pointer-events-none"
-     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0a0a0a] text-[#f4f4f5] select-none p-4">
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0a0a0a] text-[#f4f4f5] select-none p-4"
+     @if(!empty($isBuilder)) style="display: none !important;" @endif>
 
     {{-- Editorial Issue Header / Marquee Tape --}}
     <div class="absolute top-0 left-0 right-0 py-2 border-b border-[#e2d9cc]/20 bg-[#121212] overflow-hidden whitespace-nowrap">
@@ -25,12 +26,12 @@
                 <span>{{ $couple->wedding_date?->format('Y') ?? date('Y') }}</span>
             </div>
             <p class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold">
-                {{ $couple->greeting_badge_text }}
+                <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
             </p>
         </div>
 
         {{-- Couple Portrait Frame in Magazine Cover Layout --}}
-        @if($couple->couple_photo_url)
+        <div data-builder-photo="couple_photo" class="inline-block relative">@if($couple->couple_photo_url)
         <div class="relative w-32 h-44 my-3 shrink-0">
             <div class="w-full h-full overflow-hidden border border-[#e2d9cc]/50 shadow-2xl bg-black">
                 <img src="{{ $couple->couple_photo_url }}"
@@ -64,7 +65,7 @@
                 <span>{{ $couple->wedding_date->translatedFormat('d.m.Y') }}</span>
             </div>
             @endif
-        </div>
+        </div></div>
 
         {{-- Guest Recipient & Open Button --}}
         <div class="pt-3 pb-2 w-full">

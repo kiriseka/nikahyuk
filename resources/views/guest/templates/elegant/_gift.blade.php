@@ -1,95 +1,45 @@
-<section class="py-20 px-6">
-    <div class="max-w-lg mx-auto text-center">
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-60" style="color: var(--c-accent);">{{ $couple->getSectionTitle('gift', 'Hadiah / Angpao') }}</p>
-        <div class="h-px w-12 mx-auto mb-4" style="background-color: var(--c-primary);"></div>
-        <p class="font-invitation text-base italic mb-10 opacity-70" style="color: var(--c-accent);">
-            Doa restu Anda adalah hadiah terbaik. Jika ingin memberikan tanda kasih, Anda dapat mengirimkan melalui pilihan berikut.
+{{-- ─── ELEGANT GIFT SECTION ───────────────────────────────────── --}}
+<section id="gift" data-builder-section="gift" class="relative py-20 px-6 text-center @if(!empty($isBuilder) && !$couple->hasSection('gift')) builder-section-hidden @endif" data-aos="fade-up" x-data="{ copiedIndex: null }">
+    <div class="max-w-xl mx-auto">
+        <p data-builder-section="gift" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#8b6f47] font-semibold mb-2">
+            {{ $couple->getSectionSubtitle('gift', 'Tanda Kasih') }}
+        </p>
+        <h2 data-builder-section="gift" data-builder-part="title" class="font-serif text-3xl sm:text-4xl text-[#2d2d2d] mb-3">
+            {{ $couple->getSectionTitle('gift', 'Hadiah & Angpao Digital') }}
+        </h2>
+        <div class="w-16 h-0.5 bg-[#c9a87c] mx-auto mb-4"></div>
+        <p data-builder-section="gift" data-builder-part="content" data-multiline="true" class="text-xs sm:text-sm text-[#8b6f47] max-w-md mx-auto mb-10 leading-relaxed">
+            {{ $couple->getSectionContent('gift', 'Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila Anda ingin memberikan tanda kasih secara digital, Anda dapat menggunakan rekening berikut:') }}
         </p>
 
-        <div class="space-y-6">
-            @foreach($accounts as $account)
-            <div class="border rounded-sm p-6 text-left" style="border-color: var(--c-primary); border-opacity: 0.3; background-color: rgba(255,255,255,0.4);">
-                
-                {{-- 1. QRIS CARD --}}
-                @if($account->isQris())
-                <div class="text-center space-y-3">
-                    <p class="font-sans text-xs tracking-widest uppercase opacity-70" style="color: var(--c-accent);">
-                        📱 {{ $account->bank_name }}
-                    </p>
-                    @if($account->account_name)
-                    <p class="font-sans text-xs opacity-60" style="color: var(--c-accent);">
-                        a.n. {{ $account->account_name }}
-                    </p>
-                    @endif
-
-                    @if($account->qr_code_url)
-                    <div class="flex justify-center my-2">
-                        <img src="{{ $account->qr_code_url }}" alt="QRIS {{ $account->bank_name }}"
-                             class="w-40 h-40 object-contain rounded border p-1 bg-white" style="border-color: var(--c-primary);">
-                    </div>
-                    <a href="{{ $account->qr_code_url }}" download="QRIS-{{ Str::slug($account->bank_name) }}" target="_blank"
-                       class="inline-block font-sans text-xs border rounded-full px-5 py-2 transition-colors hover:opacity-80"
-                       style="border-color: var(--c-primary); color: var(--c-primary);">
-                        Unduh QRIS ↗
-                    </a>
-                    @endif
+        <div class="space-y-4">
+            @foreach($couple->giftAccounts as $index => $gift)
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-[#c9a87c]/30 shadow-md text-left relative overflow-hidden" data-aos="fade-up" data-aos-delay="{{ $loop->iteration * 100 }}">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-serif font-bold text-[#c9a87c] uppercase tracking-wider">
+                        {{ $gift->bank_name }}
+                    </span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#fdfbf7] text-[#8b6f47] border border-[#c9a87c]/30">
+                        Digital Transfer
+                    </span>
                 </div>
 
-                {{-- 2. PHYSICAL DELIVERY ADDRESS CARD --}}
-                @elseif($account->isAddress())
-                <div class="flex items-start justify-between gap-4">
-                    <div class="space-y-1">
-                        <p class="font-sans text-xs tracking-widest uppercase opacity-60" style="color: var(--c-accent);">
-                            📦 {{ $account->bank_name }}
-                        </p>
-                        <p class="font-invitation text-xl font-semibold" style="color: var(--c-charcoal, #333);">
-                            {{ $account->account_name }}
-                        </p>
-                        @if($account->phone_number)
-                        <p class="font-sans text-xs opacity-70" style="color: var(--c-accent);">
-                            📞 {{ $account->phone_number }}
-                        </p>
-                        @endif
-                        <p class="font-sans text-xs opacity-80 pt-2 border-t mt-2 leading-relaxed" style="border-color: var(--c-primary); border-opacity: 0.2; color: var(--c-charcoal, #444);">
-                            📍 {{ $account->address }}
-                        </p>
-                    </div>
-                    <button onclick="navigator.clipboard.writeText('{{ addslashes($account->account_name . "\n" . ($account->phone_number ? $account->phone_number . "\n" : '') . $account->address) }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Alamat', 2000); })"
-                            class="shrink-0 font-sans text-xs border rounded-full px-4 py-2 transition-colors cursor-pointer"
-                            style="border-color: var(--c-primary); color: var(--c-primary);">
-                        Salin Alamat
-                    </button>
-                </div>
-
-                {{-- 3. BANK TRANSFER / E-WALLET CARD --}}
-                @else
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center justify-between bg-[#fdfbf7] p-3.5 rounded-xl border border-[#c9a87c]/20">
                     <div>
-                        <p class="font-sans text-xs tracking-widest uppercase mb-1 opacity-60" style="color: var(--c-accent);">
-                            💳 {{ $account->bank_name }}
+                        <p class="text-[11px] text-[#8b6f47]">Nomor Rekening:</p>
+                        <p class="font-mono text-base font-bold text-[#2d2d2d] tracking-wider select-all">
+                            {{ $gift->account_number }}
                         </p>
-                        <p class="font-invitation text-2xl" style="color: var(--c-charcoal, #333);">
-                            {{ $account->account_number }}
-                        </p>
-                        <p class="font-sans text-sm mt-1 opacity-70" style="color: var(--c-accent);">
-                            a.n. {{ $account->account_name }}
-                        </p>
+                        <p class="text-xs text-[#c9a87c] mt-0.5 font-medium">a.n. {{ $gift->account_name }}</p>
                     </div>
-                    <button onclick="navigator.clipboard.writeText('{{ $account->account_number }}').then(() => { this.textContent = '✓ Disalin'; setTimeout(() => this.textContent = 'Salin Rekening', 2000); })"
-                            class="shrink-0 font-sans text-xs border rounded-full px-4 py-2 transition-colors cursor-pointer"
-                            style="border-color: var(--c-primary); color: var(--c-primary);">
-                        Salin Rekening
+
+                    <button type="button"
+                            @click="navigator.clipboard.writeText('{{ $gift->account_number }}'); copiedIndex = {{ $index }}; setTimeout(() => copiedIndex = null, 2500)"
+                            class="px-4 py-2 rounded-xl bg-[#c9a87c] hover:bg-[#8b6f47] text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-xs">
+                        <span x-show="copiedIndex !== {{ $index }}">Salin</span>
+                        <span x-show="copiedIndex === {{ $index }}" class="text-white font-bold">Tersalin!</span>
                     </button>
                 </div>
-
-                @if($account->qr_code_url)
-                <div class="mt-4 flex justify-center">
-                    <img src="{{ $account->qr_code_url }}" alt="QR {{ $account->bank_name }}"
-                         class="w-32 h-32 object-contain rounded border p-1 bg-white">
-                </div>
-                @endif
-                @endif
-
             </div>
             @endforeach
         </div>

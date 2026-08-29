@@ -1,5 +1,5 @@
 {{-- ─── RSVP / KONFIRMASI KEHADIRAN ────────────────────────── --}}
-<section id="rsvp" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white">
+<section id="rsvp" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white" data-builder-section="rsvp" class="@if(!empty($isBuilder) && !$couple->hasSection('rsvp')) builder-section-hidden @endif">
     {{-- Background Megamendung Clouds for 3D Depth --}}
     <div class="absolute top-8 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
         <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 

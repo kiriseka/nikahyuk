@@ -1,5 +1,5 @@
 {{-- ─── EMERALD BOTANICAL FOOTER ────────────────────────── --}}
-<footer class="pt-10 pb-4 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#94a3b8] space-y-3" data-aos="fade-up" data-builder-section="footer" class="@if(!empty($isBuilder) && !$couple->hasSection('footer')) builder-section-hidden @endif">
     <div class="w-16 h-0.5 bg-[#d4af37]/40 mx-auto"></div>
     <p class="font-serif text-lg text-[#f8fafc]">Terima Kasih</p>
     <p class="text-xs font-serif text-[#d4af37] uppercase tracking-widest">

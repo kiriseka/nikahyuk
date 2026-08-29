@@ -3,7 +3,7 @@
          x-data="{
              copiedKey: null,
              copyToClipboard(text, key) {
-                 navigator.clipboard.writeText(text).then(() => {
+                 navigator.clipboard.writeText(text).then(() = data-builder-section="gift" class="@if(!empty($isBuilder) && !$couple->hasSection('gift')) builder-section-hidden @endif"> {
                      this.copiedKey = key;
                      setTimeout(() => { this.copiedKey = null; }, 2500);
                  });

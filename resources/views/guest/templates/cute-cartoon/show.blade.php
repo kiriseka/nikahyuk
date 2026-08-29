@@ -12,7 +12,7 @@
     {{-- Google Fonts (Fredoka, Pacifico, Amiri, Plus Jakarta Sans) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400&family=Anek+Kannada:wght@300;400;500;600;700&family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Prata&family=Sacramento&display=swap" rel="stylesheet">
 
     {{-- AOS (Animate On Scroll) --}}
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
@@ -97,7 +97,7 @@
     <script>
         function cuteCartoon() {
             return {
-                opened: false,
+                opened: {{ !empty($isBuilder) ? 'true' : 'false' }},
                 isPlaying: false,
 
                 init() {
@@ -263,7 +263,18 @@
 </head>
 <body x-data="cuteCartoon()"
       :class="opened ? 'overflow-auto' : 'overflow-hidden max-h-screen'"
-      class="antialiased selection:bg-pink-200 selection:text-pink-900">
+      class="antialiased selection:bg-pink-200 selection:text-pink-900 @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
+    {{-- Live Visual Builder Floating Bar --}}
+    @if(!empty($isBuilder))
+        @include('couple.builder._live_toolbar', [
+            'couple' => $couple,
+            'availableSections' => $availableSections ?? \App\Models\Couple::defaultSections(),
+            'currentSections' => $currentSections ?? $couple->sections_config ?? \App\Models\Couple::defaultSections(),
+            'musicTracks' => $musicTracks ?? collect(),
+            'templates' => $templates ?? collect(),
+        ])
+    @endif
+
 
     {{-- Ambient Cute Floating Particles Container --}}
     <div id="cc-particles-container" class="pointer-events-none fixed inset-0 overflow-hidden" style="z-index: 55;"></div>
@@ -284,67 +295,39 @@
     @include('guest.templates.cute-cartoon._cover', ['couple' => $couple, 'guestName' => $guestName])
 
     {{-- Main Invitation Content (Revealed After Opening) --}}
-    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">
+    <main class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4" id="builder-sections-main-container">
         
         {{-- 2. Hero Section --}}
         @include('guest.templates.cute-cartoon._hero', ['couple' => $couple])
 
-        {{-- 3. Holy Verse / Quote Section --}}
-        @if($couple->hasSection('quote'))
-            @include('guest.templates.cute-cartoon._quote', ['couple' => $couple])
-        @endif
-
-        {{-- 4. Bride & Groom Profile Section --}}
-        @include('guest.templates.cute-cartoon._profile', ['couple' => $couple])
-
-        {{-- 5. Live Countdown Section --}}
-        @if($couple->hasSection('countdown'))
-            @include('guest.templates.cute-cartoon._countdown', ['couple' => $couple])
-        @endif
-
-        {{-- 6. Events / Schedule Section --}}
-        @if($couple->hasSection('events') && $couple->events->isNotEmpty())
-            @include('guest.templates.cute-cartoon._events', ['couple' => $couple])
-        @endif
-
-        {{-- 7. Location & Interactive Map Section --}}
-        @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
-            @include('guest.templates.cute-cartoon._map', ['couple' => $couple])
-        @endif
-
-        {{-- 8. Love Story Section --}}
-        @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
-            @include('guest.templates.cute-cartoon._story', ['couple' => $couple])
-        @endif
-
-        {{-- 9. Photo Gallery Section --}}
-        @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
-            @include('guest.templates.cute-cartoon._gallery', ['couple' => $couple])
-        @endif
-
-        {{-- 10. Gift & Tanda Kasih Section --}}
-        {{-- VIDEO --}}
-@include('guest.templates.common._video', ['couple' => $couple])
-
-@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
-            @include('guest.templates.cute-cartoon._gift', ['couple' => $couple])
-        @endif
-
-        {{-- 11. RSVP Section --}}
-        @if($couple->hasSection('rsvp'))
-            @include('guest.templates.cute-cartoon._rsvp', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- 12. Guestbook / Doa Restu Section --}}
-        @if($couple->hasSection('guestbook'))
-            @include('guest.templates.cute-cartoon._guestbook', ['couple' => $couple, 'guestName' => $guestName])
-        @endif
-
-        {{-- 13. QR Code Check-in Pass --}}
-        @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
-
-        {{-- 14. Footer Section --}}
-        @include('guest.templates.cute-cartoon._footer', ['couple' => $couple])
+                {{-- Modular Sections Rendered in Dynamic Custom Order --}}
+        @foreach($couple->getOrderedSections() as $sectionKey)
+            @if($sectionKey === 'quote' && (!empty($isBuilder) || $couple->hasSection('quote')))
+                @include('guest.templates.cute-cartoon._quote', ['couple' => $couple])
+            @elseif($sectionKey === 'profile')
+                @include('guest.templates.cute-cartoon._profile', ['couple' => $couple])
+            @elseif($sectionKey === 'countdown' && (!empty($isBuilder) || $couple->hasSection('countdown')))
+                @include('guest.templates.cute-cartoon._countdown', ['couple' => $couple])
+            @elseif($sectionKey === 'events' && (!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty())))
+                @include('guest.templates.cute-cartoon._events', ['couple' => $couple])
+            @elseif($sectionKey === 'location' && (!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))))
+                @include('guest.templates.cute-cartoon._map', ['couple' => $couple])
+            @elseif($sectionKey === 'story' && (!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))))
+                @include('guest.templates.cute-cartoon._story', ['couple' => $couple])
+            @elseif($sectionKey === 'gallery' && (!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())))
+                @include('guest.templates.cute-cartoon._gallery', ['couple' => $couple])
+            @elseif($sectionKey === 'video' && (!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())))
+                @include('guest.templates.cute-cartoon._video', ['couple' => $couple])
+            @elseif($sectionKey === 'gift' && (!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())))
+                @include('guest.templates.cute-cartoon._gift', ['couple' => $couple])
+            @elseif($sectionKey === 'rsvp' && (!empty($isBuilder) || $couple->hasSection('rsvp')))
+                @include('guest.templates.cute-cartoon._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'guestbook' && (!empty($isBuilder) || $couple->hasSection('guestbook')))
+                @include('guest.templates.cute-cartoon._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'footer' && (!empty($isBuilder) || $couple->hasSection('footer')))
+                @include('guest.templates.cute-cartoon._footer', ['couple' => $couple])
+            @endif
+        @endforeach
 
     </main>
 

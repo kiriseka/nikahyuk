@@ -362,4 +362,53 @@ class VisualBuilderTest extends TestCase
         $this->assertNotContains('non_existent_section', $ordered);
         $this->assertCount(count(Couple::defaultSections()) - 1, $ordered); // minus music which is audio
     }
+
+    public function test_builder_renders_safely_when_spouse_names_are_empty_and_shows_quick_setup_modal(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'bride_name' => 'Sarah Putri',
+            'bride_nickname' => 'Sarah',
+            'groom_name' => 'Pasangan',
+            'groom_nickname' => null,
+        ]);
+
+        $this->assertTrue($couple->hasUnconfiguredSpouseNames());
+
+        $response = $this->actingAs($user)->get(route('couple.builder.index', $couple));
+
+        $response->assertOk();
+        $response->assertSee('showQuickSetupModal: true', false);
+        $response->assertSee('Selamat Datang di Visual Builder!');
+        $response->assertSee('Nama Mempelai Wanita (Bride)');
+        $response->assertSee('Nama Mempelai Pria (Groom)');
+    }
+
+    public function test_couple_can_save_quick_setup_names_via_builder_ajax(): void
+    {
+        $user = User::factory()->couple()->create();
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'bride_name' => 'Sarah Putri',
+            'groom_name' => 'Pasangan',
+        ]);
+
+        $response1 = $this->actingAs($user)->postJson(route('couple.builder.update-field', $couple), [
+            'field' => 'bride_name',
+            'value' => 'Siti Nurhaliza',
+        ]);
+        $response1->assertOk()->assertJson(['success' => true]);
+
+        $response2 = $this->actingAs($user)->postJson(route('couple.builder.update-field', $couple), [
+            'field' => 'groom_name',
+            'value' => 'Muhammad Rizky',
+        ]);
+        $response2->assertOk()->assertJson(['success' => true]);
+
+        $couple->refresh();
+        $this->assertSame('Siti Nurhaliza', $couple->bride_name);
+        $this->assertSame('Muhammad Rizky', $couple->groom_name);
+        $this->assertFalse($couple->hasUnconfiguredSpouseNames());
+    }
 }

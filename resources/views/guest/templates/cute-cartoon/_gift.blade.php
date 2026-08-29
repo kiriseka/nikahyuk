@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON GIFT SECTION ────────────────────────── --}}
-<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
+<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }" data-builder-section="gift" class="@if(!empty($isBuilder) && !$couple->hasSection('gift')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Tanda Kasih</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

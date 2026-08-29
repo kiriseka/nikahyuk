@@ -1,5 +1,5 @@
 {{-- ─── GROOM & BRIDE PROFILES ─────────────────────────────── --}}
-<section id="coupleProfile" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#526f84] via-[#466377] to-[#526f84] text-white">
+<section id="coupleProfile" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#526f84] via-[#466377] to-[#526f84] text-white" data-builder-section="profile">
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
@@ -39,7 +39,7 @@
                     <div class="relative w-36 h-48 sm:w-40 sm:h-52 shrink-0">
                         <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-3 border-[#d4af37] shadow-lg bg-stone-100 relative z-10">
                             @if($couple->bride_photo_url)
-                            <img src="{{ $couple->bride_photo_url }}" alt="{{ $couple->bride_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <img src="{{ $couple->bride_photo_url }}" alt="<span data-builder-field="bride_name">{{ $couple->bride_name }}</span>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                             @else
                             <div class="w-full h-full flex items-center justify-center bg-[#526f84]/10 text-[#526f84] font-title text-4xl">
                                 {{ substr($couple->bride_name, 0, 1) }}
@@ -55,12 +55,12 @@
                             Mempelai Wanita
                         </span>
                         <h3 class="font-title text-3xl sm:text-4xl text-[#22323d] font-bold leading-tight my-1">
-                            {{ $couple->bride_name }}
+                            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
                         </h3>
                         @if($couple->bride_parents)
                         <p class="font-content text-xs text-[#526f84] mt-2 leading-relaxed">
                             Putri tercinta dari: <br>
-                            <strong class="text-[#22323d] font-semibold">{{ $couple->bride_parents }}</strong>
+                            <strong class="text-[#22323d] font-semibold"><span data-builder-field="bride_parents">{{ $couple->bride_parents }}</span></strong>
                         </p>
                         @endif
 
@@ -116,7 +116,7 @@
                     <div class="relative w-36 h-48 sm:w-40 sm:h-52 shrink-0">
                         <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-3 border-[#d4af37] shadow-lg bg-stone-100 relative z-10">
                             @if($couple->groom_photo_url)
-                            <img src="{{ $couple->groom_photo_url }}" alt="{{ $couple->groom_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <img src="{{ $couple->groom_photo_url }}" alt="<span data-builder-field="groom_name">{{ $couple->groom_name }}</span>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
                             @else
                             <div class="w-full h-full flex items-center justify-center bg-[#526f84]/10 text-[#526f84] font-title text-4xl">
                                 {{ substr($couple->groom_name, 0, 1) }}
@@ -132,12 +132,12 @@
                             Mempelai Pria
                         </span>
                         <h3 class="font-title text-3xl sm:text-4xl text-[#22323d] font-bold leading-tight my-1">
-                            {{ $couple->groom_name }}
+                            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
                         </h3>
                         @if($couple->groom_parents)
                         <p class="font-content text-xs text-[#526f84] mt-2 leading-relaxed">
                             Putra tercinta dari: <br>
-                            <strong class="text-[#22323d] font-semibold">{{ $couple->groom_parents }}</strong>
+                            <strong class="text-[#22323d] font-semibold"><span data-builder-field="groom_parents">{{ $couple->groom_parents }}</span></strong>
                         </p>
                         @endif
 

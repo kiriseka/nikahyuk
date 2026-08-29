@@ -1,5 +1,5 @@
 {{-- ─── RANGKAIAN ACARA / EVENTS ───────────────────────────── --}}
-<section id="list-rundown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#526f84] via-[#466377] to-[#526f84] text-white">
+<section id="list-rundown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#526f84] via-[#466377] to-[#526f84] text-white" data-builder-section="events" class="@if(!empty($isBuilder) && !$couple->hasSection('events')) builder-section-hidden @endif">
     {{-- Background Megamendung Clouds --}}
     <div class="absolute top-6 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
         <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 

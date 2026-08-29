@@ -32,11 +32,11 @@
 
         <p class="text-xs uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold mb-1"
            data-aos="fade-up" data-aos-delay="100">
-            {{ $couple->greeting_badge_text }}
+            <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
         </p>
         <h2 class="text-sm uppercase tracking-[0.25em] text-white/90 font-content font-bold mb-6"
             data-aos="fade-up" data-aos-delay="200">
-            {{ $couple->cover_title_text }}
+            <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
         </h2>
 
         {{-- Arched Couple Photo Frame with 3D Mouse Tilt & Scroll Parallax --}}
@@ -65,7 +65,7 @@
         {{-- Couple Names in Great Vibes Script --}}
         <h1 class="font-title text-5xl sm:text-6xl text-[#fbf7f4] leading-tight drop-shadow-md"
             data-aos="fade-up" data-aos-delay="400">
-            {{ $couple->bride_name }}
+            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
         </h1>
         <div class="flex items-center justify-center gap-3 my-1"
              data-aos="zoom-in" data-aos-delay="450">
@@ -75,7 +75,7 @@
         </div>
         <h1 class="font-title text-5xl sm:text-6xl text-[#fbf7f4] leading-tight drop-shadow-md"
             data-aos="fade-up" data-aos-delay="500">
-            {{ $couple->groom_name }}
+            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
         </h1>
 
         @if($couple->wedding_date)

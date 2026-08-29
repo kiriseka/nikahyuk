@@ -1,5 +1,5 @@
 {{-- ─── JAVANESE KERATON MAP SECTION ────────────────────────── --}}
-<section id="location" class="relative text-center" data-aos="fade-up">
+<section id="location" class="relative text-center" data-aos="fade-up" data-builder-section="location" class="@if(!empty($isBuilder) && !$couple->hasSection('location')) builder-section-hidden @endif">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#e5c158] font-cinzel font-semibold mb-1">Denah &amp; Lokasi</p>
         <h2 class="font-royal text-2xl sm:text-3xl text-[#faf6f0]">
@@ -10,11 +10,11 @@
 
     <div class="jk-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         @if($couple->venue_name)
-            <h3 class="font-royal text-xl sm:text-2xl text-[#faf6f0] mb-2">{{ $couple->venue_name }}</h3>
+            <h3 class="font-royal text-xl sm:text-2xl text-[#faf6f0] mb-2"><span data-builder-field="venue_name">{{ $couple->venue_name }}</span></h3>
         @endif
 
         @if($couple->venue_address)
-            <p class="text-xs sm:text-sm text-[#c4b59d] max-w-md mx-auto mb-6">{{ $couple->venue_address }}</p>
+            <p class="text-xs sm:text-sm text-[#c4b59d] max-w-md mx-auto mb-6"><span data-builder-field="venue_address">{{ $couple->venue_address }}</span></p>
         @endif
 
         {{-- Leaflet Interactive Map --}}

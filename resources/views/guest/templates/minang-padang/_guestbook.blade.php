@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG GUESTBOOK SECTION ────────────────────────── --}}
-<section id="guestbook" class="mp-section" data-aos="fade-up">
+<section id="guestbook" class="mp-section" data-aos="fade-up" data-builder-section="guestbook" class="@if(!empty($isBuilder) && !$couple->hasSection('guestbook')) builder-section-hidden @endif">
     <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Ucapan &amp; Doa</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

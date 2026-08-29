@@ -4,7 +4,8 @@
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
      x-transition:leave-end="opacity-0 scale-105 -translate-y-full pointer-events-none"
-     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#0c2340] via-[#071526] to-[#040d18] text-[#f8fafc] select-none p-4">
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#0c2340] via-[#071526] to-[#040d18] text-[#f8fafc] select-none p-4"
+     @if(!empty($isBuilder)) style="display: none !important;" @endif>
 
     {{-- Coastal Wave & Pearl Mandala Pattern --}}
     <div class="absolute top-10 left-1/2 -translate-x-1/2 w-64 h-64 opacity-20 pointer-events-none text-[#38bdf8]">
@@ -23,17 +24,17 @@
             <div class="flex items-center justify-center gap-2 mb-2">
                 <span class="h-px w-6 bg-[#38bdf8]/50"></span>
                 <span class="text-xs uppercase tracking-[0.3em] text-[#38bdf8] font-ocean font-bold">
-                    {{ $couple->greeting_badge_text }}
+                    <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
                 </span>
                 <span class="h-px w-6 bg-[#38bdf8]/50"></span>
             </div>
             <p class="text-xs uppercase tracking-[0.25em] text-[#94a3b8] font-montserrat">
-                {{ $couple->cover_title_text }}
+                <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
             </p>
         </div>
 
         {{-- Couple Portrait Frame in Oceanic Arch --}}
-        @if($couple->couple_photo_url)
+        <div data-builder-photo="couple_photo" class="inline-block relative">@if($couple->couple_photo_url)
         <div class="relative w-28 h-36 my-3 shrink-0">
             <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#fef08a] shadow-2xl bg-[#040d18]">
                 <img src="{{ $couple->couple_photo_url }}"
@@ -70,7 +71,7 @@
                 <span>{{ $couple->wedding_date->translatedFormat('l, d F Y') }}</span>
             </div>
             @endif
-        </div>
+        </div></div>
 
         {{-- Guest Recipient & Open Button --}}
         <div class="pt-3 pb-2 w-full">

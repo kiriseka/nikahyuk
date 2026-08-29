@@ -4,7 +4,8 @@
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
      x-transition:leave-end="opacity-0 scale-105 -translate-y-full pointer-events-none"
-     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#064e3b] via-[#022c22] to-[#011a14] text-[#f8fafc] select-none p-4">
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#064e3b] via-[#022c22] to-[#011a14] text-[#f8fafc] select-none p-4"
+     @if(!empty($isBuilder)) style="display: none !important;" @endif>
 
     {{-- Botanical Terrarium Geometric Hexagon Pattern --}}
     <div class="absolute top-10 left-1/2 -translate-x-1/2 w-64 h-64 opacity-15 pointer-events-none">
@@ -22,17 +23,17 @@
             <div class="flex items-center justify-center gap-2 mb-2">
                 <span class="h-px w-6 bg-[#d4af37]/50"></span>
                 <span class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-serif font-semibold">
-                    {{ $couple->greeting_badge_text }}
+                    <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
                 </span>
                 <span class="h-px w-6 bg-[#d4af37]/50"></span>
             </div>
             <p class="text-xs uppercase tracking-[0.25em] text-[#cbd5e1] font-serif font-medium">
-                {{ $couple->cover_title_text }}
+                <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
             </p>
         </div>
 
         {{-- Couple Portrait Frame --}}
-        @if($couple->couple_photo_url)
+        <div data-builder-photo="couple_photo" class="inline-block relative">@if($couple->couple_photo_url)
         <div class="relative w-28 h-36 my-3 shrink-0">
             <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#d4af37] shadow-2xl bg-[#011a14]">
                 <img src="{{ $couple->couple_photo_url }}"
@@ -69,7 +70,7 @@
                 <span>{{ $couple->wedding_date->translatedFormat('l, d F Y') }}</span>
             </div>
             @endif
-        </div>
+        </div></div>
 
         {{-- Guest Recipient & Open Button --}}
         <div class="pt-3 pb-2 w-full">

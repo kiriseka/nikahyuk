@@ -1,5 +1,5 @@
 {{-- ─── EDITORIAL VOGUE GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }" data-builder-section="gallery" class="@if(!empty($isBuilder) && !$couple->hasSection('gallery')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.35em] text-[#e2d9cc] font-cinzel font-semibold mb-1">Visual Anthology</p>
         <h2 class="font-editorial text-3xl sm:text-4xl text-[#f4f4f5] tracking-wide">

@@ -1,6 +1,6 @@
 {{-- ─── QUOTE / AYAT SUCI ─────────────────────────────────── --}}
 @if($couple->hasSection('quote'))
-<section id="quote" class="relative py-20 px-6 text-center overflow-hidden bg-[#526f84] text-white">
+<section id="quote" class="relative py-20 px-6 text-center overflow-hidden bg-[#526f84] text-white" data-builder-section="quote" class="@if(!empty($isBuilder) && !$couple->hasSection('quote')) builder-section-hidden @endif">
     {{-- Background Megamendung Clouds for 3D Depth --}}
     <div class="absolute top-6 -left-10 w-40 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
         <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 
@@ -19,7 +19,7 @@
         {{-- Arabic Calligraphy / Sacred Scripture with AOS --}}
         <p class="font-arabic text-2xl sm:text-3xl text-[#f5e6a3] mb-4 leading-loose drop-shadow-md" dir="rtl"
            data-aos="fade-down" data-aos-duration="1000">
-            {{ $couple->quote_arabic_text }}
+            <span data-builder-field="quote_arabic">{{ $couple->quote_arabic_text }}</span>
         </p>
         @endif
         
@@ -57,12 +57,12 @@
             </div>
 
             <p class="font-content text-sm sm:text-base italic leading-relaxed text-[#fbf7f4] mb-5">
-                "{{ $couple->quote_content_text }}"
+                "<span data-builder-field="quote_content" data-multiline="true">{{ $couple->quote_content_text }}</span>"
             </p>
             
             @if(!empty($couple->quote_source_text))
             <div class="inline-block px-5 py-1 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#f5e6a3] font-serif-royal font-bold text-xs uppercase tracking-widest shadow-inner">
-                — {{ $couple->quote_source_text }} —
+                — <span data-builder-field="quote_source">{{ $couple->quote_source_text }}</span> —
             </div>
             @endif
         </div>

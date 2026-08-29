@@ -11,10 +11,10 @@
 
     {{-- Subtitle Greeting --}}
     <p class="text-xs uppercase tracking-[0.35em] text-[#d4af37] font-serif font-semibold mb-1">
-        {{ $couple->greeting_badge_text }}
+        <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
     </p>
     <p class="text-xs uppercase tracking-[0.25em] text-[#cbd5e1] font-serif mb-4">
-        {{ $couple->cover_title_text }}
+        <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
     </p>
 
     {{-- Couple Portrait Frame --}}
@@ -32,7 +32,7 @@
     {{-- Couple Names in Script & Serif --}}
     <div class="py-2">
         <h1 class="font-script text-4xl sm:text-5xl text-[#f8fafc] leading-tight">
-            {{ $couple->bride_name }}
+            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
         </h1>
         <div class="flex items-center justify-center gap-4 my-2">
             <span class="h-px w-12 bg-[#d4af37]/50"></span>
@@ -40,7 +40,7 @@
             <span class="h-px w-12 bg-[#d4af37]/50"></span>
         </div>
         <h1 class="font-script text-4xl sm:text-5xl text-[#f8fafc] leading-tight">
-            {{ $couple->groom_name }}
+            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
         </h1>
     </div>
 

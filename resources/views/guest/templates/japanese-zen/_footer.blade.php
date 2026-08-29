@@ -1,5 +1,5 @@
 {{-- ─── JAPANESE ZEN FOOTER ────────────────────────── --}}
-<footer class="pt-10 pb-4 text-center text-xs text-[#64748b] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#64748b] space-y-3" data-aos="fade-up" data-builder-section="footer" class="@if(!empty($isBuilder) && !$couple->hasSection('footer')) builder-section-hidden @endif">
     <div class="w-16 h-0.5 bg-[#db7093]/40 mx-auto"></div>
     <p class="font-zen text-lg text-[#1e293b]">Arigatou Gozaimasu</p>
     <p class="text-xs font-zen text-[#db7093] uppercase tracking-widest">

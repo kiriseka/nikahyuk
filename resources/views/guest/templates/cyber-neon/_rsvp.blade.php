@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="relative text-center" data-aos="fade-up">
+<section id="rsvp" class="relative text-center" data-aos="fade-up" data-builder-section="rsvp" class="@if(!empty($isBuilder) && !$couple->hasSection('rsvp')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Konfirmasi</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">

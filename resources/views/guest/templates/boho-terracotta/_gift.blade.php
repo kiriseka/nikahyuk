@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA GIFT SECTION ────────────────────────── --}}
-<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }">
+<section id="gift" class="relative text-center" data-aos="fade-up" x-data="{ copiedIndex: null }" data-builder-section="gift" class="@if(!empty($isBuilder) && !$couple->hasSection('gift')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#c2410c] font-boho font-semibold mb-1">Tanda Kasih</p>
         <h2 class="font-boho text-2xl sm:text-3xl text-[#291a15]">

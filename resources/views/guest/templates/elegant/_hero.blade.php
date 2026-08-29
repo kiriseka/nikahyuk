@@ -1,104 +1,66 @@
-<section class="relative min-h-screen flex flex-col items-center justify-center text-center overflow-hidden"
-         style="background-color: var(--c-secondary);">
+{{-- ─── ELEGANT HERO SECTION ───────────────────────────────────── --}}
+<section id="hero" class="relative min-h-screen flex flex-col items-center justify-center text-center overflow-hidden bg-[#fdfbf7] px-6 py-20" data-aos="fade-up">
 
     {{-- Decorative floral corner ornaments --}}
-    <div class="absolute top-0 left-0 w-40 h-40 opacity-20 pointer-events-none" aria-hidden="true">
+    <div class="absolute top-0 left-0 w-40 h-40 opacity-25 pointer-events-none" aria-hidden="true">
         <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="currentColor" stroke-width="1.5" class="text-primary"/>
-            <circle cx="100" cy="0" r="3" fill="currentColor" class="text-primary"/>
-            <circle cx="0" cy="100" r="3" fill="currentColor" class="text-primary"/>
+            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="#c9a87c" stroke-width="1.5"/>
+            <circle cx="100" cy="0" r="3" fill="#c9a87c"/>
+            <circle cx="0" cy="100" r="3" fill="#c9a87c"/>
         </svg>
     </div>
-    <div class="absolute top-0 right-0 w-40 h-40 opacity-20 pointer-events-none rotate-90" aria-hidden="true">
+    <div class="absolute top-0 right-0 w-40 h-40 opacity-25 pointer-events-none rotate-90" aria-hidden="true">
         <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="currentColor" stroke-width="1.5" class="text-primary"/>
+            <path d="M0 0 Q50 50 0 100 Q50 50 100 0" stroke="#c9a87c" stroke-width="1.5"/>
         </svg>
     </div>
 
-    <div class="relative z-10 px-6 py-20 max-w-lg mx-auto">
-        {{-- Guest greeting --}}
-        @if($guestName)
-        <div class="mb-6">
-            <p class="font-sans text-xs tracking-[0.3em] uppercase mb-1 opacity-70" style="color: var(--c-accent);">
-                Kepada Yth.
-            </p>
-            <p class="font-invitation text-2xl italic" style="color: var(--c-primary);">
-                {{ $guestName }}
-            </p>
-            @if(isset($guest) && $guest)
-                <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
-                    @if($guest->isVip())
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-                            ⭐ Tamu Kehormatan (VIP)
-                        </span>
-                    @elseif($guest->isFamily())
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            🏡 Keluarga Besar
-                        </span>
-                    @elseif($guest->isCloseFriend())
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-300">
-                            ✨ Sahabat Dekat
-                        </span>
-                    @endif
-
-                    @if($guest->table_number)
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-800 border border-stone-300">
-                            🪑 Meja: {{ $guest->table_number }}
-                        </span>
-                    @endif
-                </div>
-                @if($guest->custom_greeting)
-                    <p class="mt-3 text-xs italic font-sans text-stone-600 bg-white/70 backdrop-blur-sm p-2.5 rounded-xl border border-stone-200/60 max-w-sm mx-auto">
-                        "{{ $guest->custom_greeting }}"
-                    </p>
-                @endif
-            @endif
-        </div>
-        @endif
-
+    <div class="relative z-10 max-w-lg mx-auto">
         {{-- Opening Badge --}}
-        <p class="font-sans text-xs tracking-[0.25em] uppercase mb-4 opacity-70" style="color: var(--c-accent);">
-            {{ $couple->greeting_badge_text }}
+        <p class="text-xs uppercase tracking-[0.3em] font-semibold mb-2 text-[#8b6f47]">
+            🌸 <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span> 🌸
         </p>
 
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-70" style="color: var(--c-accent);">
+        <p data-builder-field="cover_title" class="text-xs uppercase tracking-[0.25em] text-[#8b6f47] font-medium mb-4">
             {{ $couple->cover_title_text }}
         </p>
 
         {{-- Couple Picture Arch Frame --}}
-        @if($couple->couple_photo_url)
-        <div class="relative mx-auto w-44 h-60 sm:w-52 sm:h-68 my-6">
-            <div class="w-full h-full rounded-t-full rounded-b-lg overflow-hidden border-2 shadow-lg"
-                 style="border-color: var(--c-primary); background-color: var(--c-secondary);">
-                <img src="{{ $couple->couple_photo_url }}"
-                     alt="{{ $couple->bride_name }} & {{ $couple->groom_name }}"
-                     class="w-full h-full object-cover">
+        <div class="relative mx-auto w-44 h-60 sm:w-52 sm:h-68 my-6" data-builder-photo="couple_photo">
+            <div class="w-full h-full rounded-t-full rounded-b-xl overflow-hidden border-2 border-[#c9a87c] bg-[#fdfbf7] shadow-xl">
+                @if($couple->couple_photo_url)
+                    <img src="{{ $couple->couple_photo_url }}"
+                         alt="{{ $couple->bride_name }} &amp; {{ $couple->groom_name }}"
+                         class="w-full h-full object-cover">
+                @else
+                    <div class="w-full h-full flex items-center justify-center bg-[#f7f2ea] text-[#8b6f47] font-serif text-3xl">
+                        {{ $couple->bride_initial }} &amp; {{ $couple->groom_initial }}
+                    </div>
+                @endif
             </div>
-            <div class="absolute -inset-1.5 rounded-t-full rounded-b-xl border opacity-40 pointer-events-none"
-                 style="border-color: var(--c-primary);"></div>
+            <div class="absolute -inset-1.5 rounded-t-full rounded-b-2xl border border-[#dfb770]/60 pointer-events-none"></div>
         </div>
-        @endif
 
         {{-- Bride & Groom names --}}
-        <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-3" style="color: var(--c-charcoal, #2d2d2d);">
-            {{ $couple->bride_name }}
+        <h1 class="font-serif text-4xl sm:text-6xl text-[#2d2d2d] leading-tight my-2">
+            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
         </h1>
-        <div class="flex items-center justify-center gap-4 my-3">
-            <div class="h-px w-16" style="background-color: var(--c-primary); opacity: 0.5;"></div>
-            <span class="font-invitation text-2xl italic" style="color: var(--c-primary);">&amp;</span>
-            <div class="h-px w-16" style="background-color: var(--c-primary); opacity: 0.5;"></div>
+        <div class="flex items-center justify-center gap-4 my-2">
+            <div class="h-px w-16 bg-[#c9a87c]/50"></div>
+            <span class="font-serif text-2xl italic text-[#c9a87c]">&amp;</span>
+            <div class="h-px w-16 bg-[#c9a87c]/50"></div>
         </div>
-        <h1 class="font-invitation text-5xl md:text-7xl leading-tight mb-10" style="color: var(--c-charcoal, #2d2d2d);">
-            {{ $couple->groom_name }}
+        <h1 class="font-serif text-4xl sm:text-6xl text-[#2d2d2d] leading-tight mb-6">
+            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
         </h1>
 
         {{-- Date --}}
         @if($couple->wedding_date)
-        <div class="inline-block border rounded-sm px-8 py-4 mb-10" style="border-color: var(--c-primary); opacity: 0.9;">
-            <p class="font-sans text-xs tracking-[0.3em] uppercase mb-1 opacity-60" style="color: var(--c-accent);">
+        <div class="inline-block border border-[#c9a87c]/50 rounded-2xl px-6 py-2.5 my-4 bg-white/80 backdrop-blur-xs shadow-xs">
+            <p class="font-sans text-[11px] tracking-[0.25em] uppercase mb-0.5 text-[#8b6f47]">
                 {{ $couple->wedding_date->translatedFormat('l') }}
             </p>
-            <p class="font-invitation text-2xl" style="color: var(--c-primary);">
+            <p class="font-serif text-lg sm:text-xl font-bold text-[#c9a87c]">
                 {{ $couple->wedding_date->translatedFormat('d F Y') }}
             </p>
         </div>
@@ -106,20 +68,16 @@
 
         {{-- Venue --}}
         @if($couple->venue_name)
-        <p class="font-sans text-sm opacity-70" style="color: var(--c-accent);">
-            {{ $couple->venue_name }}
+        <p class="text-xs sm:text-sm text-[#8b6f47] mt-2">
+            📍 <span data-builder-field="venue_name">{{ $couple->venue_name }}</span>
         </p>
-        @if($couple->venue_address)
-        <p class="font-sans text-xs mt-1 opacity-50" style="color: var(--c-accent);">
-            {{ $couple->venue_address }}
-        </p>
-        @endif
         @endif
 
         {{-- Scroll cue --}}
-        <div class="mt-16 flex flex-col items-center gap-2 animate-bounce opacity-50">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--c-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9l-7 7-7-7"/>
+        <div class="mt-8 flex flex-col items-center gap-1 animate-bounce text-[#c9a87c]">
+            <span class="text-[10px] uppercase tracking-widest text-[#8b6f47]">Gulir ke bawah</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
         </div>
     </div>

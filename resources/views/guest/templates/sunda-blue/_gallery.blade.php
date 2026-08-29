@@ -1,5 +1,5 @@
 {{-- ─── GALERI FOTO / PHOTO GALLERY ───────────────────────── --}}
-<section id="galleries" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white"
+<section id="galleries" data-builder-section="gallery" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white @if(!empty($isBuilder) && !$couple->hasSection('gallery')) builder-section-hidden @endif"
          x-data="{
              lightboxOpen: false,
              currentPhotoIndex: 0,
@@ -28,11 +28,11 @@
     <div class="relative z-10 max-w-2xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
-        <p class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
+        <p data-builder-section="gallery" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#f5e6a3] font-serif-royal font-semibold mb-2"
            data-aos="fade-up">
-            Momen Bahagia
+            {{ $couple->getSectionSubtitle('gallery', 'Momen Bahagia') }}
         </p>
-        <h2 class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-10 drop-shadow-md"
+        <h2 data-builder-section="gallery" data-builder-part="title" class="font-title text-4xl sm:text-5xl text-[#fbf7f4] mb-10 drop-shadow-md"
             data-aos="fade-up" data-aos-delay="100">
             {{ $couple->getSectionTitle('gallery', 'Galeri Foto') }}
         </h2>

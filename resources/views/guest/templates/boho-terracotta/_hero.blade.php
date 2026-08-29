@@ -10,10 +10,10 @@
 
     {{-- Subtitle Greeting --}}
     <p class="text-xs uppercase tracking-[0.35em] text-[#c2410c] font-boho font-semibold mb-1">
-        {{ $couple->greeting_badge_text }}
+        <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
     </p>
     <p class="text-xs uppercase tracking-[0.2em] text-[#785848] font-sans mb-4">
-        {{ $couple->cover_title_text }}
+        <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
     </p>
 
     {{-- Couple Portrait Frame in Arch --}}
@@ -31,7 +31,7 @@
     {{-- Couple Names in Boho Font --}}
     <div class="py-2">
         <h1 class="font-boho text-4xl sm:text-5xl text-[#291a15] leading-tight">
-            {{ $couple->bride_name }}
+            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
         </h1>
         <div class="flex items-center justify-center gap-4 my-2">
             <span class="h-px w-12 bg-[#c2410c]/40"></span>
@@ -39,7 +39,7 @@
             <span class="h-px w-12 bg-[#c2410c]/40"></span>
         </div>
         <h1 class="font-boho text-4xl sm:text-5xl text-[#291a15] leading-tight">
-            {{ $couple->groom_name }}
+            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
         </h1>
     </div>
 

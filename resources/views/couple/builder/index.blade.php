@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visual Builder — {{ $couple->bride_name }} & {{ $couple->groom_name }}</title>
+    <title>Visual Builder — {{ $couple->couple_title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
 
                 <div class="hidden sm:flex items-center gap-2">
                     <span class="text-sm font-semibold text-white truncate" style="font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;">
-                        {{ $couple->bride_name }} & {{ $couple->groom_name }}
+                        {{ $couple->couple_title }}
                     </span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-900 border border-stone-800 text-stone-400">
                         Tema: <strong class="text-amber-400">{{ $couple->template?->name ?? 'Elegant' }}</strong>
@@ -770,13 +770,13 @@
                 previewUrl: "{{ route('couple.builder.preview', $couple) }}",
 
                 form: {
-                    bride_name: "{{ addslashes($couple->bride_name) }}",
+                    bride_name: "{{ addslashes($couple->bride_name ?? '') }}",
                     bride_nickname: "{{ addslashes($couple->bride_nickname ?? '') }}",
                     bride_parents: "{{ addslashes($couple->bride_parents ?? '') }}",
                     bride_instagram: "{{ addslashes($couple->bride_instagram_clean ?? '') }}",
                     bride_photo_url: "{{ $couple->bride_photo ? Storage::disk('public')->url($couple->bride_photo) : '' }}",
 
-                    groom_name: "{{ addslashes($couple->groom_name) }}",
+                    groom_name: "{{ addslashes($couple->groom_name ?? '') }}",
                     groom_nickname: "{{ addslashes($couple->groom_nickname ?? '') }}",
                     groom_parents: "{{ addslashes($couple->groom_parents ?? '') }}",
                     groom_instagram: "{{ addslashes($couple->groom_instagram_clean ?? '') }}",

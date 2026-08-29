@@ -438,6 +438,112 @@
         </div>
     </div>
 
+    {{-- ─── WELCOMING QUICK-SETUP MODAL (FIRST-TIME NAME SETUP) ────────────── --}}
+    <div x-show="showQuickSetupModal"
+         x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+         style="z-index: 2147483647 !important;">
+        
+        <div @click.away="if(quickSetup.bride_name.trim() && quickSetup.groom_name.trim()) showQuickSetupModal = false"
+             class="relative w-full max-w-md bg-stone-900 border border-amber-500/40 rounded-3xl p-6 sm:p-8 text-stone-100 shadow-2xl shadow-amber-500/10">
+            
+            {{-- Header with Icon --}}
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl shadow-inner">
+                    💍
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-white tracking-wide">
+                    Selamat Datang di Visual Builder!
+                </h3>
+                <p class="text-xs text-stone-400 mt-1 max-w-xs mx-auto">
+                    Masukkan nama Anda dan pasangan untuk langsung melihat keajaiban undangan pernikahan Anda:
+                </p>
+            </div>
+
+            {{-- Form Inputs --}}
+            <form @submit.prevent="saveQuickSetup()" class="space-y-4">
+                {{-- Bride Name Input --}}
+                <div>
+                    <label class="block text-xs font-semibold text-rose-300 mb-1.5 flex items-center gap-1.5">
+                        <span>👰</span>
+                        <span>Nama Mempelai Wanita (Bride)</span>
+                    </label>
+                    <input type="text"
+                           x-model="quickSetup.bride_name"
+                           placeholder="Contoh: Siti Nurhaliza, S.E."
+                           required
+                           class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-rose-400 focus:ring-1 focus:ring-rose-400 text-sm text-white placeholder-stone-600 outline-none transition-all">
+                </div>
+
+                {{-- Bride Nickname Input --}}
+                <div>
+                    <label class="block text-[11px] font-medium text-stone-400 mb-1 flex items-center justify-between">
+                        <span>Nama Panggilan Wanita</span>
+                        <span class="text-[10px] text-stone-500">Opsional</span>
+                    </label>
+                    <input type="text"
+                           x-model="quickSetup.bride_nickname"
+                           placeholder="Contoh: Siti"
+                           class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 focus:border-rose-400 text-xs text-white placeholder-stone-600 outline-none transition-all">
+                </div>
+
+                {{-- Groom Name Input --}}
+                <div class="pt-2">
+                    <label class="block text-xs font-semibold text-blue-300 mb-1.5 flex items-center gap-1.5">
+                        <span>🤵</span>
+                        <span>Nama Mempelai Pria (Groom)</span>
+                    </label>
+                    <input type="text"
+                           x-model="quickSetup.groom_name"
+                           placeholder="Contoh: Muhammad Rizky, S.Kom."
+                           required
+                           class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 focus:border-blue-400 focus:ring-1 focus:ring-blue-400 text-sm text-white placeholder-stone-600 outline-none transition-all">
+                </div>
+
+                {{-- Groom Nickname Input --}}
+                <div>
+                    <label class="block text-[11px] font-medium text-stone-400 mb-1 flex items-center justify-between">
+                        <span>Nama Panggilan Pria</span>
+                        <span class="text-[10px] text-stone-500">Opsional</span>
+                    </label>
+                    <input type="text"
+                           x-model="quickSetup.groom_nickname"
+                           placeholder="Contoh: Rizky"
+                           class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 focus:border-blue-400 text-xs text-white placeholder-stone-600 outline-none transition-all">
+                </div>
+
+                {{-- Submit Button --}}
+                <div class="pt-4">
+                    <button type="submit"
+                            :disabled="quickSetup.isSaving"
+                            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:brightness-110 text-stone-950 text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2">
+                        <template x-if="quickSetup.isSaving">
+                            <svg class="animate-spin h-4 w-4 text-stone-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                        </template>
+                        <span x-text="quickSetup.isSaving ? 'Menyimpan...' : '🚀 Simpan & Mulai Desain'"></span>
+                    </button>
+                    
+                    <template x-if="!quickSetup.isSaving && quickSetup.bride_name.trim() && quickSetup.groom_name.trim()">
+                        <button type="button"
+                                @click="showQuickSetupModal = false"
+                                class="w-full mt-2 py-1.5 text-center text-xs text-stone-500 hover:text-stone-300 transition-colors">
+                            Tutup Modal
+                        </button>
+                    </template>
+                </div>
+            </form>
+        </div>
+    </div>
+
     {{-- Hidden File Input for Direct In-Place Photo Replacing --}}
     <input type="file" id="builder-direct-photo-input" accept="image/jpeg,image/png,image/webp,image/jpg" class="hidden" @change="handlePhotoFileSelected($event)">
 
@@ -589,6 +695,14 @@ function liveVisualBuilder() {
         saveStatus: 'saved', // 'saved', 'saving', 'error'
         themeDrawerOpen: false,
         reorderDrawerOpen: false,
+        showQuickSetupModal: {{ $couple->hasUnconfiguredSpouseNames() ? 'true' : 'false' }},
+        quickSetup: {
+            bride_name: "{{ addslashes($couple->bride_name ?? '') }}",
+            bride_nickname: "{{ addslashes($couple->bride_nickname ?? '') }}",
+            groom_name: "{{ addslashes($couple->groom_name ?? '') }}",
+            groom_nickname: "{{ addslashes($couple->groom_nickname ?? '') }}",
+            isSaving: false
+        },
         activePhotoTarget: null,
         activeColorSlot: 'primary_color',
         activeLightness: 50,
@@ -1404,6 +1518,55 @@ function liveVisualBuilder() {
                 console.error('Error saving inline field:', e);
                 this.saveStatus = 'error';
             }
+        },
+
+        async saveQuickSetup() {
+            if (!this.quickSetup.bride_name.trim() || !this.quickSetup.groom_name.trim()) {
+                alert('Mohon masukkan nama mempelai wanita dan pria terlebih dahulu.');
+                return;
+            }
+            this.quickSetup.isSaving = true;
+
+            const brideName = this.quickSetup.bride_name.trim();
+            const groomName = this.quickSetup.groom_name.trim();
+            const brideNick = this.quickSetup.bride_nickname.trim() || brideName.split(' ')[0];
+            const groomNick = this.quickSetup.groom_nickname.trim() || groomName.split(' ')[0];
+
+            try {
+                await Promise.all([
+                    this.saveDirectFieldAjax('bride_name', brideName),
+                    this.saveDirectFieldAjax('groom_name', groomName),
+                    this.saveDirectFieldAjax('bride_nickname', brideNick),
+                    this.saveDirectFieldAjax('groom_nickname', groomNick)
+                ]);
+
+                // Update canvas elements in real-time
+                document.querySelectorAll('[data-builder-field="bride_name"]').forEach(el => el.innerText = brideName);
+                document.querySelectorAll('[data-builder-field="groom_name"]').forEach(el => el.innerText = groomName);
+                document.querySelectorAll('[data-builder-field="bride_nickname"]').forEach(el => el.innerText = brideNick);
+                document.querySelectorAll('[data-builder-field="groom_nickname"]').forEach(el => el.innerText = groomNick);
+
+                this.showQuickSetupModal = false;
+                this.saveStatus = 'saved';
+            } catch (err) {
+                console.error('Error saving quick setup:', err);
+                alert('Terjadi kesalahan saat menyimpan nama. Silakan coba lagi.');
+            } finally {
+                this.quickSetup.isSaving = false;
+            }
+        },
+
+        async saveDirectFieldAjax(field, value) {
+            const response = await fetch("{{ route('couple.builder.update-field', $couple) }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ field, value })
+            });
+            return await response.json();
         },
 
         setupSectionToolbars() {

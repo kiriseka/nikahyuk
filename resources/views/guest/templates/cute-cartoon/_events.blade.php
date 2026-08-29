@@ -1,5 +1,5 @@
 {{-- ─── CUTE CARTOON EVENTS SECTION ────────────────────────── --}}
-<section id="events" class="relative text-center" data-aos="fade-up">
+<section id="events" class="relative text-center" data-aos="fade-up" data-builder-section="events" class="@if(!empty($isBuilder) && !$couple->hasSection('events')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-wider text-[#f472b6] font-fredoka font-bold mb-1">Rangkaian Acara</p>
         <h2 class="font-pacifico text-2xl sm:text-3xl text-[#1e293b]">

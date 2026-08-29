@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON GALLERY SECTION ────────────────────────── --}}
-<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+<section id="gallery" class="relative text-center" data-aos="fade-up" x-data="{ selectedPhoto: null }" data-builder-section="gallery" class="@if(!empty($isBuilder) && !$couple->hasSection('gallery')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Visual Memori</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">

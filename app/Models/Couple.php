@@ -737,6 +737,69 @@ class Couple extends Model
     }
 
     /**
+     * Get bride initial safely without passing null to mb_substr.
+     */
+    public function getBrideInitialAttribute(): string
+    {
+        $name = $this->bride_nickname ?: $this->bride_name ?: 'W';
+
+        return mb_substr((string) $name, 0, 1);
+    }
+
+    /**
+     * Get groom initial safely without passing null to mb_substr.
+     */
+    public function getGroomInitialAttribute(): string
+    {
+        $name = $this->groom_nickname ?: $this->groom_name ?: 'P';
+
+        return mb_substr((string) $name, 0, 1);
+    }
+
+    /**
+     * Get bride name with fallback for visual builder or uninitialized models.
+     */
+    public function getBrideNameTextAttribute(): string
+    {
+        return $this->bride_name ?: 'Nama Mempelai Wanita';
+    }
+
+    /**
+     * Get groom name with fallback for visual builder or uninitialized models.
+     */
+    public function getGroomNameTextAttribute(): string
+    {
+        return $this->groom_name ?: 'Nama Mempelai Pria';
+    }
+
+    /**
+     * Get combined couple title (e.g. "Bride & Groom").
+     */
+    public function getCoupleTitleAttribute(): string
+    {
+        $bride = $this->bride_nickname ?: $this->bride_name ?: 'Mempelai Wanita';
+        $groom = $this->groom_nickname ?: $this->groom_name ?: 'Mempelai Pria';
+
+        return "{$bride} & {$groom}";
+    }
+
+    /**
+     * Check if couple names are still unconfigured or placeholder.
+     */
+    public function hasUnconfiguredSpouseNames(): bool
+    {
+        if (empty($this->bride_name) || empty($this->groom_name)) {
+            return true;
+        }
+
+        $placeholders = ['pasangan', 'mempelai pria', 'mempelai wanita', 'groom', 'bride', 'nama mempelai pria', 'nama mempelai wanita'];
+        $groomLower = strtolower(trim((string) $this->groom_name));
+        $brideLower = strtolower(trim((string) $this->bride_name));
+
+        return in_array($groomLower, $placeholders, true) || in_array($brideLower, $placeholders, true);
+    }
+
+    /**
      * Get couple/together photo URL with fallback to first gallery photo.
      */
     public function getCouplePhotoUrlAttribute(): ?string

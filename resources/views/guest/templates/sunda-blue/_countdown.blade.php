@@ -1,4 +1,4 @@
-<section id="countdown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#354a59] via-[#2a3c48] to-[#354a59] text-white">
+<section id="countdown" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#354a59] via-[#2a3c48] to-[#354a59] text-white" data-builder-section="countdown" class="@if(!empty($isBuilder) && !$couple->hasSection('countdown')) builder-section-hidden @endif">
     {{-- Background Megamendung Clouds for 3D Depth --}}
     <div class="absolute top-6 -left-10 w-44 sm:w-56 pointer-events-none z-0 opacity-75 animation-megamendung-left">
         <img src="{{ asset('assets/templates/sunda-blue/megamendung_cloud.png') }}" 

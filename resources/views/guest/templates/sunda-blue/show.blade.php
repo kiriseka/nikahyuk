@@ -12,7 +12,7 @@
     {{-- Google Fonts (Cinzel, Great Vibes, Amiri Arabic, Plus Jakarta Sans, Anek Kannada) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Anek+Kannada:wght@300;400;500;600;700&family=Cinzel:wght@500;600;700;800;900&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400&family=Anek+Kannada:wght@300;400;500;600;700&family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Prata&family=Sacramento&display=swap" rel="stylesheet">
 
     {{-- AOS (Animate On Scroll) --}}
     <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
@@ -383,7 +383,7 @@
     <script>
         function sundaBlueController() {
             return {
-                opened: false,
+                opened: {{ !empty($isBuilder) ? 'true' : 'false' }},
 
                 init() {
                     this.spawnParticles();
@@ -543,7 +543,18 @@
 <body class="antialiased selection:bg-[#354a59] selection:text-white"
       x-data="sundaBlueController()"
       x-init="init()"
-      :class="{ 'overflow-hidden max-h-screen': !opened, 'overflow-x-hidden': opened }">
+      :class="{ 'overflow-hidden max-h-screen': !opened, 'overflow-x-hidden': opened } @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
+    {{-- Live Visual Builder Floating Bar --}}
+    @if(!empty($isBuilder))
+        @include('couple.builder._live_toolbar', [
+            'couple' => $couple,
+            'availableSections' => $availableSections ?? \App\Models\Couple::defaultSections(),
+            'currentSections' => $currentSections ?? $couple->sections_config ?? \App\Models\Couple::defaultSections(),
+            'musicTracks' => $musicTracks ?? collect(),
+            'templates' => $templates ?? collect(),
+        ])
+    @endif
+
 
     {{-- ─── AMBIENT PARTICLE LAYER (Melati & Golden Sparkles) ─────── --}}
     <div id="sunda-particles-container" class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index: 55;"></div>
@@ -660,7 +671,7 @@
         </div>
 
         {{-- ─── RIGHT SCROLLABLE INVITATION CANVAS ───────────────────── --}}
-        <div id="scrollCanvas" class="w-full lg:w-7/12 xl:w-1/2 min-h-screen relative overflow-x-hidden">
+        <div id="scrollCanvas" class="w-full lg:w-7/12 xl:w-1/2 min-h-screen relative overflow-x-hidden" id="builder-sections-main-container">
 
             {{-- Global Falling Jasmine Petals on Scroll Canvas --}}
             <div class="jasmine-petal" style="width: 12px; height: 15px; top: -5%; left: 15%; animation-duration: 10s; animation-delay: 1s;"></div>
@@ -678,62 +689,34 @@
             {{-- 1. Hero Header --}}
             @include('guest.templates.sunda-blue._hero', ['couple' => $couple, 'guestName' => $guestName])
 
-            {{-- 2. Quran Verse Quote --}}
-            @if($couple->hasSection('quote'))
-            @include('guest.templates.sunda-blue._quote', ['couple' => $couple])
+                    {{-- Modular Sections Rendered in Dynamic Custom Order --}}
+        @foreach($couple->getOrderedSections() as $sectionKey)
+            @if($sectionKey === 'quote' && (!empty($isBuilder) || $couple->hasSection('quote')))
+                @include('guest.templates.sunda-blue._quote', ['couple' => $couple])
+            @elseif($sectionKey === 'profile')
+                @include('guest.templates.sunda-blue._profile', ['couple' => $couple])
+            @elseif($sectionKey === 'countdown' && (!empty($isBuilder) || $couple->hasSection('countdown')))
+                @include('guest.templates.sunda-blue._countdown', ['couple' => $couple])
+            @elseif($sectionKey === 'events' && (!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty())))
+                @include('guest.templates.sunda-blue._events', ['couple' => $couple])
+            @elseif($sectionKey === 'location' && (!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))))
+                @include('guest.templates.sunda-blue._map', ['couple' => $couple])
+            @elseif($sectionKey === 'story' && (!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))))
+                @include('guest.templates.sunda-blue._story', ['couple' => $couple])
+            @elseif($sectionKey === 'gallery' && (!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())))
+                @include('guest.templates.sunda-blue._gallery', ['couple' => $couple])
+            @elseif($sectionKey === 'video' && (!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())))
+                @include('guest.templates.sunda-blue._video', ['couple' => $couple])
+            @elseif($sectionKey === 'gift' && (!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())))
+                @include('guest.templates.sunda-blue._gift', ['couple' => $couple])
+            @elseif($sectionKey === 'rsvp' && (!empty($isBuilder) || $couple->hasSection('rsvp')))
+                @include('guest.templates.sunda-blue._rsvp', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'guestbook' && (!empty($isBuilder) || $couple->hasSection('guestbook')))
+                @include('guest.templates.sunda-blue._guestbook', ['couple' => $couple, 'guestName' => $guestName])
+            @elseif($sectionKey === 'footer' && (!empty($isBuilder) || $couple->hasSection('footer')))
+                @include('guest.templates.sunda-blue._footer', ['couple' => $couple])
             @endif
-
-            {{-- 3. Bride & Groom Profiles --}}
-            @include('guest.templates.sunda-blue._profile', ['couple' => $couple])
-
-            {{-- 4. Countdown Timer --}}
-            @if($couple->hasSection('countdown'))
-            @include('guest.templates.sunda-blue._countdown', ['couple' => $couple])
-            @endif
-
-            {{-- 5. Events / Timeline --}}
-            @if($couple->hasSection('events') && $couple->events->isNotEmpty())
-            @include('guest.templates.sunda-blue._events', ['couple' => $couple])
-            @endif
-
-            {{-- 6. Location Map --}}
-            @if($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))
-            @include('guest.templates.sunda-blue._map', ['couple' => $couple])
-            @endif
-
-            {{-- 8. Love Story Section --}}
-            @if($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))
-            @include('guest.templates.sunda-blue._story', ['couple' => $couple])
-            @endif
-
-            {{-- 8. Photo Gallery --}}
-            @if($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())
-            @include('guest.templates.sunda-blue._gallery', ['couple' => $couple])
-            @endif
-
-            {{-- 9. Digital Gifts / Angpao --}}
-            {{-- VIDEO --}}
-@include('guest.templates.common._video', ['couple' => $couple])
-
-@if($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())
-            @include('guest.templates.sunda-blue._gift', ['couple' => $couple])
-            @endif
-
-            {{-- 10. RSVP Form --}}
-            @if($couple->hasSection('rsvp'))
-            @include('guest.templates.sunda-blue._rsvp', ['couple' => $couple, 'guestName' => $guestName])
-            @endif
-
-            {{-- 11. Guestbook Wishes --}}
-            @if($couple->hasSection('guestbook'))
-            @include('guest.templates.sunda-blue._guestbook', ['couple' => $couple, 'guestName' => $guestName])
-            @endif
-
-            {{-- QR Code Check-in Pass --}}
-            @include('guest.components.qr-pass', ['couple' => $couple, 'guest' => $guest ?? null, 'guestName' => $guestName ?? null])
-
-            {{-- 12. Closing & Footer --}}
-            @include('guest.templates.sunda-blue._footer', ['couple' => $couple])
+        @endforeach
 
         </div>
     </div>

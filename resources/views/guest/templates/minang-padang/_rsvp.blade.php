@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="mp-section" data-aos="fade-up">
+<section id="rsvp" class="mp-section" data-aos="fade-up" data-builder-section="rsvp" class="@if(!empty($isBuilder) && !$couple->hasSection('rsvp')) builder-section-hidden @endif">
     <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">

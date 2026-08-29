@@ -1,5 +1,5 @@
 {{-- ─── CELESTIAL STARLIGHT RSVP SECTION ────────────────────────── --}}
-<section id="rsvp" class="relative text-center" data-aos="fade-up">
+<section id="rsvp" class="relative text-center" data-aos="fade-up" data-builder-section="rsvp" class="@if(!empty($isBuilder) && !$couple->hasSection('rsvp')) builder-section-hidden @endif">
     <div class="mb-8">
         <p class="text-xs uppercase tracking-[0.3em] text-[#fde047] font-celestial font-semibold mb-1">Konfirmasi</p>
         <h2 class="font-celestial text-2xl sm:text-3xl text-[#f1f5f9]">

@@ -1,5 +1,5 @@
 {{-- ─── MINANG PADANG MAP SECTION ────────────────────────── --}}
-<section id="location" class="mp-section" data-aos="fade-up">
+<section id="location" class="mp-section" data-aos="fade-up" data-builder-section="location" class="@if(!empty($isBuilder) && !$couple->hasSection('location')) builder-section-hidden @endif">
     <div class="mp-section-header">
         <p class="text-xs uppercase tracking-[0.3em] text-[#d4af37] font-cinzel font-semibold mb-1">Denah &amp; Lokasi</p>
         <h2 class="font-minang text-2xl sm:text-3xl text-[#fbf8f2]">
@@ -10,11 +10,11 @@
 
     <div class="mp-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         @if($couple->venue_name)
-            <h3 class="font-minang text-xl sm:text-2xl text-[#fbf8f2] mb-2">{{ $couple->venue_name }}</h3>
+            <h3 class="font-minang text-xl sm:text-2xl text-[#fbf8f2] mb-2"><span data-builder-field="venue_name">{{ $couple->venue_name }}</span></h3>
         @endif
 
         @if($couple->venue_address)
-            <p class="text-xs sm:text-sm text-[#e2d1c3] max-w-md mx-auto mb-6">{{ $couple->venue_address }}</p>
+            <p class="text-xs sm:text-sm text-[#e2d1c3] max-w-md mx-auto mb-6"><span data-builder-field="venue_address">{{ $couple->venue_address }}</span></p>
         @endif
 
         @if($couple->venue_lat && $couple->venue_lng)

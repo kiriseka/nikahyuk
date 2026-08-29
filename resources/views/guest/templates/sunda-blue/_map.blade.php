@@ -1,5 +1,5 @@
 {{-- ─── LOKASI & PETA / LOCATION MAP ───────────────────────── --}}
-<section id="adressWrapper" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white">
+<section id="adressWrapper" class="relative py-20 px-6 overflow-hidden bg-gradient-to-b from-[#466377] via-[#526f84] to-[#466377] text-white" data-builder-section="location" class="@if(!empty($isBuilder) && !$couple->hasSection('location')) builder-section-hidden @endif">
     <div class="relative z-10 max-w-xl mx-auto text-center">
         
         {{-- Section Subtitle & Title --}}
@@ -35,13 +35,13 @@
 
             @if($couple->venue_name)
             <h3 class="font-title text-3xl sm:text-4xl text-[#22323d] font-bold mb-2">
-                {{ $couple->venue_name }}
+                <span data-builder-field="venue_name">{{ $couple->venue_name }}</span>
             </h3>
             @endif
 
             @if($couple->venue_address)
             <p class="font-content text-xs sm:text-sm text-[#45535e] leading-relaxed max-w-md mx-auto mb-6">
-                {{ $couple->venue_address }}
+                <span data-builder-field="venue_address">{{ $couple->venue_address }}</span>
             </p>
             @endif
 

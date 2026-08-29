@@ -1,5 +1,5 @@
 {{-- ─── BOHO TERRACOTTA FOOTER ────────────────────────── --}}
-<footer class="pt-10 pb-4 text-center text-xs text-[#7c2d12] space-y-3" data-aos="fade-up">
+<footer class="pt-10 pb-4 text-center text-xs text-[#7c2d12] space-y-3" data-aos="fade-up" data-builder-section="footer" class="@if(!empty($isBuilder) && !$couple->hasSection('footer')) builder-section-hidden @endif">
     <div class="w-16 h-0.5 bg-[#c2410c]/40 mx-auto"></div>
     <p class="font-boho text-lg text-[#291a15]">Terima Kasih</p>
     <p class="text-xs font-boho text-[#c2410c] uppercase tracking-widest">

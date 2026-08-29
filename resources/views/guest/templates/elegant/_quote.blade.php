@@ -1,29 +1,28 @@
-{{-- ─── ELEGANT QUOTE / AYAT SUCI ───────────────────────────── --}}
-@if($couple->hasSection('quote'))
-<section class="py-16 px-6 text-center" style="background-color: var(--c-secondary);">
-    <div class="max-w-xl mx-auto border p-8 rounded-sm shadow-xs" style="border-color: var(--c-primary); border-opacity: 0.3; background-color: rgba(255,255,255,0.6);">
-        
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-60" style="color: var(--c-accent);">
-            {{ $couple->getSectionTitle('quote', 'Ayat & Kutipan Suci') }}
+{{-- ─── ELEGANT QUOTE SECTION ──────────────────────────────────── --}}
+<section id="quote" data-builder-section="quote" class="relative py-16 px-6 text-center @if(!empty($isBuilder) && !$couple->hasSection('quote')) builder-section-hidden @endif" data-aos="fade-up">
+    <div class="max-w-2xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl p-8 border border-[#c9a87c]/30 shadow-lg">
+        <p data-builder-section="quote" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#8b6f47] font-semibold mb-2">
+            {{ $couple->getSectionSubtitle('quote', 'Untaian Doa Suci') }}
         </p>
-        <div class="h-px w-12 mx-auto mb-6" style="background-color: var(--c-primary);"></div>
+        <h2 data-builder-section="quote" data-builder-part="title" class="font-serif text-2xl sm:text-3xl text-[#2d2d2d] mb-4">
+            {{ $couple->getSectionTitle('quote', 'Ayat Suci') }}
+        </h2>
+        <div class="w-12 h-0.5 bg-[#c9a87c] mx-auto mb-6"></div>
 
-        @if(!empty($couple->quote_arabic_text))
-        <p class="font-arabic text-xl sm:text-2xl leading-loose mb-4 opacity-90" style="color: var(--c-charcoal, #333);" dir="rtl">
+        @if($couple->quote_arabic_text)
+        <p data-builder-field="quote_arabic" class="font-arabic text-xl sm:text-2xl text-[#2d2d2d] leading-loose mb-4" dir="rtl">
             {{ $couple->quote_arabic_text }}
         </p>
         @endif
 
-        <p class="font-invitation text-base sm:text-lg italic leading-relaxed mb-4 opacity-80" style="color: var(--c-charcoal, #333);">
+        <p data-builder-section="quote" data-builder-part="content" data-multiline="true" data-builder-field="quote_content" class="font-serif text-sm sm:text-base italic leading-relaxed text-[#8b6f47] max-w-lg mx-auto mb-4">
             "{{ $couple->quote_content_text }}"
         </p>
 
-        @if(!empty($couple->quote_source_text))
-        <p class="font-sans text-xs tracking-widest uppercase opacity-70 font-semibold" style="color: var(--c-primary);">
+        @if($couple->quote_source_text)
+        <p data-builder-field="quote_source" class="text-xs uppercase tracking-widest font-semibold text-[#c9a87c]">
             — {{ $couple->quote_source_text }} —
         </p>
         @endif
-
     </div>
 </section>
-@endif

@@ -49,10 +49,10 @@
 
     // Auto-detect and bind editable elements
     function initEditableElements() {
-        const brideName = "{{ addslashes($couple->bride_name) }}";
-        const groomName = "{{ addslashes($couple->groom_name) }}";
-        const coverTitle = "{{ addslashes($couple->cover_title_text) }}";
-        const greetingBadge = "{{ addslashes($couple->greeting_badge_text) }}";
+        const brideName = "{{ addslashes($couple->bride_name ?? '') }}";
+        const groomName = "{{ addslashes($couple->groom_name ?? '') }}";
+        const coverTitle = "{{ addslashes($couple->cover_title_text ?? '') }}";
+        const greetingBadge = "{{ addslashes($couple->greeting_badge_text ?? '') }}";
 
         const elements = document.querySelectorAll('h1, h2, h3, h4, p, span, a, img, div');
         elements.forEach(el => {
@@ -148,13 +148,13 @@
 
         // Generic text match fallback
         if (field === 'bride_name') {
-            replaceTextContent("{{ addslashes($couple->bride_name) }}", value);
+            replaceTextContent("{{ addslashes($couple->bride_name ?? '') }}", value);
         } else if (field === 'groom_name') {
-            replaceTextContent("{{ addslashes($couple->groom_name) }}", value);
+            replaceTextContent("{{ addslashes($couple->groom_name ?? '') }}", value);
         } else if (field === 'cover_title') {
-            replaceTextContent("{{ addslashes($couple->cover_title_text) }}", value);
+            replaceTextContent("{{ addslashes($couple->cover_title_text ?? '') }}", value);
         } else if (field === 'greeting_badge') {
-            replaceTextContent("{{ addslashes($couple->greeting_badge_text) }}", value);
+            replaceTextContent("{{ addslashes($couple->greeting_badge_text ?? '') }}", value);
         }
     }
 

@@ -4,7 +4,8 @@
      x-transition:leave="transition ease-in-out duration-1000 transform"
      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
      x-transition:leave-end="opacity-0 scale-105 -translate-y-full pointer-events-none"
-     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#253643] via-[#466377] to-[#253643] text-white select-none">
+     class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#253643] via-[#466377] to-[#253643] text-white select-none"
+     @if(!empty($isBuilder)) style="display: none !important;" @endif>
 
     {{-- Background Texture & Gebyok Motif --}}
     <div class="absolute inset-0 opacity-20 pointer-events-none bg-cover bg-center mix-blend-soft-light"
@@ -57,15 +58,15 @@
                 </svg>
             </div>
             <p class="text-[11px] uppercase tracking-[0.35em] text-[#f5e6a3] font-serif-royal font-semibold">
-                {{ $couple->greeting_badge_text }}
+                <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
             </p>
             <p class="text-xs uppercase tracking-[0.25em] text-white/80 font-content font-medium mt-1">
-                {{ $couple->cover_title_text }}
+                <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
             </p>
         </div>
 
         {{-- Couple Picture in Cover Frame with Glow --}}
-        @if($couple->couple_photo_url)
+        <div data-builder-photo="couple_photo" class="inline-block relative">@if($couple->couple_photo_url)
         <div class="relative w-28 h-36 sm:w-32 sm:h-40 my-3 shrink-0 group">
             <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#22323d] relative z-10 transition-transform duration-500 group-hover:scale-105">
                 <img src="{{ $couple->couple_photo_url }}"
@@ -98,7 +99,7 @@
                 <span>{{ $couple->wedding_date->translatedFormat('l, d F Y') }}</span>
             </div>
             @endif
-        </div>
+        </div></div>
 
         {{-- Guest Recipient & Open Button with Aura Pulse --}}
         <div class="pt-2 pb-2 w-full">

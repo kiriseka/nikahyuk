@@ -7,10 +7,10 @@
 
     {{-- Subtitle Greeting --}}
     <p class="text-xs uppercase tracking-widest text-[#f472b6] font-fredoka font-bold mb-1">
-        {{ $couple->greeting_badge_text }}
+        <span data-builder-field="greeting_badge">{{ $couple->greeting_badge_text }}</span>
     </p>
     <p class="text-xs uppercase tracking-wider text-[#64748b] font-fredoka mb-4">
-        {{ $couple->cover_title_text }}
+        <span data-builder-field="cover_title">{{ $couple->cover_title_text }}</span>
     </p>
 
     {{-- Couple Portrait Frame with Washi Tape --}}
@@ -29,7 +29,7 @@
     {{-- Couple Names in Pacifico --}}
     <div class="py-2">
         <h1 class="font-pacifico text-4xl sm:text-5xl text-[#1e293b] leading-tight">
-            {{ $couple->bride_name }}
+            <span data-builder-field="bride_name">{{ $couple->bride_name }}</span>
         </h1>
         <div class="flex items-center justify-center gap-4 my-2">
             <span class="h-px w-12 bg-[#f472b6]/40"></span>
@@ -37,7 +37,7 @@
             <span class="h-px w-12 bg-[#f472b6]/40"></span>
         </div>
         <h1 class="font-pacifico text-4xl sm:text-5xl text-[#1e293b] leading-tight">
-            {{ $couple->groom_name }}
+            <span data-builder-field="groom_name">{{ $couple->groom_name }}</span>
         </h1>
     </div>
 

@@ -1,5 +1,5 @@
 {{-- ─── CYBER NEON MAP SECTION ────────────────────────── --}}
-<section id="location" class="relative text-center" data-aos="fade-up">
+<section id="location" class="relative text-center" data-aos="fade-up" data-builder-section="location" class="@if(!empty($isBuilder) && !$couple->hasSection('location')) builder-section-hidden @endif">
     <div class="mb-6">
         <p class="text-xs uppercase tracking-[0.3em] text-[#06b6d4] font-cyber font-bold mb-1">Koordinat &amp; Lokasi</p>
         <h2 class="font-syne text-2xl sm:text-3xl text-[#f8fafc] font-bold">
@@ -10,11 +10,11 @@
 
     <div class="cn-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
         @if($couple->venue_name)
-            <h3 class="font-syne text-xl sm:text-2xl text-[#f8fafc] mb-2 font-bold">{{ $couple->venue_name }}</h3>
+            <h3 class="font-syne text-xl sm:text-2xl text-[#f8fafc] mb-2 font-bold"><span data-builder-field="venue_name">{{ $couple->venue_name }}</span></h3>
         @endif
 
         @if($couple->venue_address)
-            <p class="text-xs sm:text-sm text-[#94a3b8] max-w-md mx-auto mb-6">{{ $couple->venue_address }}</p>
+            <p class="text-xs sm:text-sm text-[#94a3b8] max-w-md mx-auto mb-6"><span data-builder-field="venue_address">{{ $couple->venue_address }}</span></p>
         @endif
 
         @if($couple->venue_lat && $couple->venue_lng)

@@ -1,88 +1,42 @@
-<section class="py-20 px-6" style="background-color: var(--c-secondary);"
-         x-data="{
-             lightboxOpen: false,
-             currentIndex: 0,
-             photos: [
-                 @foreach($photos as $photo)
-                 { url: '{{ $photo->url }}', caption: '{{ addslashes($photo->caption ?? '') }}' },
-                 @endforeach
-             ],
-             openLightbox(index) {
-                 this.currentIndex = index;
-                 this.lightboxOpen = true;
-             },
-             closeLightbox() {
-                 this.lightboxOpen = false;
-             },
-             next() {
-                 this.currentIndex = (this.currentIndex + 1) % this.photos.length;
-             },
-             prev() {
-                 this.currentIndex = (this.currentIndex - 1 + this.photos.length) % this.photos.length;
-             }
-         }">
-    <div class="max-w-4xl mx-auto text-center">
-        <p class="font-sans text-xs tracking-[0.3em] uppercase mb-4 opacity-60" style="color: var(--c-accent);">Galeri Foto</p>
-        <div class="h-px w-12 mx-auto mb-12" style="background-color: var(--c-primary);"></div>
+{{-- ─── ELEGANT GALLERY SECTION ────────────────────────────────── --}}
+<section id="gallery" data-builder-section="gallery" class="relative py-20 px-6 text-center @if(!empty($isBuilder) && !$couple->hasSection('gallery')) builder-section-hidden @endif" data-aos="fade-up" x-data="{ selectedPhoto: null }">
+    <div class="max-w-4xl mx-auto">
+        <p data-builder-section="gallery" data-builder-part="subtitle" class="text-xs uppercase tracking-[0.3em] text-[#8b6f47] font-semibold mb-2">
+            {{ $couple->getSectionSubtitle('gallery', 'Momen Indah') }}
+        </p>
+        <h2 data-builder-section="gallery" data-builder-part="title" class="font-serif text-3xl sm:text-4xl text-[#2d2d2d] mb-3">
+            {{ $couple->getSectionTitle('gallery', 'Galeri Foto') }}
+        </h2>
+        <div class="w-16 h-0.5 bg-[#c9a87c] mx-auto mb-6"></div>
+        <p data-builder-section="gallery" data-builder-part="content" data-multiline="true" class="text-xs sm:text-sm text-[#8b6f47] max-w-md mx-auto mb-10 leading-relaxed">
+            {{ $couple->getSectionContent('gallery', 'Potret kenangan manis dan momen perjalanan cinta kami:') }}
+        </p>
 
-        <div class="columns-2 md:columns-3 gap-3 space-y-3">
-            @foreach($photos as $index => $photo)
-            <div @click="openLightbox({{ $index }})"
-                 class="break-inside-avoid overflow-hidden rounded-sm shadow-sm group cursor-pointer">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            @foreach($couple->galleryPhotos as $photo)
+            <div class="relative group aspect-square rounded-2xl overflow-hidden border border-[#c9a87c]/30 shadow-md cursor-pointer bg-[#fdfbf7]"
+                 @click="selectedPhoto = '{{ $photo->url }}'">
                 <img src="{{ $photo->url }}"
-                     alt="{{ $photo->caption ?: 'Foto pernikahan' }}"
-                     loading="lazy"
-                     class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105">
+                     alt="{{ $photo->caption ?? 'Gallery Photo' }}"
+                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center p-3">
+                    <span class="text-[11px] text-white uppercase tracking-wider font-semibold">Perbesar</span>
+                </div>
             </div>
             @endforeach
         </div>
-    </div>
 
-    {{-- Lightbox Modal --}}
-    <div x-show="lightboxOpen"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         @keydown.escape.window="closeLightbox()"
-         @click.self="closeLightbox()"
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-         style="display: none;">
-
-        <button type="button"
-                @click="closeLightbox()"
-                class="absolute top-4 right-4 text-white/80 hover:text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-        </button>
-
-        <button type="button"
-                @click.stop="prev()"
-                x-show="photos.length > 1"
-                class="absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
-        </button>
-
-        <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center">
-            <template x-if="photos.length > 0">
-                <img :src="photos[currentIndex].url"
-                     :alt="photos[currentIndex].caption || 'Foto Galeri'"
-                     class="max-w-full max-h-[75vh] object-contain rounded-md shadow-2xl">
-            </template>
+        <div x-show="selectedPhoto"
+             x-cloak
+             @click.self="selectedPhoto = null"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+            <div class="relative max-w-3xl w-full max-h-[90vh] flex flex-col items-center">
+                <button @click="selectedPhoto = null"
+                        class="absolute -top-10 right-0 text-white hover:text-[#c9a87c] text-2xl font-bold">
+                    ✕
+                </button>
+                <img :src="selectedPhoto" class="max-w-full max-h-[85vh] rounded-2xl border-2 border-white/30 shadow-2xl object-contain">
+            </div>
         </div>
-
-        <button type="button"
-                @click.stop="next()"
-                x-show="photos.length > 1"
-                class="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-50 cursor-pointer">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-        </button>
     </div>
 </section>
