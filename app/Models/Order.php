@@ -14,9 +14,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'user_id',
     'plan_tier_code',
     'amount',
+    'original_amount',
+    'discount_amount',
+    'coupon_id',
+    'coupon_code',
     'status',
     'snap_token',
     'payment_type',
+    'mayar_invoice_id',
+    'mayar_transaction_id',
+    'mayar_payment_link',
     'payment_payload',
     'paid_at',
 ])]
@@ -39,6 +46,8 @@ class Order extends Model
     {
         return [
             'amount' => 'integer',
+            'original_amount' => 'integer',
+            'discount_amount' => 'integer',
             'payment_payload' => 'array',
             'paid_at' => 'datetime',
         ];
@@ -54,6 +63,11 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
     public function planTier(): ?PlanTier
     {
         return PlanTier::getFor($this->plan_tier_code);
@@ -64,6 +78,18 @@ class Order extends Model
         return 'Rp '.number_format($this->amount, 0, ',', '.');
     }
 
+    public function getOriginalAmountFormattedAttribute(): string
+    {
+        $orig = $this->original_amount ?? $this->amount;
+
+        return 'Rp '.number_format($orig, 0, ',', '.');
+    }
+
+    public function getDiscountAmountFormattedAttribute(): string
+    {
+        return 'Rp '.number_format($this->discount_amount ?? 0, 0, ',', '.');
+    }
+
     public function isPaid(): bool
     {
         return $this->status === self::STATUS_PAID;
@@ -72,6 +98,33 @@ class Order extends Model
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;
+    }
+
+    public function getPaymentTypeLabelAttribute(): string
+    {
+        if (empty($this->payment_type)) {
+            return 'Mayar Gateway';
+        }
+
+        return match (strtolower($this->payment_type)) {
+            'qris' => 'QRIS Instant',
+            'bca_va' => 'BCA Virtual Account',
+            'mandiri_va' => 'Mandiri Virtual Account',
+            'bni_va' => 'BNI Virtual Account',
+            'bri_va' => 'BRI Virtual Account',
+            'permata_va' => 'Permata Virtual Account',
+            'cimb_va' => 'CIMB Niaga Virtual Account',
+            'bsi_va' => 'BSI Virtual Account',
+            'other_va' => 'Bank Lainnya (VA)',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'dana' => 'DANA',
+            'ovo' => 'OVO',
+            'linkaja' => 'LinkAja',
+            'alfamart' => 'Alfamart',
+            'mayar_hosted' => 'Portal Mayar',
+            default => strtoupper(str_replace('_', ' ', $this->payment_type)),
+        };
     }
 
     public function getStatusLabelAttribute(): string

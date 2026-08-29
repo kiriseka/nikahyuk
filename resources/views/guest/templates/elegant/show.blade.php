@@ -206,7 +206,7 @@
     @endif
 
     {{-- 1. Opening Cover Envelope Screen --}}
-    @include('guest.templates.elegant._cover', ['couple' => $couple, 'guestName' => $guestName])
+    @include('guest.templates.elegant._cover', ['couple' => $couple, 'guestName' => $guestName, 'guest' => $guest ?? null])
 
     {{-- Main Content Container (Revealed After Opening) --}}
     <main id="builder-sections-main-container" class="relative z-10 w-full min-h-screen max-w-xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 pb-36 pt-4">

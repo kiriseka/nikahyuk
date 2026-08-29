@@ -113,7 +113,7 @@ class ModularInvitationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('https://example.com/wedding-audio.mp3');
-        $response->assertSee('bg-music-audio');
+        $response->assertSee('ambient-audio');
     }
 
     public function test_countdown_is_rendered_when_enabled(): void
@@ -132,7 +132,8 @@ class ModularInvitationTest extends TestCase
         $response = $this->get(route('invite.show', $couple));
 
         $response->assertOk();
-        $response->assertSee('updateCountdown');
+        $response->assertSee('countdownTimer');
+        $response->assertSee('id="countdown"', false);
     }
 
     public function test_quote_section_is_rendered_when_enabled(): void

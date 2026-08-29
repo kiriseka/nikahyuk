@@ -38,6 +38,7 @@ use App\Http\Controllers\Guest\InvitationController;
 use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Payment\MayarWebhookController;
 use App\Http\Controllers\Payment\MidtransWebhookController;
 use App\Models\Couple;
 use App\Models\PlanTier;
@@ -59,6 +60,10 @@ Route::get('/', function () {
 
     return view('welcome', compact('templates', 'tiers', 'demoCouple'));
 })->name('home');
+
+// Mayar Payment Webhook / Notification Handler (Public POST)
+Route::post('payments/mayar/webhook', [MayarWebhookController::class, 'handle'])
+    ->name('payments.mayar.webhook');
 
 // Midtrans Payment Webhook / Notification Handler (Public POST)
 Route::post('payments/midtrans/notification', [MidtransWebhookController::class, 'handle'])
@@ -202,12 +207,15 @@ Route::prefix('{couple:slug}')
         // Dashboard overview
         Route::get('/', [CoupleDashboardController::class, 'index'])->name('dashboard');
 
-        // Subscription Upgrade, Midtrans Checkout & Plans
+        // Subscription Upgrade, Mayar Headless Checkout, Coupons & Plans
         Route::get('upgrade', [UpgradeController::class, 'show'])->name('upgrade.show');
         Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
+        Route::post('upgrade/coupon/validate', [UpgradeController::class, 'validateCoupon'])->name('upgrade.coupon.validate');
         Route::post('upgrade/checkout', [UpgradeController::class, 'checkout'])->name('upgrade.checkout');
         Route::get('upgrade/orders/{order}', [UpgradeController::class, 'showOrder'])->name('upgrade.order');
         Route::post('upgrade/orders/{order}/sync', [UpgradeController::class, 'syncOrder'])->name('upgrade.order.sync');
+        Route::post('upgrade/orders/{order}/change-payment-method', [UpgradeController::class, 'changePaymentMethod'])->name('upgrade.order.change-payment-method');
+        Route::post('upgrade/orders/{order}/cancel', [UpgradeController::class, 'cancelOrder'])->name('upgrade.order.cancel');
 
         // Theme / Template Selection
         Route::get('theme', [ThemeController::class, 'edit'])->name('theme.edit');

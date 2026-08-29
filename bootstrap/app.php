@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'couple.owner' => EnsureCoupleOwnership::class,
         ]);
         $middleware->validateCsrfTokens(except: [
+            'payments/mayar/webhook',
             'payments/midtrans/notification',
             'api/midtrans/*',
         ]);

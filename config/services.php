@@ -50,4 +50,10 @@ return [
             : 'https://app.sandbox.midtrans.com/snap/snap.js',
     ],
 
+    'mayar' => [
+        'api_key' => env('MAYAR_API_KEY', ''),
+        'api_url' => env('MAYAR_API_URL', env('MAYAR_IS_PRODUCTION', false) ? 'https://api.mayar.id/hl/v2' : 'https://api.mayar.io/hl/v2'),
+        'is_production' => (bool) env('MAYAR_IS_PRODUCTION', false),
+    ],
+
 ];
