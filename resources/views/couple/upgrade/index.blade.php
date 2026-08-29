@@ -912,12 +912,12 @@
                     </div>
                 </template>
 
-                {{-- STEP 2: IN-APP PAYMENT INSTRUMENT DETAILS --}}
+                {{-- STEP 2: EMBEDDED MAYAR PAYMENT GATEWAY --}}
                 <template x-if="checkoutStep === 'payment_detail'">
-                    <div class="space-y-6">
+                    <div class="space-y-4">
                         
                         {{-- Status & Expiry Bar --}}
-                        <div class="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl flex items-center justify-between">
+                        <div class="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl flex items-center justify-between">
                             <div class="space-y-0.5">
                                 <span class="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider">Menunggu Pembayaran</span>
                                 <div class="text-xs font-mono font-bold text-stone-900" x-text="'#' + orderNumber"></div>
@@ -928,111 +928,58 @@
                             </div>
                         </div>
 
-                        {{-- Total Amount Highlight --}}
-                        <div class="p-4 bg-stone-900 text-white rounded-2xl flex items-center justify-between">
+                        {{-- Total Amount Bar --}}
+                        <div class="p-3.5 bg-stone-900 text-white rounded-2xl flex items-center justify-between">
                             <div>
-                                <span class="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Total yang Harus Dibayar:</span>
-                                <div class="text-xl font-mono font-black text-rose-300" x-text="orderAmountFormatted || chargeData.amount_formatted"></div>
+                                <span class="text-[10px] uppercase font-bold text-stone-400 tracking-wider">Total Tagihan:</span>
+                                <div class="text-lg sm:text-xl font-mono font-black text-rose-300" x-text="orderAmountFormatted || chargeData.amount_formatted"></div>
                             </div>
-                            <button type="button" @click="copyToClipboard(chargeData.amount, 'amount')"
-                                    class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-colors">
-                                <span x-text="copiedAmount ? '✓ Tersalin!' : '📋 Salin'"></span>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <template x-if="chargeData && chargeData.payment_url">
+                                    <a :href="chargeData.payment_url" target="_blank"
+                                       class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1">
+                                        <span>Buka Tab Baru</span>
+                                        <span>↗</span>
+                                    </a>
+                                </template>
+                                <button type="button" @click="syncCurrentOrder()"
+                                        :disabled="isCheckingStatus"
+                                        class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors disabled:opacity-50 flex items-center gap-1">
+                                    <span x-text="isCheckingStatus ? '...' : 'Cek Status'"></span>
+                                </button>
+                            </div>
                         </div>
 
-                        {{-- QRIS View --}}
-                        <template x-if="selectedMethod === 'qris' && chargeData">
-                            <div class="p-6 bg-stone-50 rounded-3xl border border-stone-200 text-center space-y-4">
-                                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">
-                                    Scan QRIS dengan Semua Aplikasi Bank / E-Wallet
-                                </span>
-                                
-                                <div class="flex justify-center py-2">
-                                    <div class="p-3 bg-white rounded-2xl border-2 border-stone-300 shadow-md inline-block">
-                                        <img :src="chargeData.qr_url" alt="QRIS Code" class="w-56 h-56 object-contain">
-                                    </div>
-                                </div>
-
-                                <p class="text-xs text-stone-600 max-w-sm mx-auto">
-                                    Buka aplikasi BCA Mobile, Livin' Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay, lalu scan QR di atas.
-                                </p>
-                            </div>
-                        </template>
-
-                        {{-- Virtual Account View --}}
-                        <template x-if="selectedMethod.includes('_va') && chargeData">
-                            <div class="p-6 bg-stone-50 rounded-3xl border border-stone-200 space-y-4">
-                                <div class="text-center space-y-1">
-                                    <span class="px-3 py-1 rounded-full bg-stone-200 text-stone-800 text-[11px] font-extrabold uppercase" x-text="chargeData.bank_name || selectedMethod"></span>
-                                    <p class="text-xs text-stone-500">Nomor Virtual Account:</p>
-                                </div>
-
-                                <div class="p-4 bg-white rounded-2xl border border-stone-200 flex items-center justify-between">
-                                    <span class="text-xl sm:text-2xl font-mono font-black text-stone-900 tracking-wider" x-text="chargeData.va_number || '880182910291'"></span>
-                                    <button type="button" @click="copyToClipboard(chargeData.va_number, 'va')"
-                                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer">
-                                        <span x-text="copiedVa ? '✓ Tersalin!' : '📋 Salin'"></span>
-                                    </button>
-                                </div>
-                            </div>
-                        </template>
-
-                        {{-- Other Methods / Alfamart View --}}
-                        <template x-if="selectedMethod === 'alfamart' && chargeData">
-                            <div class="p-6 bg-stone-50 rounded-3xl border border-stone-200 space-y-4">
-                                <div class="text-center space-y-1">
-                                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">Gerai Alfamart</span>
-                                    <p class="text-xs text-stone-500">Tunjukkan Kode Pembayaran ke Kasir Alfamart:</p>
-                                </div>
-                                <div class="p-4 bg-white rounded-2xl border border-stone-200 flex items-center justify-between">
-                                    <span class="text-xl font-mono font-black text-stone-900" x-text="chargeData.va_number || 'ALFA-' + orderNumber"></span>
-                                    <button type="button" @click="copyToClipboard(chargeData.va_number || ('ALFA-' + orderNumber), 'va')"
-                                            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold">
-                                        <span x-text="copiedVa ? '✓ Tersalin!' : '📋 Salin'"></span>
-                                    </button>
-                                </div>
-                            </div>
-                        </template>
-
-                        {{-- Direct Actions: Mayar Portal, Change Method, Check Status --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                        {{-- Embedded Live Mayar Gateway Iframe --}}
+                        <div class="relative w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-50 shadow-inner" style="min-height: 520px;">
                             <template x-if="chargeData && chargeData.payment_url">
-                                <a :href="chargeData.payment_url" target="_blank"
-                                   class="py-3 px-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold text-center shadow-xs flex items-center justify-center gap-1.5">
-                                    <span>🌐 Portal Mayar &rarr;</span>
-                                </a>
+                                <iframe :src="chargeData.payment_url"
+                                        title="Gateway Pembayaran Mayar"
+                                        class="w-full h-[520px] sm:h-[580px] border-0 rounded-2xl"
+                                        allow="payment *; clipboard-read; clipboard-write"
+                                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals">
+                                </iframe>
                             </template>
-
-                            <button type="button" @click="changeMethodModalOpen = true; newSelectedMethod = selectedMethod"
-                                    class="py-3 px-3 bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 rounded-xl text-xs font-bold text-center shadow-2xs cursor-pointer">
-                                🔄 Ganti Metode
-                            </button>
-
-                            <button type="button" @click="syncCurrentOrder()"
-                                    :disabled="isCheckingStatus"
-                                    class="py-3 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold text-center shadow-xs cursor-pointer disabled:opacity-50">
-                                <span x-text="isCheckingStatus ? 'Memeriksa...' : '✓ Cek Status'"></span>
-                            </button>
-                        </div>
-
-                        {{-- Instructions Accordion --}}
-                        <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-600 space-y-2">
-                            <p class="font-bold text-stone-800">Petunjuk Pembayaran:</p>
-                            <template x-if="chargeData && chargeData.instructions && chargeData.instructions.steps">
-                                <ol class="list-decimal list-inside space-y-1.5 text-stone-600">
-                                    <template x-for="(step, idx) in chargeData.instructions.steps" :key="idx">
-                                        <li x-text="step"></li>
-                                    </template>
-                                </ol>
+                            <template x-if="!chargeData || !chargeData.payment_url">
+                                <div class="p-8 text-center text-stone-500 text-xs flex flex-col items-center justify-center h-[300px]">
+                                    <svg class="animate-spin h-6 w-6 text-stone-400 mb-2" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                    </svg>
+                                    <span>Memuat portal pembayaran resmi Mayar...</span>
+                                </div>
                             </template>
                         </div>
 
-                        {{-- Cancel Option --}}
-                        <div class="text-center pt-2">
+                        {{-- Footer Actions --}}
+                        <div class="flex items-center justify-between pt-1 text-xs">
                             <button type="button" @click="cancelCurrentOrder()"
-                                    class="text-xs text-stone-400 hover:text-rose-600 underline font-medium">
-                                Batalkan Pesanan Ini
+                                    class="text-stone-400 hover:text-rose-600 underline font-medium">
+                                Batalkan Pesanan
                             </button>
+                            <span class="text-[11px] text-stone-400">
+                                🔒 Diproses aman oleh Mayar Gateway
+                            </span>
                         </div>
                     </div>
                 </template>
