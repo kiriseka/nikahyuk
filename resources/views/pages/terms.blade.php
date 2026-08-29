@@ -68,8 +68,8 @@
         <h2 class="text-base sm:text-lg font-bold text-stone-900">6. Biaya dan Pembayaran (Fees &amp; Payment Gateway)</h2>
         <ul class="list-disc list-inside space-y-2 ml-3 text-stone-600">
             <li>Sebagai pertimbangan atas lisensi dan fitur yang diberikan, Pengguna wajib membayar biaya aktivasi paket (<em>License Fee</em>) sesuai daftar harga yang tertera pada halaman upgrade/harga.</li>
-            <li>Seluruh transaksi pembayaran diproses secara aman dalam mata uang Rupiah (IDR) melalui payment gateway resmi berizin <strong>Midtrans</strong> (PT Midtrans / GoTo Financial) menggunakan metode Bank Transfer (Virtual Account), QRIS, E-Wallet (GoPay, ShopeePay), dan Kartu Kredit.</li>
-            <li>Aktivasi fitur paket (kuota tamu, tema eksklusif, visual builder, dan musik kustom) akan langsung aktif secara otomatis setelah pembayaran terkonfirmasi berhasil oleh sistem Midtrans.</li>
+            <li>Seluruh transaksi pembayaran diproses secara aman dalam mata uang Rupiah (IDR) melalui payment gateway resmi berizin <strong>Duitku</strong> (PT Duitku Cyber Global) menggunakan metode Bank Transfer (Virtual Account), QRIS, E-Wallet (ShopeePay, OVO, DANA), dan Kartu Kredit.</li>
+            <li>Aktivasi fitur paket (kuota tamu, tema eksklusif, visual builder, dan musik kustom) akan langsung aktif secara otomatis setelah pembayaran terkonfirmasi berhasil oleh sistem Duitku.</li>
         </ul>
     </div>
 

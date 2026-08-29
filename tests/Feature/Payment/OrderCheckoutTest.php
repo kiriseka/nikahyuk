@@ -6,7 +6,7 @@ use App\Models\Couple;
 use App\Models\Order;
 use App\Models\PlanTier;
 use App\Models\User;
-use App\Services\MidtransService;
+use App\Services\DuitkuService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -65,7 +65,26 @@ class OrderCheckoutTest extends TestCase
         $this->assertEquals(0, Order::count());
     }
 
-    public function test_checkout_creates_order_and_returns_snap_token(): void
+    public function test_payment_methods_endpoint_returns_active_channels_and_catalog(): void
+    {
+        $user = User::factory()->create(['role' => 'couple']);
+        $couple = Couple::factory()->create([
+            'user_id' => $user->id,
+            'plan' => 'free',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson(route('couple.upgrade.payment-methods', [$couple, 'amount' => 149000]));
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'status',
+            'methods',
+            'all_catalog',
+        ]);
+    }
+
+    public function test_checkout_creates_order_with_chosen_payment_method_and_returns_reference(): void
     {
         $user = User::factory()->create(['role' => 'couple']);
         $couple = Couple::factory()->create([
@@ -76,6 +95,7 @@ class OrderCheckoutTest extends TestCase
         $response = $this->actingAs($user)
             ->postJson(route('couple.upgrade.checkout', $couple), [
                 'plan' => 'silver',
+                'payment_method' => 'BT', // Permata VA
                 'terms_accepted' => 1,
             ]);
 
@@ -86,12 +106,14 @@ class OrderCheckoutTest extends TestCase
             'amount',
             'amount_formatted',
             'plan_name',
-            'snap_token',
+            'reference',
+            'payment_url',
         ]);
 
         $this->assertDatabaseHas('orders', [
             'couple_id' => $couple->id,
             'plan_tier_code' => 'silver',
+            'payment_type' => 'BT',
             'amount' => 99000,
             'status' => Order::STATUS_PENDING,
         ]);
@@ -221,9 +243,9 @@ class OrderCheckoutTest extends TestCase
             'status' => Order::STATUS_PENDING,
         ]);
 
-        // Mock MidtransService to simulate settled payment
-        $mockMidtrans = $this->mock(MidtransService::class);
-        $mockMidtrans->shouldReceive('syncOrderStatus')
+        // Mock DuitkuService to simulate settled payment
+        $mockDuitku = $this->mock(DuitkuService::class);
+        $mockDuitku->shouldReceive('syncOrderStatus')
             ->once()
             ->withArgs(function ($argOrder) use ($order) {
                 return $argOrder->id === $order->id;
@@ -231,7 +253,7 @@ class OrderCheckoutTest extends TestCase
             ->andReturnUsing(function ($argOrder) use ($couple) {
                 $argOrder->update([
                     'status' => Order::STATUS_PAID,
-                    'payment_type' => 'gopay',
+                    'payment_type' => 'SP',
                     'paid_at' => now(),
                 ]);
                 $couple->update(['plan' => 'gold']);

@@ -16,7 +16,7 @@ class LegalPagesTest extends TestCase
         $response->assertOk();
         $response->assertSee('Syarat dan Ketentuan Layanan');
         $response->assertSee('Pemberian Lisensi Penggunaan');
-        $response->assertSee('Midtrans');
+        $response->assertSee('Duitku');
     }
 
     public function test_privacy_page_is_accessible_and_displays_content(): void

@@ -799,7 +799,7 @@
                     </ul>
                 </div>
 
-                {{-- Column 3: Legal & Support (Midtrans Requirement) --}}
+                {{-- Column 3: Legal & Support (Payment Gateway Compliance) --}}
                 <div class="md:col-span-4 space-y-3">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Legal &amp; Bantuan</h4>
                     <ul class="space-y-2 text-xs text-stone-400">
@@ -816,10 +816,10 @@
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
                 <div class="flex items-center gap-3 flex-wrap">
                     <span class="text-[11px] text-stone-400 font-semibold">Metode Pembayaran Resmi:</span>
-                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">Midtrans</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">Duitku</span>
                     <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">QRIS</span>
                     <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">Virtual Account (BCA/Mandiri/BRI/BNI)</span>
-                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">GoPay / ShopeePay</span>
+                    <span class="px-2 py-0.5 rounded bg-stone-800 text-stone-300 text-[10px] font-bold">ShopeePay / OVO / DANA</span>
                 </div>
                 <div class="flex items-center gap-2 text-stone-400 text-[11px]">
                     <span>🔒 256-Bit SSL Enkripsi Terproteksi</span>

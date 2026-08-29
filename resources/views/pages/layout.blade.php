@@ -95,7 +95,7 @@
             <div class="pt-6 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
                 <p>&copy; {{ date('Y') }} TemanHidup. All rights reserved. Platform Undangan Digital &amp; Manajemen Tamu #1 di Indonesia.</p>
                 <div class="flex items-center gap-2 text-stone-400 text-[11px]">
-                    <span>🔒 Secured by Midtrans &amp; SSL 256-Bit</span>
+                    <span>🔒 Secured by Duitku &amp; SSL 256-Bit</span>
                 </div>
             </div>
         </div>

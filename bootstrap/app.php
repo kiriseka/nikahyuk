@@ -20,8 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'couple.owner' => EnsureCoupleOwnership::class,
         ]);
         $middleware->validateCsrfTokens(except: [
-            'payments/midtrans/notification',
-            'api/midtrans/*',
+            'payments/duitku/*',
+            'api/duitku/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

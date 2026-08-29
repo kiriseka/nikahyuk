@@ -31,7 +31,7 @@
             <li><strong>Data Akun Mempelai</strong>: Nama lengkap kedua mempelai, nama panggilan, alamat email, nomor telepon/WhatsApp, dan kata sandi akun yang terenkripsi.</li>
             <li><strong>Data Konten Undangan</strong>: Tanggal acara, waktu akad &amp; resepsi, lokasi peta (Google Maps), nama orang tua, foto prewedding, video, serta nomor rekening/e-wallet untuk amplop digital.</li>
             <li><strong>Data Daftar Tamu &amp; RSVP</strong>: Nama tamu undangan, nomor WhatsApp tamu, kategori tamu (VIP/Keluarga/Teman), konfirmasi kehadiran, jumlah tamu yang hadir, serta ucapan doa di buku tamu digital.</li>
-            <li><strong>Data Transaksi Pembayaran</strong>: Nomor order, nominal tagihan, jenis paket akun yang dibeli, dan metode pembayaran. <em>(Catatan: Kami tidak pernah menyimpan nomor kartu kredit atau PIN rekening Anda secara langsung; seluruh pembayaran diproses langsung oleh payment gateway Midtrans).</em></li>
+            <li><strong>Data Transaksi Pembayaran</strong>: Nomor order, nominal tagihan, jenis paket akun yang dibeli, dan metode pembayaran. <em>(Catatan: Kami tidak pernah menyimpan nomor kartu kredit atau PIN rekening Anda secara langsung; seluruh pembayaran diproses langsung oleh payment gateway Duitku).</em></li>
         </ul>
     </div>
 
@@ -43,7 +43,7 @@
             <li>Menghasilkan halaman web undangan pernikahan interaktif khusus milik Anda.</li>
             <li>Memfasilitasi pengiriman undangan personal melalui broadcast WhatsApp resmi.</li>
             <li>Mencatat rekapitulasi kehadiran tamu, pemberian souvenir, dan penataan meja saat hari resepsi via QR Scanner.</li>
-            <li>Memproses verifikasi transaksi dan aktivasi paket akun melalui sistem Midtrans.</li>
+            <li>Memproses verifikasi transaksi dan aktivasi paket akun melalui sistem Duitku.</li>
             <li>Memberikan dukungan teknis apabila Anda mengalami kendala saat mengedit undangan.</li>
         </ul>
     </div>
@@ -56,7 +56,7 @@
         </p>
         <p>Data hanya diteruskan kepada penyedia layanan terpercaya kami sebatas yang diperlukan untuk operasional:</p>
         <ul class="list-disc list-inside space-y-1.5 ml-3 text-stone-600">
-            <li><strong>Midtrans (PT Midtrans)</strong>: Sebagai gerbang pembayaran resmi untuk memproses transaksi finansial secara aman dan berlisensi Bank Indonesia.</li>
+            <li><strong>Duitku (PT Duitku Cyber Global)</strong>: Sebagai gerbang pembayaran resmi untuk memproses transaksi finansial secara aman dan berlisensi Bank Indonesia.</li>
             <li><strong>Penyedia Cloud Hosting &amp; Storage</strong>: Untuk penyimpanan data gambar dan database terenkripsi berstandar industri.</li>
         </ul>
     </div>

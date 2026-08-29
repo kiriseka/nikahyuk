@@ -40,14 +40,15 @@ return [
         'api_key' => env('WAHA_API_KEY'),
     ],
 
-    'midtrans' => [
-        'server_key' => env('MIDTRANS_SERVER_KEY', ''),
-        'client_key' => env('MIDTRANS_CLIENT_KEY', ''),
-        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
-        'merchant_id' => env('MIDTRANS_MERCHANT_ID', ''),
-        'snap_url' => env('MIDTRANS_IS_PRODUCTION', false)
-            ? 'https://app.midtrans.com/snap/snap.js'
-            : 'https://app.sandbox.midtrans.com/snap/snap.js',
+    'duitku' => [
+        'merchant_code' => env('DUITKU_MERCHANT_CODE', ''),
+        'api_key' => env('DUITKU_API_KEY', ''),
+        'is_production' => (bool) env('DUITKU_IS_PRODUCTION', false),
+        'expiry_period' => env('DUITKU_EXPIRY_PERIOD') ? (int) env('DUITKU_EXPIRY_PERIOD') : null,
+        'sandbox_base_url' => 'https://sandbox.duitku.com/webapi',
+        'passport_base_url' => 'https://passport.duitku.com/webapi',
+        'sandbox_pop_url' => 'https://app-sandbox.duitku.com/lib/js/duitku.js',
+        'passport_pop_url' => 'https://app-prod.duitku.com/lib/js/duitku.js',
     ],
 
 ];

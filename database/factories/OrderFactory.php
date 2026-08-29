@@ -24,8 +24,10 @@ class OrderFactory extends Factory
             'plan_tier_code' => PlanTier::CODE_SILVER,
             'amount' => 99000,
             'status' => Order::STATUS_PENDING,
-            'snap_token' => 'mock-snap-token-'.$this->faker->uuid(),
-            'payment_type' => 'qris',
+            'snap_token' => 'mock-ref-'.$this->faker->uuid(),
+            'reference' => 'DUITKU-'.$this->faker->uuid(),
+            'payment_url' => 'https://sandbox.duitku.com/topup/topupdirectv2.aspx?ref=mock',
+            'payment_type' => 'SP',
             'payment_payload' => null,
             'paid_at' => null,
         ];

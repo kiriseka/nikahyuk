@@ -51,7 +51,10 @@
 
             <div class="space-y-1.5 sm:text-right">
                 <p class="font-bold text-stone-400 uppercase tracking-wider text-[10px]">Informasi Pembayaran:</p>
-                <p class="font-semibold text-stone-900">Metode: {{ strtoupper($order->payment_type ?: 'Midtrans Payment Gateway') }}</p>
+                <p class="font-semibold text-stone-900">Metode: {{ strtoupper($order->payment_type ?: 'Duitku Payment Gateway') }}</p>
+                @if($order->reference)
+                    <p class="text-[11px] font-mono text-stone-500">Ref: {{ $order->reference }}</p>
+                @endif
                 @if($order->paid_at)
                     <p class="text-emerald-700 font-medium">Dibayar pada: {{ $order->paid_at->translatedFormat('d F Y, H:i') }} WIB</p>
                 @endif
@@ -68,14 +71,14 @@
                     <span>Status Menunggu Pembayaran</span>
                 </p>
                 <p class="text-[11px] text-amber-800">
-                    Jika Anda sudah menyelesaikan pembayaran di Midtrans, klik tombol di samping untuk menyinkronkan status secara instan.
+                    Jika Anda sudah menyelesaikan pembayaran di Duitku, klik tombol di samping untuk menyinkronkan status secara instan.
                 </p>
             </div>
             <form method="POST" action="{{ route('couple.upgrade.order.sync', [$couple, $order]) }}">
                 @csrf
                 <button type="submit"
                         class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
-                    <span>🔄 Cek Status Midtrans</span>
+                    <span>🔄 Cek Status Duitku</span>
                 </button>
             </form>
         </div>
@@ -116,7 +119,7 @@
         <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 text-[11px] text-stone-500 space-y-1">
             <p class="font-bold text-stone-700">Catatan &amp; Keamanan Transaksi:</p>
             <p>
-                Bukti transaksi ini diterbitkan secara elektronik oleh sistem {{ $brandSetting->brand_name ?? 'TemanHidup' }} dan sah tanpa tanda tangan basah. Pembayaran Anda diproses secara aman oleh <strong>PT Midtrans</strong> dengan lisensi Bank Indonesia.
+                Bukti transaksi ini diterbitkan secara elektronik oleh sistem {{ $brandSetting->brand_name ?? 'TemanHidup' }} dan sah tanpa tanda tangan basah. Pembayaran Anda diproses secara aman oleh <strong>PT Duitku Cyber Global</strong> dengan lisensi Bank Indonesia.
             </p>
             <p>
                 Butuh bantuan seputar faktur ini? Hubungi CS kami di <a href="mailto:{{ $brandSetting->email ?? 'support@temanhidup.id' }}" class="text-amber-700 underline">{{ $brandSetting->email ?? 'support@temanhidup.id' }}</a> dengan mencantumkan nomor order di atas.

@@ -19,7 +19,7 @@
     <div class="space-y-3">
         <h2 class="text-base sm:text-lg font-bold text-stone-900">1. Sifat Produk Digital (Digital Goods Nature)</h2>
         <p>
-            Layanan yang disediakan oleh <strong>{{ $brandSetting->brand_name ?? 'TemanHidup' }}</strong> merupakan produk dan lisensi digital berbasis perangkat lunak (<em>digital goods / SaaS</em>) yang diaktifkan secara instan dan otomatis seketika setelah pembayaran terverifikasi oleh payment gateway Midtrans.
+            Layanan yang disediakan oleh <strong>{{ $brandSetting->brand_name ?? 'TemanHidup' }}</strong> merupakan produk dan lisensi digital berbasis perangkat lunak (<em>digital goods / SaaS</em>) yang diaktifkan secara instan dan otomatis seketika setelah pembayaran terverifikasi oleh payment gateway Duitku.
         </p>
     </div>
 
@@ -37,7 +37,7 @@
                 <strong>Kegagalan Sistem Teknis Fatal</strong>: Apabila sistem {{ $brandSetting->brand_name ?? 'TemanHidup' }} mengalami kendala teknis internal yang menyebabkan link undangan digital tidak dapat diakses sama sekali oleh publik dan tidak dapat diperbaiki oleh tim teknis kami dalam waktu 1x24 jam sebelum hari pelaksanaan acara.
             </li>
             <li>
-                <strong>Paket Tidak Teraktivasi</strong>: Pembayaran Anda telah terpotong melalui Midtrans namun sistem gagal menaikkan tier akun Anda dan tim teknis kami tidak dapat menyelesaikannya secara manual dalam 1x24 jam setelah konfirmasi bukti transfer.
+                <strong>Paket Tidak Teraktivasi</strong>: Pembayaran Anda telah terpotong melalui Duitku namun sistem gagal menaikkan tier akun Anda dan tim teknis kami tidak dapat menyelesaikannya secara manual dalam 1x24 jam setelah konfirmasi bukti transfer.
             </li>
         </ul>
     </div>
@@ -62,7 +62,7 @@
         </p>
         <ol class="list-decimal list-inside space-y-1.5 ml-3 text-stone-600">
             <li>Kirimkan email ke <strong>{{ $brandSetting->email ?? 'support@temanhidup.id' }}</strong> dengan subjek <code>[Pengajuan Refund] - Nomor Order #INV-TH-XXXX</code>.</li>
-            <li>Lampirkan bukti pembayaran resmi dari Midtrans (email notifikasi atau struk transfer), nomor rekening tujuan pengembalian, dan penjelasan kendala yang dialami.</li>
+            <li>Lampirkan bukti pembayaran resmi dari Duitku (email notifikasi atau struk transfer), nomor rekening tujuan pengembalian, dan penjelasan kendala yang dialami.</li>
             <li>Tim Finance &amp; Verifikasi kami akan memvalidasi permohonan Anda dalam 1–3 hari kerja.</li>
             <li>Setelah disetujui, dana akan ditransfer kembali ke rekening/e-wallet Anda dalam 3–7 hari kerja sesuai ketentuan bank terkait.</li>
         </ol>

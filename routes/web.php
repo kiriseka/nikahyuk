@@ -38,7 +38,7 @@ use App\Http\Controllers\Guest\InvitationController;
 use App\Http\Controllers\Guest\PhotoboothStudioController;
 use App\Http\Controllers\Guest\ReceptionScannerController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\Payment\MidtransWebhookController;
+use App\Http\Controllers\Payment\DuitkuCallbackController;
 use App\Models\Couple;
 use App\Models\PlanTier;
 use App\Models\Template;
@@ -60,11 +60,11 @@ Route::get('/', function () {
     return view('welcome', compact('templates', 'tiers', 'demoCouple'));
 })->name('home');
 
-// Midtrans Payment Webhook / Notification Handler (Public POST)
-Route::post('payments/midtrans/notification', [MidtransWebhookController::class, 'handle'])
-    ->name('payments.midtrans.notification');
+// Duitku Payment Webhook / Callback Handler (Public POST)
+Route::post('payments/duitku/callback', [DuitkuCallbackController::class, 'handle'])
+    ->name('payments.duitku.callback');
 
-// Public Legal & Company Information Pages (Required for Midtrans Approval)
+// Public Legal & Company Information Pages (Payment Gateway Compliance)
 Route::name('pages.')->group(function () {
     Route::get('terms', [PageController::class, 'terms'])->name('terms');
     Route::get('privacy', [PageController::class, 'privacy'])->name('privacy');
@@ -202,8 +202,9 @@ Route::prefix('{couple:slug}')
         // Dashboard overview
         Route::get('/', [CoupleDashboardController::class, 'index'])->name('dashboard');
 
-        // Subscription Upgrade, Midtrans Checkout & Plans
+        // Subscription Upgrade, Duitku Checkout & Plans
         Route::get('upgrade', [UpgradeController::class, 'show'])->name('upgrade.show');
+        Route::get('upgrade/payment-methods', [UpgradeController::class, 'paymentMethods'])->name('upgrade.payment-methods');
         Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
         Route::post('upgrade/checkout', [UpgradeController::class, 'checkout'])->name('upgrade.checkout');
         Route::get('upgrade/orders/{order}', [UpgradeController::class, 'showOrder'])->name('upgrade.order');

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Couple;
 use App\Models\Order;
 use App\Models\PlanTier;
-use App\Services\MidtransService;
+use App\Services\DuitkuService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,9 +15,9 @@ use Illuminate\View\View;
 class UpgradeController extends Controller
 {
     /**
-     * Display the 4-tier pricing & plan comparison matrix and billing history.
+     * Display the 4-tier pricing & plan comparison matrix, billing history, and active payment channels.
      */
-    public function show(Request $request, Couple $couple, MidtransService $midtransService): View
+    public function show(Request $request, Couple $couple, DuitkuService $duitkuService): View
     {
         // Auto-sync any recent pending orders in the background
         $pendingOrders = $couple->orders()
@@ -26,7 +26,7 @@ class UpgradeController extends Controller
             ->get();
 
         foreach ($pendingOrders as $pendingOrder) {
-            $midtransService->syncOrderStatus($pendingOrder);
+            $duitkuService->syncOrderStatus($pendingOrder);
         }
 
         $tiers = PlanTier::where('is_active', true)
@@ -45,26 +45,44 @@ class UpgradeController extends Controller
         $currentTier = $couple->fresh()->tierSetting();
         $orders = $couple->orders()->latest()->take(10)->get();
 
-        $midtransClientKey = $midtransService->getClientKey();
-        $midtransSnapUrl = $midtransService->getSnapJsUrl();
+        $activePaymentMethods = $duitkuService->getPaymentMethods();
+        $duitkuPopUrl = $duitkuService->getPopJsUrl();
+        $duitkuMerchantCode = $duitkuService->getMerchantCode();
 
         return view('couple.upgrade.index', compact(
             'couple',
             'tiers',
             'currentTier',
             'orders',
-            'midtransClientKey',
-            'midtransSnapUrl'
+            'activePaymentMethods',
+            'duitkuPopUrl',
+            'duitkuMerchantCode'
         ));
     }
 
     /**
-     * Initiate Midtrans Checkout for Subscription Plan.
+     * Get active payment methods for a specific transaction amount.
      */
-    public function checkout(Request $request, Couple $couple, MidtransService $midtransService): JsonResponse|RedirectResponse
+    public function paymentMethods(Request $request, Couple $couple, DuitkuService $duitkuService): JsonResponse
+    {
+        $amount = (int) $request->input('amount', 10000);
+        $methods = $duitkuService->getPaymentMethods($amount);
+
+        return response()->json([
+            'status' => 'success',
+            'methods' => $methods,
+            'all_catalog' => DuitkuService::allSupportedPaymentMethodsCatalog(),
+        ]);
+    }
+
+    /**
+     * Initiate Duitku Checkout for Subscription Plan.
+     */
+    public function checkout(Request $request, Couple $couple, DuitkuService $duitkuService): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'plan' => ['required', 'string', 'in:free,bronze,silver,gold'],
+            'payment_method' => ['nullable', 'string', 'max:10'],
             'terms_accepted' => ['required', 'accepted'],
         ], [
             'terms_accepted.accepted' => 'Anda wajib menyetujui Syarat & Ketentuan serta Kebijakan Privasi untuk melanjutkan pembayaran.',
@@ -128,24 +146,29 @@ class UpgradeController extends Controller
             'plan_tier_code' => $tier->code,
             'amount' => $tier->price,
             'status' => Order::STATUS_PENDING,
+            'payment_type' => $validated['payment_method'] ?? null,
         ]);
 
-        // Generate Midtrans Snap token
+        // Generate Duitku transaction inquiry
         try {
-            $snapToken = $midtransService->createSnapToken($order);
-            $order->update(['snap_token' => $snapToken]);
+            $transactionData = $duitkuService->createTransaction(
+                $order,
+                $validated['payment_method'] ?? null,
+                route('couple.upgrade.show', $couple),
+                route('payments.duitku.callback')
+            );
         } catch (\Throwable $e) {
             $order->update(['status' => Order::STATUS_FAILED]);
 
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Gagal menghubungkan ke Midtrans: '.$e->getMessage(),
+                    'message' => 'Gagal menghubungkan ke Duitku: '.$e->getMessage(),
                 ], 422);
             }
 
             return redirect()->route('couple.upgrade.show', $couple)
-                ->with('error', 'Gagal memproses pembayaran via Midtrans: '.$e->getMessage());
+                ->with('error', 'Gagal memproses pembayaran via Duitku: '.$e->getMessage());
         }
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -156,28 +179,30 @@ class UpgradeController extends Controller
                 'amount' => $order->amount,
                 'amount_formatted' => $order->amount_formatted,
                 'plan_name' => $tier->name,
-                'snap_token' => $snapToken,
-                'client_key' => $midtransService->getClientKey(),
+                'reference' => $transactionData['reference'] ?? '',
+                'payment_url' => $transactionData['paymentUrl'] ?? '',
+                'snap_token' => $transactionData['reference'] ?? '', // backward-compat
             ]);
         }
 
         return redirect()->route('couple.upgrade.show', $couple)
             ->with('success', "Order #{$order->order_number} berhasil dibuat. Silakan selesaikan pembayaran.")
-            ->with('active_snap_token', $snapToken);
+            ->with('active_reference', $transactionData['reference'] ?? '')
+            ->with('active_payment_url', $transactionData['paymentUrl'] ?? '');
     }
 
     /**
      * Show digital order invoice details.
      */
-    public function showOrder(Request $request, Couple $couple, Order $order, MidtransService $midtransService): View|JsonResponse
+    public function showOrder(Request $request, Couple $couple, Order $order, DuitkuService $duitkuService): View|JsonResponse
     {
         if ($order->couple_id !== $couple->id) {
             abort(403, 'Akses ditolak.');
         }
 
-        // Auto-sync status with Midtrans if still pending
+        // Auto-sync status with Duitku if still pending
         if ($order->isPending()) {
-            $midtransService->syncOrderStatus($order);
+            $duitkuService->syncOrderStatus($order);
             $order->refresh();
         }
 
@@ -193,15 +218,15 @@ class UpgradeController extends Controller
     }
 
     /**
-     * Synchronize live order status directly from Midtrans API.
+     * Synchronize live order status directly from Duitku API.
      */
-    public function syncOrder(Request $request, Couple $couple, Order $order, MidtransService $midtransService): JsonResponse|RedirectResponse
+    public function syncOrder(Request $request, Couple $couple, Order $order, DuitkuService $duitkuService): JsonResponse|RedirectResponse
     {
         if ($order->couple_id !== $couple->id) {
             abort(403, 'Akses ditolak.');
         }
 
-        $isPaid = $midtransService->syncOrderStatus($order);
+        $isPaid = $duitkuService->syncOrderStatus($order);
         $order->refresh();
 
         if ($request->wantsJson() || $request->ajax()) {
