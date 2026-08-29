@@ -374,6 +374,10 @@ class DuitkuService
      *     vaNumber: ?string,
      *     qrString: ?string,
      *     amount: int,
+     *     paymentMethod: string,
+     *     expiryFormatted: string,
+     *     expiryTimestamp: int,
+     *     instructions: array<int, array{title: string, steps: array<int, string>}>,
      *     statusCode: string,
      *     statusMessage: string
      * }
@@ -382,24 +386,37 @@ class DuitkuService
      */
     public function createTransaction(Order $order, ?string $paymentMethod = null, ?string $returnUrl = null, ?string $callbackUrl = null): array
     {
+        // Calculate expiry period (default: 1440m for VA, 30m for QRIS/E-Wallet)
+        $expiryMinutes = $this->expiryPeriod ?: (in_array($paymentMethod, ['SP', 'NQ', 'GQ', 'OV', 'DA', 'SA', 'LA', 'LF', 'JP']) ? 30 : 1440);
+        $expiryAt = now()->addMinutes($expiryMinutes);
+        $expiryFormatted = $expiryAt->translatedFormat('d F Y, H:i').' WIB';
+        $expiryTimestamp = (int) ($expiryAt->timestamp * 1000);
+
         if (app()->environment('testing') || ! $this->isConfigured()) {
             $mockRef = 'DUITKU-'.bin2hex(random_bytes(10));
             $mockUrl = 'https://sandbox.duitku.com/topup/topupdirectv2.aspx?ref='.$mockRef;
+            $selectedMethod = $paymentMethod ?: 'I1';
+            $mockVa = '8869'.substr(preg_replace('/\D/', '', (string) $order->order_number), -12);
 
             $order->update([
                 'reference' => $mockRef,
                 'payment_url' => $mockUrl,
+                'va_number' => $mockVa,
                 'snap_token' => $mockRef,
-                'payment_type' => $paymentMethod ?: 'I1',
+                'payment_type' => $selectedMethod,
             ]);
 
             return [
                 'merchantCode' => $this->merchantCode ?: 'MOCK',
                 'reference' => $mockRef,
                 'paymentUrl' => $mockUrl,
-                'vaNumber' => null,
+                'vaNumber' => $mockVa,
                 'qrString' => null,
                 'amount' => (int) $order->amount,
+                'paymentMethod' => $selectedMethod,
+                'expiryFormatted' => $expiryFormatted,
+                'expiryTimestamp' => $expiryTimestamp,
+                'instructions' => self::getPaymentInstructions($selectedMethod, $mockVa, (int) $order->amount),
                 'statusCode' => '00',
                 'statusMessage' => 'SUCCESS',
             ];
@@ -476,6 +493,7 @@ class DuitkuService
                 $paymentUrl = (string) ($data['paymentUrl'] ?? '');
                 $vaNumber = isset($data['vaNumber']) ? (string) $data['vaNumber'] : null;
                 $qrString = isset($data['qrString']) ? (string) $data['qrString'] : null;
+                $finalAmount = (int) ($data['amount'] ?? $order->amount);
 
                 $order->update([
                     'reference' => $reference,
@@ -493,7 +511,11 @@ class DuitkuService
                     'paymentUrl' => $paymentUrl,
                     'vaNumber' => $vaNumber,
                     'qrString' => $qrString,
-                    'amount' => (int) ($data['amount'] ?? $order->amount),
+                    'amount' => $finalAmount,
+                    'paymentMethod' => $paymentMethod,
+                    'expiryFormatted' => $expiryFormatted,
+                    'expiryTimestamp' => $expiryTimestamp,
+                    'instructions' => self::getPaymentInstructions($paymentMethod, $vaNumber, $finalAmount),
                     'statusCode' => '00',
                     'statusMessage' => (string) ($data['statusMessage'] ?? 'SUCCESS'),
                 ];
@@ -513,6 +535,349 @@ class DuitkuService
 
             throw new RuntimeException($e->getMessage(), (int) $e->getCode(), $e);
         }
+    }
+
+    /**
+     * Provide comprehensive step-by-step payment instructions for any Duitku payment channel.
+     *
+     * @return array<int, array{title: string, steps: array<int, string>}>
+     */
+    public static function getPaymentInstructions(string $method, ?string $vaNumber = null, int $amount = 0): array
+    {
+        $amountFormatted = 'Rp '.number_format($amount, 0, ',', '.');
+        $va = $vaNumber ?: '[Nomor Virtual Account]';
+
+        return match (strtoupper($method)) {
+            'B1' => [
+                [
+                    'title' => 'OCTO Mobile (CIMB Niaga)',
+                    'steps' => [
+                        'Buka aplikasi OCTO Mobile di smartphone Anda dan lakukan Login.',
+                        'Pilih menu Transfer > Transfer ke Rekening CIMB Niaga Lainnya.',
+                        "Pilih sumber dana dan masukkan Nomor Virtual Account: {$va}.",
+                        'Rincian tagihan akan muncul secara otomatis. Periksa nama penerima dan nominal.',
+                        'Masukkan 2 Digit PIN OCTO Mobile Anda untuk menyelesaikan pembayaran.',
+                    ],
+                ],
+                [
+                    'title' => 'ATM CIMB Niaga',
+                    'steps' => [
+                        'Masukkan Kartu ATM dan 6 digit PIN CIMB Niaga Anda.',
+                        'Pilih menu Pembayaran > Lanjut > Virtual Account.',
+                        "Masukkan Nomor Virtual Account: {$va} lalu tekan Proses.",
+                        'Data transaksi akan ditampilkan pada layar ATM.',
+                        'Tekan Ya untuk melakukan pembayaran dan simpan struk transaksi.',
+                    ],
+                ],
+                [
+                    'title' => 'OCTO Clicks (Internet Banking)',
+                    'steps' => [
+                        'Login ke OCTO Clicks (https://www.octoclicks.co.id).',
+                        'Pilih menu Bayar Tagihan > Virtual Account.',
+                        "Pilih rekening sumber dana dan masukkan Nomor Virtual Account: {$va}.",
+                        'Masukkan One Time Password (OTP) yang dikirimkan ke ponsel Anda untuk konfirmasi.',
+                    ],
+                ],
+                [
+                    'title' => 'Transfer dari Bank Lain (ATM Bersama / Prima / Alto)',
+                    'steps' => [
+                        'Pilih menu Transfer > Transfer ke Bank Lain pada m-Banking atau ATM bank Anda.',
+                        "Masukkan Kode Bank CIMB Niaga (022) diikuti Nomor Virtual Account: {$va}.",
+                        "Masukkan nominal transfer tepat sebesar {$amountFormatted}.",
+                        'Konfirmasi nama penerima tagihan dan selesaikan transaksi.',
+                    ],
+                ],
+            ],
+
+            'I1' => [
+                [
+                    'title' => 'BNI Mobile Banking',
+                    'steps' => [
+                        'Buka aplikasi BNI Mobile Banking dan Login.',
+                        'Pilih menu Transfer > Virtual Account Billing.',
+                        "Pilih tab Input Baru, lalu masukkan Nomor Virtual Account: {$va}.",
+                        "Layar akan menampilkan rincian tagihan sebesar {$amountFormatted}.",
+                        'Masukkan Password Transaksi Anda untuk menyelesaikan pembayaran.',
+                    ],
+                ],
+                [
+                    'title' => 'ATM BNI',
+                    'steps' => [
+                        'Masukkan Kartu ATM BNI & PIN Anda.',
+                        'Pilih Menu Lain > Pembayaran > Menu Berikutnya > Virtual Account Billing.',
+                        "Masukkan Nomor Virtual Account: {$va}.",
+                        'Layar ATM akan menampilkan detail transaksi. Tekan Ya untuk membayar.',
+                        'Ambil struk transaksi sebagai bukti pembayaran sah.',
+                    ],
+                ],
+                [
+                    'title' => 'BNI Internet Banking / SMS Banking',
+                    'steps' => [
+                        'Login ke BNI Internet Banking.',
+                        'Pilih menu Transaksi > Pembayaran Tagihan > Virtual Account Billing.',
+                        "Input Nomor VA: {$va} dan lakukan otentikasi token.",
+                    ],
+                ],
+                [
+                    'title' => 'Transfer dari Bank Lain',
+                    'steps' => [
+                        'Buka aplikasi Mobile Banking bank apa saja (BCA, Mandiri, BRI, dll).',
+                        'Pilih Transfer ke Bank Lain & pilih Bank BNI (Kode: 009).',
+                        "Masukkan Nomor Rekening Tujuan: {$va}.",
+                        "Masukkan nominal transfer sebesar {$amountFormatted} dan selesaikan transfer.",
+                    ],
+                ],
+            ],
+
+            'M2' => [
+                [
+                    'title' => 'Livin\' by Mandiri (Kuning / Biru)',
+                    'steps' => [
+                        'Buka aplikasi Livin\' by Mandiri dan Login ke akun Anda.',
+                        'Pilih menu Bayar > Buat Pembayaran Baru.',
+                        'Ketik atau cari penyedia jasa: Duitku / 88608 (atau masukkan nomor VA).',
+                        "Masukkan Nomor Virtual Account: {$va}.",
+                        "Periksa rincian tagihan sebesar {$amountFormatted} lalu klik Lanjut Bayar.",
+                        'Masukkan PIN Livin\' Mandiri Anda.',
+                    ],
+                ],
+                [
+                    'title' => 'ATM Mandiri',
+                    'steps' => [
+                        'Masukkan Kartu ATM Mandiri dan PIN Anda.',
+                        'Pilih Bayar/Beli > Lainnya > Lainnya > Multi Payment.',
+                        "Masukkan Kode Perusahaan Duitku / 88608 lalu masukkan Nomor Virtual Account: {$va}.",
+                        'Tekan Benar untuk menyelesaikan pembayaran.',
+                    ],
+                ],
+                [
+                    'title' => 'Transfer Antar Bank',
+                    'steps' => [
+                        'Pilih Transfer ke Bank Lain > Pilih Bank Mandiri (Kode: 008).',
+                        "Masukkan Nomor Rekening Tujuan: {$va} lalu konfirmasi nominal tagihan.",
+                    ],
+                ],
+            ],
+
+            'BR' => [
+                [
+                    'title' => 'BRImo (BRI Mobile)',
+                    'steps' => [
+                        'Buka aplikasi BRImo dan lakukan Login.',
+                        'Pilih menu Tagihan / Pembayaran > BRIVA.',
+                        "Pilih Tambah Pembayaran Baru dan masukkan Nomor BRIVA: {$va}.",
+                        'Rincian nama dan tagihan akan ditampilkan.',
+                        'Klik Bayar dan masukkan PIN BRImo Anda.',
+                    ],
+                ],
+                [
+                    'title' => 'ATM BRI',
+                    'steps' => [
+                        'Masukkan Kartu ATM BRI dan PIN.',
+                        'Pilih Transaksi Lain > Pembayaran > Lainnya > BRIVA.',
+                        "Masukkan Nomor BRIVA: {$va} dan tekan Benar.",
+                        'Periksa informasi tagihan pada layar dan tekan Ya.',
+                    ],
+                ],
+                [
+                    'title' => 'Transfer dari Bank Lain',
+                    'steps' => [
+                        'Pilih Transfer ke Bank Lain > Pilih Bank BRI (Kode: 002).',
+                        "Masukkan Nomor Tujuan: {$va} dan selesaikan transaksi.",
+                    ],
+                ],
+            ],
+
+            'BC' => [
+                [
+                    'title' => 'BCA mobile (m-BCA)',
+                    'steps' => [
+                        'Buka aplikasi BCA mobile dan pilih m-BCA.',
+                        'Pilih menu m-Transfer > BCA Virtual Account.',
+                        "Masukkan Nomor BCA Virtual Account: {$va} lalu klik Send.",
+                        'Periksa rincian tagihan yang muncul pada layar konfirmasi.',
+                        'Klik OK dan masukkan PIN m-BCA Anda.',
+                    ],
+                ],
+                [
+                    'title' => 'myBCA / KlikBCA',
+                    'steps' => [
+                        'Login ke myBCA atau KlikBCA Individual.',
+                        'Pilih menu Transfer Dana > Transfer ke BCA Virtual Account.',
+                        "Masukkan Nomor Virtual Account: {$va} lalu ikuti instruksi hingga selesai.",
+                    ],
+                ],
+                [
+                    'title' => 'ATM BCA',
+                    'steps' => [
+                        'Masukkan Kartu Paspor BCA dan PIN ATM.',
+                        'Pilih menu Transaksi Lainnya > Transfer > Ke Rek BCA Virtual Account.',
+                        "Masukkan Nomor BCA Virtual Account: {$va} lalu tekan Benar.",
+                        'Pastikan detail pembayaran sesuai dan selesaikan transaksi.',
+                    ],
+                ],
+            ],
+
+            'BV' => [
+                [
+                    'title' => 'BSI Mobile',
+                    'steps' => [
+                        'Buka aplikasi BSI Mobile dan Login.',
+                        'Pilih menu Bayar > Pembayaran Virtual Account.',
+                        "Masukkan Nomor VA BSI: {$va}.",
+                        'Masukkan PIN BSI Mobile Anda untuk konfirmasi pembayaran.',
+                    ],
+                ],
+                [
+                    'title' => 'ATM BSI / Transfer Antar Bank',
+                    'steps' => [
+                        'Pilih menu Pembayaran > Virtual Account (atau Transfer ke Bank BSI 451).',
+                        "Masukkan Nomor Virtual Account: {$va} dan selesaikan pembayaran.",
+                    ],
+                ],
+            ],
+
+            'BT' => [
+                [
+                    'title' => 'PermataMobile X',
+                    'steps' => [
+                        'Buka aplikasi PermataMobile X dan Login.',
+                        'Pilih menu Bayar Tagihan > Virtual Account.',
+                        "Masukkan Nomor Virtual Account: {$va} dan konfirmasi PIN.",
+                    ],
+                ],
+                [
+                    'title' => 'ATM Permata / Bank Lain',
+                    'steps' => [
+                        'Pilih menu Pembayaran > Virtual Account (atau Transfer Bank Permata 013).',
+                        "Masukkan Nomor VA: {$va} dan konfirmasi pembayaran.",
+                    ],
+                ],
+            ],
+
+            'VA' => [
+                [
+                    'title' => 'M2U ID App (Maybank)',
+                    'steps' => [
+                        'Buka aplikasi M2U ID dan Login.',
+                        'Pilih menu Transfer > Virtual Account.',
+                        "Masukkan Nomor Maybank VA: {$va} dan konfirmasi transfer.",
+                    ],
+                ],
+                [
+                    'title' => 'ATM Maybank / Bank Lain',
+                    'steps' => [
+                        'Pilih menu Pembayaran > Virtual Account (atau Transfer Bank Maybank 016).',
+                        "Masukkan Nomor VA: {$va} dan selesaikan transaksi.",
+                    ],
+                ],
+            ],
+
+            'SP', 'NQ', 'GQ', 'SQ' => [
+                [
+                    'title' => 'Scan QRIS (Semua Bank & E-Wallet)',
+                    'steps' => [
+                        'Buka aplikasi Mobile Banking (BCA, BRImo, Livin, BNI, OCTO, dll) atau E-Wallet (GoPay, OVO, DANA, ShopeePay, LinkAja).',
+                        'Pilih menu QRIS / Scan QR di aplikasi Anda.',
+                        'Arahkan kamera ke gambar QR Code yang ditampilkan pada layar.',
+                        "Periksa nama merchant: TemanHidup / Duitku dan nominal tagihan {$amountFormatted}.",
+                        'Konfirmasi dan masukkan PIN keamanan akun Anda.',
+                    ],
+                ],
+            ],
+
+            'OV' => [
+                [
+                    'title' => 'Aplikasi OVO',
+                    'steps' => [
+                        'Buka aplikasi OVO pada smartphone Anda.',
+                        'Periksa notifikasi pop-up tagihan pembayaran yang masuk dari TemanHidup / Duitku.',
+                        "Pilih metode pembayaran (OVO Cash / Points) sebesar {$amountFormatted}.",
+                        'Klik Bayar dan masukkan Security Code / PIN OVO Anda.',
+                    ],
+                ],
+            ],
+
+            'DA' => [
+                [
+                    'title' => 'Aplikasi DANA',
+                    'steps' => [
+                        'Buka aplikasi DANA atau ikuti tautan pembayaran otomatis.',
+                        "Periksa rincian tagihan upgrade akun sebesar {$amountFormatted}.",
+                        'Pilih Saldo DANA sebagai sumber dana.',
+                        'Klik Bayar dan masukkan PIN DANA Anda.',
+                    ],
+                ],
+            ],
+
+            'SA' => [
+                [
+                    'title' => 'Aplikasi Shopee / ShopeePay',
+                    'steps' => [
+                        'Buka aplikasi Shopee dan masuk ke menu ShopeePay.',
+                        'Konfirmasi notifikasi pembayaran pesanan TemanHidup.',
+                        'Klik Bayar Sekarang dan masukkan PIN ShopeePay Anda.',
+                    ],
+                ],
+            ],
+
+            'LA', 'LF' => [
+                [
+                    'title' => 'Aplikasi LinkAja',
+                    'steps' => [
+                        'Buka aplikasi LinkAja pada smartphone Anda.',
+                        'Periksa notifikasi pembayaran tagihan.',
+                        'Klik Konfirmasi dan masukkan PIN LinkAja.',
+                    ],
+                ],
+            ],
+
+            'JP' => [
+                [
+                    'title' => 'Jenius Pay',
+                    'steps' => [
+                        'Buka aplikasi Jenius dan periksa permintaan pembayaran.',
+                        'Periksa detail tagihan dan klik Bayar.',
+                        'Masukkan password akun Jenius Anda.',
+                    ],
+                ],
+            ],
+
+            'IR' => [
+                [
+                    'title' => 'Gerai Indomaret / Ceriamart',
+                    'steps' => [
+                        'Kunjungi gerai Indomaret terdekat.',
+                        'Sampaikan kepada kasir ingin membayar tagihan Duitku / TemanHidup.',
+                        "Tunjukkan Kode Pembayaran: {$va}.",
+                        "Bayar sesuai nominal tagihan {$amountFormatted} dan simpan struk pembayaran.",
+                    ],
+                ],
+            ],
+
+            'FT' => [
+                [
+                    'title' => 'Gerai Alfamart / Pegadaian / POS',
+                    'steps' => [
+                        'Kunjungi gerai Alfamart, Pegadaian, atau Kantor POS terdekat.',
+                        'Sampaikan ke kasir ingin melakukan Pembayaran Duitku.',
+                        "Tunjukkan Kode Pembayaran: {$va}.",
+                        "Bayar sesuai nominal {$amountFormatted} dan simpan struk transaksi.",
+                    ],
+                ],
+            ],
+
+            default => [
+                [
+                    'title' => 'Instruksi Pembayaran Otomatis',
+                    'steps' => [
+                        "Lakukan pembayaran menggunakan kode/rekening tujuan: {$va}.",
+                        "Pastikan nominal yang ditransfer tepat sebesar {$amountFormatted}.",
+                        'Sistem akan memverifikasi pembayaran Anda secara otomatis dalam beberapa detik.',
+                    ],
+                ],
+            ],
+        };
     }
 
     /**

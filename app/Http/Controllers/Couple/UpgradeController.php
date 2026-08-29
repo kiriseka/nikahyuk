@@ -172,15 +172,25 @@ class UpgradeController extends Controller
         }
 
         if ($request->wantsJson() || $request->ajax()) {
+            $methodMeta = DuitkuService::allSupportedPaymentMethodsCatalog()[$transactionData['paymentMethod'] ?? ''] ?? null;
+
             return response()->json([
                 'status' => 'success',
                 'order_id' => $order->id,
                 'order_number' => $order->order_number,
-                'amount' => $order->amount,
-                'amount_formatted' => $order->amount_formatted,
+                'amount' => $transactionData['amount'],
+                'amount_formatted' => 'Rp '.number_format($transactionData['amount'], 0, ',', '.'),
                 'plan_name' => $tier->name,
                 'reference' => $transactionData['reference'] ?? '',
+                'va_number' => $transactionData['vaNumber'] ?? null,
+                'qr_string' => $transactionData['qrString'] ?? null,
                 'payment_url' => $transactionData['paymentUrl'] ?? '',
+                'payment_method' => $transactionData['paymentMethod'] ?? '',
+                'payment_name' => $methodMeta['name'] ?? ($transactionData['paymentMethod'] ?? 'Duitku Gateway'),
+                'payment_image' => $methodMeta['icon'] ?? '',
+                'expiry_formatted' => $transactionData['expiryFormatted'] ?? '',
+                'expiry_timestamp' => $transactionData['expiryTimestamp'] ?? 0,
+                'instructions' => $transactionData['instructions'] ?? [],
                 'snap_token' => $transactionData['reference'] ?? '', // backward-compat
             ]);
         }
@@ -214,7 +224,13 @@ class UpgradeController extends Controller
             ]);
         }
 
-        return view('couple.upgrade.invoice', compact('couple', 'order'));
+        $methodCode = (string) ($order->payment_type ?: 'I1');
+        $catalog = DuitkuService::allSupportedPaymentMethodsCatalog();
+        $methodMeta = $catalog[$methodCode] ?? null;
+        $instructions = DuitkuService::getPaymentInstructions($methodCode, $order->va_number, (int) $order->amount);
+        $expiryFormatted = $order->created_at->addDay()->translatedFormat('d F Y, H:i').' WIB';
+
+        return view('couple.upgrade.invoice', compact('couple', 'order', 'methodMeta', 'instructions', 'expiryFormatted'));
     }
 
     /**

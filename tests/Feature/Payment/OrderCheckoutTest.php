@@ -222,7 +222,7 @@ class OrderCheckoutTest extends TestCase
             ->get(route('couple.upgrade.order', [$couple, $order]));
 
         $response->assertOk();
-        $response->assertSee('Bukti Transaksi / Invoice');
+        $response->assertSee('FAKTUR ELEKTRONIK');
         $response->assertSee('#'.$order->order_number);
         $response->assertSee('Lunas / Sukses');
     }
