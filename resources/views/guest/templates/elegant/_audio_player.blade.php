@@ -10,7 +10,7 @@
         });
      "
      class="fixed bottom-24 right-5 z-40">
-    <audio id="ambient-audio" src="{{ $couple->music_url }}" loop preload="auto"></audio>
+    <audio id="ambient-audio" class="bg-music-audio" src="{{ $couple->music_url }}" loop preload="auto"></audio>
     <button type="button"
             @click="
                 const audio = document.getElementById('ambient-audio');

@@ -22,6 +22,7 @@
     copiedVa: false,
     copiedAmount: false,
     activeAccordion: 0,
+    showComparison: false,
     pollingInterval: null,
     activeMethods: {{ Js::from($activePaymentMethods) }},
     
@@ -324,29 +325,29 @@
 
     {{-- Header Banner --}}
     @if($couple->isHighestTier())
-    <div class="bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-300 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/15 border border-amber-300 rounded-3xl p-5 sm:p-7 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
         <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center text-2xl sm:text-3xl shrink-0 shadow-sm ring-4 ring-amber-100">
                 👑
             </div>
             <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                    <h2 class="text-base font-bold text-stone-900">Paket Tertinggi Aktif: {{ $currentTier->name }}</h2>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900 uppercase tracking-wider">Maksimal</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-base sm:text-lg font-bold text-stone-900">Paket Tertinggi Aktif: {{ $currentTier->name }}</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900 uppercase tracking-wider">Maksimal</span>
                 </div>
-                <p class="text-xs text-stone-600 leading-relaxed">
-                    Selamat! Anda telah memiliki paket terlengkap {{ $brandSetting->brand_name ?? 'TemanHidup' }} dengan akses seluruh 16+ tema adat 3D tanpa batas, upload custom musik, kuota tamu unlimited, dan white-label bebas watermark.
+                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    Selamat! Akun Anda telah memiliki akses lengkap {{ $brandSetting->brand_name ?? 'TemanHidup' }} mencakup 16+ tema adat 3D tanpa batas, upload custom musik, kuota tamu unlimited, dan white-label bebas watermark.
                 </p>
             </div>
         </div>
-        <span class="px-3.5 py-1.5 rounded-xl bg-white/90 border border-amber-300 text-amber-900 font-bold text-xs shrink-0 whitespace-nowrap shadow-2xs">
-            ✓ Semua Fitur Terbuka
+        <span class="px-4 py-2 rounded-xl bg-white/90 border border-amber-300 text-amber-900 font-bold text-xs shrink-0 whitespace-nowrap shadow-2xs flex items-center gap-1.5 self-stretch sm:self-auto justify-center">
+            <span class="text-emerald-600 font-extrabold">✓</span> Semua Fitur Terbuka
         </span>
     </div>
     @else
-    <div class="bg-white border border-stone-200/80 rounded-2xl p-6 sm:p-8 shadow-xs relative overflow-hidden">
+    <div class="bg-white border border-stone-200/80 rounded-3xl p-5 sm:p-8 shadow-xs relative overflow-hidden">
         <div class="relative z-10 max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $currentTier->code === 'silver' ? 'bg-slate-100 text-slate-900 border border-slate-300' : ($currentTier->code === 'bronze' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-700 border border-stone-200') }} mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold {{ $currentTier->code === 'silver' ? 'bg-slate-100 text-slate-900 border border-slate-300' : ($currentTier->code === 'bronze' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-stone-100 text-stone-700 border border-stone-200') }} mb-3.5">
                 <span>Paket Aktif: <strong>{{ $currentTier->name }}</strong></span>
             </span>
 
@@ -358,14 +359,14 @@
             </p>
         </div>
 
-        <div class="absolute -right-8 -bottom-8 opacity-10 pointer-events-none text-9xl">
+        <div class="absolute -right-8 -bottom-8 opacity-10 pointer-events-none text-8xl sm:text-9xl select-none">
             💍
         </div>
     </div>
     @endif
 
     {{-- Pricing Cards Grid --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         @foreach($tiers as $tier)
         @php
             $isCurrent = $couple->plan === $tier->code || ($couple->plan === 'premium' && $tier->code === 'gold');
@@ -375,63 +376,63 @@
             $canUpgrade = $couple->canUpgradeTo($tier);
         @endphp
 
-        <div class="bg-white rounded-2xl border transition-all duration-200 flex flex-col justify-between relative shadow-xs hover:shadow-md {{ $isCurrent ? 'ring-2 ring-stone-900 border-stone-900' : ($isPopular ? 'border-amber-400' : 'border-stone-200/80') }}">
+        <div class="bg-white rounded-3xl border transition-all duration-200 flex flex-col justify-between relative shadow-xs hover:shadow-md {{ $isCurrent ? 'ring-2 ring-stone-900 border-stone-900' : ($isPopular ? 'border-amber-400 ring-2 ring-amber-400/20' : ($isGold ? 'border-amber-600 ring-2 ring-amber-600/30 bg-gradient-to-b from-amber-50/40 via-white to-white' : 'border-stone-200/80')) }}">
             
             {{-- Popular / Best Value Ribbon --}}
             @if($isPopular)
-            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white font-bold text-[10px] tracking-wider uppercase px-3 py-0.5 rounded-full shadow-xs">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white font-bold text-[10px] tracking-wider uppercase px-3.5 py-0.5 rounded-full shadow-xs whitespace-nowrap">
                 ⭐ Paling Populer
             </div>
             @elseif($isGold)
-            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white font-bold text-[10px] tracking-wider uppercase px-3 py-0.5 rounded-full shadow-xs">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white font-bold text-[10px] tracking-wider uppercase px-3.5 py-0.5 rounded-full shadow-xs whitespace-nowrap">
                 👑 Flagship VIP
             </div>
             @endif
 
-            <div class="p-6">
+            <div class="p-5 sm:p-6">
                 {{-- Header --}}
                 <div class="mb-4">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-lg font-bold text-stone-900">{{ $tier->name }}</h3>
                         @if($isCurrent)
-                        <span class="px-2 py-0.5 bg-stone-900 text-white text-[10px] font-semibold rounded-md">
+                        <span class="px-2.5 py-0.5 bg-stone-900 text-white text-[10px] font-semibold rounded-md">
                             Aktif
                         </span>
                         @endif
                     </div>
-                    <p class="text-xs text-stone-400 mt-1 min-h-[32px]">{{ $tier->description }}</p>
+                    <p class="text-xs text-stone-500 mt-1 min-h-[32px] leading-relaxed">{{ $tier->description }}</p>
                 </div>
 
                 {{-- Price Tag --}}
-                <div class="my-5 pb-5 border-b border-stone-100">
+                <div class="my-4 pb-4 border-b border-stone-100">
                     <div class="flex items-baseline gap-1">
                         <span class="text-2xl sm:text-3xl font-extrabold text-stone-900">{{ $tier->price_formatted }}</span>
                     </div>
-                    <span class="text-[11px] text-stone-400">Bayar sekali / selamanya</span>
+                    <span class="text-[11px] text-stone-400 font-medium">Bayar 1x / Selamanya</span>
                 </div>
 
                 {{-- Features Checklist --}}
                 <ul class="space-y-3 text-xs text-stone-600">
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-bold">✓</span>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-emerald-500 font-bold shrink-0">✓</span>
                         <span><strong>{{ $tier->max_guests ? $tier->max_guests . ' Tamu' : 'Unlimited Tamu' }}</strong></span>
                     </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-bold">✓</span>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-emerald-500 font-bold shrink-0">✓</span>
                         <span><strong>{{ $tier->max_gallery_photos ? $tier->max_gallery_photos . ' Foto Prewedding' : 'Unlimited Foto Galeri' }}</strong></span>
                     </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-bold">✓</span>
-                        <span><strong>{{ $tier->max_events ? $tier->max_events . ' Sesi Acara' : 'Unlimited Rangkaian Acara' }}</strong></span>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-emerald-500 font-bold shrink-0">✓</span>
+                        <span><strong>{{ $tier->max_events ? $tier->max_events . ' Sesi Acara' : 'Unlimited Sesi Acara' }}</strong></span>
                     </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-bold">✓</span>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-emerald-500 font-bold shrink-0">✓</span>
                         <span>{{ $tier->max_gift_accounts ? $tier->max_gift_accounts . ' Rekening Hadiah' : 'Unlimited Rekening & QRIS' }}</span>
                     </li>
 
                     {{-- Theme access --}}
-                    <li class="flex items-start gap-2">
-                        <span class="text-emerald-500 font-bold">✓</span>
+                    <li class="flex items-start gap-2.5">
+                        <span class="text-emerald-500 font-bold shrink-0">✓</span>
                         <span>
                             @if(in_array('gold', $tier->allowed_template_tiers ?? []))
                                 <strong>Semua 16+ Tema</strong> (Adat, Modern, Animasi 3D)
@@ -446,51 +447,52 @@
                     </li>
 
                     {{-- Music Upload --}}
-                    <li class="flex items-start gap-2">
+                    <li class="flex items-start gap-2.5">
                         @if($tier->can_custom_music)
-                            <span class="text-emerald-500 font-bold">✓</span>
+                            <span class="text-emerald-500 font-bold shrink-0">✓</span>
                             <span>Upload MP3 Sendiri + Katalog</span>
                         @else
-                            <span class="text-stone-300">✕</span>
+                            <span class="text-stone-300 font-bold shrink-0">✕</span>
                             <span class="text-stone-400">Hanya Musik Bawaan</span>
                         @endif
                     </li>
 
                     {{-- Watermark Branding --}}
-                    <li class="flex items-start gap-2">
+                    <li class="flex items-start gap-2.5">
                         @if($tier->can_remove_watermark)
-                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span class="text-emerald-600 font-bold shrink-0">✓</span>
                             <span class="text-emerald-800 font-semibold">100% Bebas Hapus Watermark</span>
                         @else
-                            <span class="text-stone-400 font-medium">ℹ</span>
-                            <span class="text-stone-500">Watermark {{ $brandSetting->brand_name ?? 'TemanHidup' }} Ditampilkan</span>
+                            <span class="text-stone-400 font-medium shrink-0">ℹ</span>
+                            <span class="text-stone-500">Watermark {{ $brandSetting->brand_name ?? 'TemanHidup' }}</span>
                         @endif
                     </li>
                 </ul>
             </div>
 
             {{-- Action Button --}}
-            <div class="p-6 pt-0 mt-4">
+            <div class="p-5 sm:p-6 pt-0 mt-2">
                 @if($isCurrent)
                 <button type="button" disabled
-                        class="w-full py-2.5 px-4 bg-stone-100 text-stone-600 rounded-xl text-xs font-bold border border-stone-200 cursor-not-allowed flex items-center justify-center gap-1.5">
+                        class="w-full min-h-[44px] py-2.5 px-4 bg-stone-100 text-stone-600 rounded-2xl text-xs font-bold border border-stone-200 cursor-not-allowed flex items-center justify-center gap-1.5">
                     <span>✓ Paket Sedang Aktif</span>
                 </button>
                 @elseif($couple->isHighestTier())
                 <button type="button" disabled
-                        class="w-full py-2.5 px-4 bg-stone-50 text-stone-400 rounded-xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
+                        class="w-full min-h-[44px] py-2.5 px-4 bg-stone-50 text-stone-400 rounded-2xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
                     Termasuk di Paket Anda
                 </button>
                 @elseif(! $canUpgrade)
                 <button type="button" disabled
-                        class="w-full py-2.5 px-4 bg-stone-50 text-stone-400 rounded-xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
+                        class="w-full min-h-[44px] py-2.5 px-4 bg-stone-50 text-stone-400 rounded-2xl text-xs font-medium border border-stone-200/60 cursor-not-allowed text-center">
                     Paket Lebih Rendah
                 </button>
                 @else
                 <button type="button"
                         @click="openCheckout('{{ $tier->code }}', '{{ $tier->name }}', {{ $tier->price }}, '{{ $tier->price_formatted }}')"
-                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer {{ $isGold ? 'bg-amber-600 hover:bg-amber-700 text-white' : ($isPopular ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-stone-900 hover:bg-stone-800 text-white') }}">
-                    Upgrade ke {{ $tier->name }} &rarr;
+                        class="w-full min-h-[44px] py-2.5 px-4 rounded-2xl text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5 {{ $isGold ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/20' : ($isPopular ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/20' : 'bg-stone-900 hover:bg-stone-800 text-white') }}">
+                    <span>Upgrade ke {{ $tier->name }}</span>
+                    <span>&rarr;</span>
                 </button>
                 @endif
             </div>
@@ -499,23 +501,118 @@
         @endforeach
     </div>
 
+    {{-- Collapsible Full Feature Comparison Matrix --}}
+    <div class="bg-white border border-stone-200/80 rounded-3xl overflow-hidden shadow-xs">
+        <button type="button" @click="showComparison = !showComparison"
+                class="w-full p-5 sm:p-6 flex items-center justify-between text-left hover:bg-stone-50/70 transition-colors cursor-pointer">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center text-lg shrink-0">
+                    📊
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-stone-900">Bandingkan Fitur Seluruh Paket</h3>
+                    <p class="text-xs text-stone-500">Lihat rincian batasan kuota dan kelengkapan fitur dari setiap tier</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-stone-500 hidden sm:inline" x-text="showComparison ? 'Sembunyikan' : 'Tampilkan Matriks'"></span>
+                <span class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-600 font-mono text-xs transition-transform duration-200"
+                      :class="showComparison ? 'rotate-180' : ''">
+                    ▼
+                </span>
+            </div>
+        </button>
+
+        <div x-show="showComparison" x-cloak class="border-t border-stone-100 p-4 sm:p-6 overflow-x-auto">
+            <table class="w-full text-xs text-left min-w-[600px]">
+                <thead>
+                    <tr class="border-b border-stone-200 text-stone-400 uppercase text-[10px] tracking-wider">
+                        <th class="py-3 px-3 font-semibold text-stone-700">Fitur &amp; Kemampuan</th>
+                        <th class="py-3 px-3 text-center font-bold text-stone-900">Free</th>
+                        <th class="py-3 px-3 text-center font-bold text-amber-800">Bronze</th>
+                        <th class="py-3 px-3 text-center font-bold text-amber-600">Silver</th>
+                        <th class="py-3 px-3 text-center font-bold text-amber-700">Gold VIP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 text-stone-600">
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Masa Aktif Undangan</td>
+                        <td class="py-3 px-3 text-center font-medium">Selamanya</td>
+                        <td class="py-3 px-3 text-center font-medium">Selamanya</td>
+                        <td class="py-3 px-3 text-center font-bold text-emerald-700">Selamanya</td>
+                        <td class="py-3 px-3 text-center font-bold text-emerald-700">Selamanya</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Batas Kuota Tamu</td>
+                        <td class="py-3 px-3 text-center">30 Tamu</td>
+                        <td class="py-3 px-3 text-center">100 Tamu</td>
+                        <td class="py-3 px-3 text-center font-bold">350 Tamu</td>
+                        <td class="py-3 px-3 text-center font-bold text-amber-700">Unlimited</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Pilihan Tema Undangan</td>
+                        <td class="py-3 px-3 text-center">3 Tema Dasar</td>
+                        <td class="py-3 px-3 text-center">6 Tema</td>
+                        <td class="py-3 px-3 text-center">10+ Tema Modern</td>
+                        <td class="py-3 px-3 text-center font-bold text-amber-700">Semua 16+ Tema Adat 3D</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Foto Galeri Prewedding</td>
+                        <td class="py-3 px-3 text-center">3 Foto</td>
+                        <td class="py-3 px-3 text-center">8 Foto</td>
+                        <td class="py-3 px-3 text-center">15 Foto</td>
+                        <td class="py-3 px-3 text-center font-bold text-amber-700">Unlimited</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Upload Lagu MP3 Sendiri</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Bebas Hapus Watermark (White-Label)</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓ 100% Bebas Hapus</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">Buku Tamu Digital &amp; QR Check-in</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3 font-semibold text-stone-900">WhatsApp Broadcast Blaster</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-stone-300">✕</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                        <td class="py-3 px-3 text-center text-emerald-600 font-bold">✓</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     {{-- Watermark Setting Card (Only for Gold / VIP Tier) --}}
     @if($couple->canRemoveWatermark())
-    <div class="bg-white border border-stone-200/80 rounded-2xl p-6 shadow-xs">
+    <div class="bg-white border border-stone-200/80 rounded-3xl p-5 sm:p-7 shadow-xs">
         <div class="flex items-center justify-between flex-wrap gap-4">
-            <div>
-                <span class="px-2 py-0.5 bg-yellow-100 text-yellow-800 font-bold text-[10px] rounded uppercase tracking-wider">Fitur Eksklusif Gold VIP</span>
-                <h3 class="text-base font-bold text-stone-900 mt-1">Pengaturan Watermark {{ $brandSetting->brand_name ?? 'TemanHidup' }} (White-Label)</h3>
-                <p class="text-xs text-stone-500 mt-0.5">Sebagai pemegang paket Gold VIP, Anda memiliki kebebasan untuk menampilkan atau menyembunyikan branding {{ $brandSetting->brand_name ?? 'TemanHidup' }} di footer undangan digital.</p>
+            <div class="max-w-xl">
+                <span class="px-2.5 py-0.5 bg-amber-100 text-amber-800 font-bold text-[10px] rounded-full uppercase tracking-wider">Fitur Eksklusif Gold VIP</span>
+                <h3 class="text-base font-bold text-stone-900 mt-1.5">Pengaturan Watermark {{ $brandSetting->brand_name ?? 'TemanHidup' }} (White-Label)</h3>
+                <p class="text-xs text-stone-500 mt-1 leading-relaxed">Sebagai pemegang paket Gold VIP, Anda memiliki kebebasan untuk menampilkan atau menyembunyikan branding {{ $brandSetting->brand_name ?? 'TemanHidup' }} di footer undangan digital.</p>
             </div>
 
             <form method="POST" action="{{ route('couple.upgrade.process', $couple) }}" class="flex items-center gap-3">
                 @csrf
                 <input type="hidden" name="plan" value="{{ $couple->plan }}">
-                <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                <label class="flex items-center gap-2.5 text-xs font-semibold text-stone-800 cursor-pointer bg-stone-50 border border-stone-200 px-4 py-2.5 rounded-2xl hover:bg-stone-100 transition-colors select-none">
                     <input type="checkbox" name="show_watermark" value="1" {{ $couple->show_watermark ? 'checked' : '' }}
                            onchange="this.form.submit()"
-                           class="rounded text-stone-900 focus:ring-stone-500">
+                           class="rounded text-stone-900 focus:ring-stone-500 h-4 w-4">
                     <span>Tampilkan Watermark {{ $brandSetting->brand_name ?? 'TemanHidup' }}</span>
                 </label>
             </form>
@@ -524,60 +621,61 @@
     @endif
 
     {{-- Riwayat Transaksi & Tagihan (Duitku Invoices) --}}
-    <div class="bg-white border border-stone-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-        <div class="flex items-center justify-between">
+    <div class="bg-white border border-stone-200/80 rounded-3xl p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h3 class="text-base font-bold text-stone-900">Riwayat Transaksi &amp; Tagihan</h3>
                 <p class="text-xs text-stone-500">Daftar transaksi pembayaran upgrade paket undangan pernikahan Anda.</p>
             </div>
-            <div class="flex items-center gap-1 text-[11px] text-stone-400">
+            <div class="flex items-center gap-1.5 text-[11px] text-stone-500 font-medium">
                 <span>🔒 Powered by Duitku Payment Gateway</span>
             </div>
         </div>
 
         @if($orders->isNotEmpty())
-        <div class="overflow-x-auto">
+        {{-- Desktop Table View --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-stone-200 text-stone-400 uppercase text-[10px] tracking-wider">
-                        <th class="py-2.5 font-semibold">No. Faktur</th>
-                        <th class="py-2.5 font-semibold">Paket</th>
-                        <th class="py-2.5 font-semibold">Total Tagihan</th>
-                        <th class="py-2.5 font-semibold">Kupon</th>
-                        <th class="py-2.5 font-semibold">Metode</th>
-                        <th class="py-2.5 font-semibold">Status</th>
-                        <th class="py-2.5 font-semibold">Tanggal</th>
-                        <th class="py-2.5 font-semibold text-right">Aksi</th>
+                        <th class="py-3 font-semibold">No. Faktur</th>
+                        <th class="py-3 font-semibold">Paket</th>
+                        <th class="py-3 font-semibold">Total Tagihan</th>
+                        <th class="py-3 font-semibold">Kupon</th>
+                        <th class="py-3 font-semibold">Metode</th>
+                        <th class="py-3 font-semibold">Status</th>
+                        <th class="py-3 font-semibold">Tanggal</th>
+                        <th class="py-3 font-semibold text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-stone-700">
                     @foreach($orders as $order)
                     <tr>
-                        <td class="py-3 font-mono font-bold text-stone-900">#{{ $order->order_number }}</td>
-                        <td class="py-3 font-semibold">{{ $order->planTier()?->name ?? ucfirst($order->plan_tier_code) }}</td>
-                        <td class="py-3 font-bold text-amber-800">
+                        <td class="py-3.5 font-mono font-bold text-stone-900">#{{ $order->order_number }}</td>
+                        <td class="py-3.5 font-semibold">{{ $order->planTier()?->name ?? ucfirst($order->plan_tier_code) }}</td>
+                        <td class="py-3.5 font-bold text-amber-800">
                             {{ $order->amount_formatted }}
                             @if($order->hasDiscount())
-                            <span class="text-[10px] text-emerald-700 font-normal block line-through text-stone-400">{{ $order->original_amount_formatted }}</span>
+                            <span class="text-[10px] font-normal block line-through text-stone-400">{{ $order->original_amount_formatted }}</span>
                             @endif
                         </td>
-                        <td class="py-3">
+                        <td class="py-3.5">
                             @if($order->coupon_code)
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                 {{ $order->coupon_code }} (-{{ $order->discount_amount_formatted }})
                             </span>
                             @else
                             <span class="text-stone-300">-</span>
                             @endif
                         </td>
-                        <td class="py-3 uppercase text-[11px] text-stone-500">{{ $order->payment_type ?: 'Duitku Gateway' }}</td>
-                        <td class="py-3">
+                        <td class="py-3.5 uppercase text-[11px] text-stone-500">{{ $order->payment_type ?: 'Duitku Gateway' }}</td>
+                        <td class="py-3.5">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $order->status_badge_color }}">
                                 {{ $order->status_label }}
                             </span>
                         </td>
-                        <td class="py-3 text-[11px] text-stone-500">{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                        <td class="py-3 text-right">
+                        <td class="py-3.5 text-[11px] text-stone-500">{{ $order->created_at->format('d/m/Y H:i') }}</td>
+                        <td class="py-3.5 text-right">
                             <a href="{{ route('couple.upgrade.order', [$couple, $order]) }}"
                                class="inline-flex items-center gap-1 text-xs font-bold text-stone-900 hover:text-amber-700 underline">
                                 <span>Lihat Invoice</span> &rarr;
@@ -588,44 +686,105 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- Mobile Card List View --}}
+        <div class="md:hidden space-y-3">
+            @foreach($orders as $order)
+            <div class="p-4 bg-stone-50/70 border border-stone-200/80 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="font-mono font-bold text-stone-900 text-xs">#{{ $order->order_number }}</span>
+                        <p class="text-[10px] text-stone-400 mt-0.5">{{ $order->created_at->format('d/m/Y H:i') }}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $order->status_badge_color }}">
+                        {{ $order->status_label }}
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-2 border-t border-stone-200/60">
+                    <span class="text-stone-500">Paket {{ $order->planTier()?->name ?? ucfirst($order->plan_tier_code) }}</span>
+                    <div class="text-right">
+                        <span class="font-mono font-bold text-amber-800">{{ $order->amount_formatted }}</span>
+                        @if($order->hasDiscount())
+                        <span class="text-[10px] line-through text-stone-400 block">{{ $order->original_amount_formatted }}</span>
+                        @endif
+                    </div>
+                </div>
+
+                @if($order->coupon_code)
+                <div class="flex items-center justify-between text-[11px] bg-amber-50/60 px-2.5 py-1 rounded-lg border border-amber-200/60">
+                    <span class="text-amber-900 font-medium">🏷️ Kupon {{ $order->coupon_code }}</span>
+                    <span class="font-mono text-emerald-700 font-semibold">-{{ $order->discount_amount_formatted }}</span>
+                </div>
+                @endif
+
+                <div class="pt-2 border-t border-stone-200/60 flex items-center justify-between">
+                    <span class="text-[11px] uppercase text-stone-500 font-medium">{{ $order->payment_type ?: 'Duitku Gateway' }}</span>
+                    <a href="{{ route('couple.upgrade.order', [$couple, $order]) }}"
+                       class="inline-flex items-center gap-1 text-xs font-bold text-stone-900 hover:text-amber-700 underline">
+                        <span>Lihat Invoice</span> &rarr;
+                    </a>
+                </div>
+            </div>
+            @endforeach
+        </div>
         @else
-        <div class="p-8 text-center bg-stone-50 rounded-xl border border-dashed border-stone-200 text-xs text-stone-400">
+        <div class="p-8 text-center bg-stone-50 rounded-2xl border border-dashed border-stone-200 text-xs text-stone-400">
             Belum ada riwayat transaksi pembayaran.
         </div>
         @endif
     </div>
 
-    {{-- 100% Native Custom UI Modal: Step 1 (Select Method & Apply Coupon) & Step 2 (Direct Payment Instructions) --}}
+    {{-- REDESIGNED MOBILE-FIRST CUSTOM MODAL / BOTTOM SHEET --}}
     <template x-teleport="body">
         <div x-show="checkoutModalOpen" x-cloak
-             class="fixed inset-0 z-[99999] w-screen h-screen min-h-screen bg-stone-950/85 backdrop-blur-md overflow-y-auto flex items-center justify-center p-3 sm:p-6"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center bg-stone-950/80 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto"
              style="margin: 0;">
             
-            <div @click.outside="if(!isPaidSuccess) checkoutModalOpen = false; stopPolling();"
-                 class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-stone-200 space-y-5 animate-fadeIn relative my-auto max-h-[92vh] flex flex-col justify-between">
+            <div @click.outside="if(!isPaidSuccess) { checkoutModalOpen = false; stopPolling(); }"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0"
+                 x-transition:enter-end="translate-y-0 sm:scale-100 sm:opacity-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="translate-y-0 sm:scale-100 sm:opacity-100"
+                 x-transition:leave-end="translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0"
+                 class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 flex flex-col max-h-[92vh] sm:max-h-[88vh] overflow-hidden">
                 
+                {{-- Mobile Drag / Grab Handle --}}
+                <div class="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
+                    <div class="w-10 h-1.5 bg-stone-200 rounded-full"></div>
+                </div>
+
                 {{-- STEP 1: PAYMENT METHOD SELECTOR & COUPON INPUT --}}
-                <div x-show="step === 'select'" class="space-y-4 flex flex-col h-full">
+                <div x-show="step === 'select'" class="flex flex-col h-full min-h-0">
                     
                     {{-- Modal Header --}}
-                    <div class="flex items-center justify-between border-b border-stone-100 pb-3.5 shrink-0">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-stone-100 shrink-0">
+                        <div class="flex items-center gap-3">
                             <img src="{{ asset('assets/brand/logo.png') }}" alt="{{ $brandSetting->brand_name ?? 'TemanHidup' }}" class="h-7 w-auto object-contain">
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-stone-900">Pembayaran Upgrade Paket</h3>
+                                <h3 class="text-sm sm:text-base font-bold text-stone-900 leading-tight">Pembayaran Upgrade</h3>
                                 <p class="text-[11px] text-stone-400">Pilih saluran pembayaran resmi</p>
                             </div>
                         </div>
-                        <button @click="checkoutModalOpen = false; stopPolling();" type="button" class="text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer text-base">
+                        <button @click="checkoutModalOpen = false; stopPolling();" type="button"
+                                class="w-8 h-8 flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer text-base"
+                                aria-label="Tutup modal">
                             ✕
                         </button>
                     </div>
 
-                    {{-- Scrollable Content --}}
-                    <div class="overflow-y-auto space-y-4 pr-1 scrollbar-thin">
+                    {{-- Scrollable Content Body --}}
+                    <div class="flex-1 overflow-y-auto overscroll-contain min-h-0 px-5 sm:px-6 py-4 space-y-4">
 
                         {{-- Order Summary Details Box with Coupon Breakdown --}}
-                        <div class="bg-stone-50 p-3.5 sm:p-4 rounded-2xl border border-stone-200/80 text-xs space-y-2">
+                        <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200/80 text-xs space-y-2">
                             <div class="flex items-center justify-between text-stone-600">
                                 <span>Item Pesanan:</span>
                                 <span class="font-bold text-stone-900 text-xs sm:text-sm" x-text="'Upgrade Paket ' + selectedPlanName"></span>
@@ -636,7 +795,7 @@
                             </div>
 
                             <template x-if="appliedCoupon">
-                                <div class="space-y-1.5 pt-1.5 border-t border-stone-200/60">
+                                <div class="space-y-1.5 pt-2 border-t border-stone-200/60">
                                     <div class="flex items-center justify-between text-stone-500">
                                         <span>Harga Normal:</span>
                                         <span class="line-through font-mono" x-text="originalPlanPriceFormatted"></span>
@@ -645,12 +804,12 @@
                                         <span class="flex items-center gap-1">
                                             <span>🏷️ Diskon Kupon (</span><span x-text="appliedCoupon.coupon_code"></span><span>):</span>
                                         </span>
-                                        <span class="font-mono" x-text="'-' + appliedCoupon.discount_amount_formatted"></span>
+                                        <span class="font-mono font-bold" x-text="'-' + appliedCoupon.discount_amount_formatted"></span>
                                     </div>
                                 </div>
                             </template>
 
-                            <div class="pt-2 border-t border-stone-200 flex items-center justify-between">
+                            <div class="pt-2.5 border-t border-stone-200 flex items-center justify-between">
                                 <span class="text-xs font-bold text-stone-900">Total Tagihan:</span>
                                 <span class="text-base sm:text-lg font-black text-amber-800 font-mono" x-text="selectedPlanPriceFormatted"></span>
                             </div>
@@ -671,15 +830,21 @@
                                     <div class="flex items-center gap-2">
                                         <input type="text" x-model="couponInput"
                                                @keydown.enter.prevent="applyCoupon()"
-                                               placeholder="Ketik kode promo (misal: TEMANHIDUP50)"
-                                               class="flex-1 px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs font-mono font-bold uppercase text-stone-900 focus:ring-amber-500 focus:border-amber-500"
+                                               placeholder="Masukkan kode promo (cth: PROMO50)"
+                                               class="flex-1 px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-semibold text-stone-900 placeholder:text-stone-400 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 uppercase font-mono"
                                                oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
                                         
                                         <button type="button" @click="applyCoupon()"
                                                 :disabled="isCheckingCoupon || !couponInput.trim()"
-                                                class="px-4 py-2 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer">
+                                                class="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer min-h-[40px] flex items-center justify-center">
                                             <span x-show="!isCheckingCoupon">Terapkan</span>
-                                            <span x-show="isCheckingCoupon">Cek...</span>
+                                            <span x-show="isCheckingCoupon" class="flex items-center gap-1">
+                                                <svg class="animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                                <span>Cek...</span>
+                                            </span>
                                         </button>
                                     </div>
 
@@ -701,7 +866,7 @@
                                     </div>
 
                                     <button type="button" @click="removeCoupon()"
-                                            class="text-[11px] text-rose-600 hover:text-rose-800 font-bold underline cursor-pointer">
+                                            class="text-[11px] text-rose-600 hover:text-rose-800 font-bold underline cursor-pointer p-1">
                                         ✕ Hapus
                                     </button>
                                 </div>
@@ -725,40 +890,40 @@
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
-                                    <p class="text-xs text-stone-500 font-medium">Memeriksa metode pembayaran aktif...</p>
+                                    <p class="text-xs text-stone-500 font-medium">Memeriksa saluran pembayaran aktif...</p>
                                 </div>
 
                                 {{-- Category Filter Tabs --}}
-                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px] scrollbar-none">
                                     <button type="button"
                                             @click="selectedCategory = 'all'"
                                             :class="selectedCategory === 'all' ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
-                                            class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
+                                            class="px-3 py-1 rounded-xl transition-colors whitespace-nowrap cursor-pointer">
                                         Semua (<span x-text="countInCategory('all')"></span>)
                                     </button>
                                     <template x-for="cat in availableCategories" :key="cat">
                                         <button type="button"
                                                 @click="selectedCategory = cat"
                                                 :class="selectedCategory === cat ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
-                                                class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
+                                                class="px-3 py-1 rounded-xl transition-colors whitespace-nowrap cursor-pointer">
                                             <span x-text="cat"></span> (<span x-text="countInCategory(cat)"></span>)
                                         </button>
                                     </template>
                                 </div>
 
-                                {{-- Payment Methods Grid --}}
-                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto p-0.5">
+                                {{-- Payment Methods Grid (No nested scroll trap) --}}
+                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <template x-for="method in filteredMethods" :key="method.paymentMethod">
                                         <div @click="selectMethod(method)"
                                              :class="selectedPaymentMethod === method.paymentMethod 
                                                 ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-500/40 shadow-xs' 
                                                 : 'border-stone-200 bg-white hover:border-amber-300 hover:bg-stone-50/50'"
-                                             class="p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 text-left group">
+                                             class="p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 text-left group">
                                             
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                <div class="w-11 h-8 rounded-lg bg-white border border-stone-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <div class="w-12 h-9 rounded-xl bg-white border border-stone-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
                                                     <template x-if="method.paymentImage">
-                                                        <img :src="method.paymentImage" :alt="method.paymentName" class="max-h-6 max-w-full object-contain">
+                                                        <img :src="method.paymentImage" :alt="method.paymentName" class="max-h-7 max-w-full object-contain">
                                                     </template>
                                                     <template x-if="!method.paymentImage">
                                                         <span class="text-[10px] font-bold text-stone-500" x-text="method.paymentMethod"></span>
@@ -768,12 +933,12 @@
                                                 <div class="min-w-0">
                                                     <p class="text-xs font-bold text-stone-900 truncate group-hover:text-amber-900" x-text="method.paymentName"></p>
                                                     <div class="flex items-center gap-1 mt-0.5">
-                                                        <span class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200/60" x-text="method.feeFormatted || 'Bebas Biaya'"></span>
+                                                        <span class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200/60" x-text="method.feeFormatted || 'Bebas Biaya'"></span>
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <div class="shrink-0">
+                                            <div class="shrink-0 pr-1">
                                                 <div :class="selectedPaymentMethod === method.paymentMethod ? 'border-amber-600 bg-amber-600 text-white' : 'border-stone-300 bg-white'"
                                                      class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors">
                                                     <span x-show="selectedPaymentMethod === method.paymentMethod" class="text-[9px] font-bold">✓</span>
@@ -783,30 +948,20 @@
                                         </div>
                                     </template>
                                 </div>
-
-                                {{-- Active Method Summary Bar --}}
-                                <div x-show="selectedPaymentMethod" class="p-2.5 bg-amber-50/80 rounded-xl border border-amber-200/80 flex items-center justify-between text-xs text-amber-950">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-sm">🔒</span>
-                                        <span class="text-[11px] font-medium">Saluran Dipilih:</span>
-                                        <strong class="text-[11px] text-amber-900 font-bold" x-text="selectedPaymentMethodName || 'Belum dipilih'"></strong>
-                                    </div>
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-white px-2 py-0.5 rounded-md border border-amber-300/80">Instan 24/7</span>
-                                </div>
                             </div>
                         </template>
 
                         {{-- 100% Free Coupon Notice (If is_free) --}}
                         <template x-if="appliedCoupon && appliedCoupon.is_free">
                             <div class="p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-300 text-center space-y-1.5">
-                                <span class="text-xl">🎉</span>
+                                <span class="text-2xl">🎉</span>
                                 <h4 class="text-xs font-bold text-emerald-900">Potongan 100% Gratis!</h4>
                                 <p class="text-[11px] text-emerald-700">Kupon ini membebaskan seluruh biaya. Paket akan langsung aktif secara instan tanpa perlu pembayaran.</p>
                             </div>
                         </template>
 
                         {{-- Terms & Privacy Consent Checkbox --}}
-                        <div class="pt-1">
+                        <div class="pt-2 pb-1">
                             <label class="flex items-start gap-2.5 text-[11px] sm:text-xs text-stone-700 cursor-pointer select-none">
                                 <input type="checkbox" x-model="termsAccepted"
                                        class="rounded text-amber-600 focus:ring-amber-500 mt-0.5 h-4 w-4 shrink-0">
@@ -818,45 +973,59 @@
 
                     </div>
 
-                    {{-- Action Buttons --}}
-                    <div class="flex items-center gap-3 pt-3 border-t border-stone-100 shrink-0">
-                        <button type="button" @click="checkoutModalOpen = false; stopPolling();"
-                                class="w-1/3 py-3 px-4 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors text-center cursor-pointer shadow-xs">
-                            Batal
-                        </button>
+                    {{-- Sticky Action Footer --}}
+                    <div class="shrink-0 border-t border-stone-100 bg-stone-50/90 backdrop-blur-md px-5 sm:px-6 py-3.5 space-y-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
                         
-                        <button type="button"
-                                @click="submitCheckout()"
-                                :disabled="!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))"
-                                :class="(!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))) 
-                                    ? 'bg-stone-200 text-stone-400 border border-stone-300 cursor-not-allowed' 
-                                    : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md hover:shadow-lg ring-2 ring-amber-600/30 cursor-pointer'"
-                                class="w-2/3 py-3 px-5 rounded-xl font-bold text-xs transition-all text-center flex items-center justify-center gap-2">
-                            <span x-show="!isProcessing" class="inline-flex items-center gap-1.5">
-                                <span x-text="(appliedCoupon && appliedCoupon.is_free) ? 'Aktifkan Paket Sekarang' : 'Bayar Sekarang'"></span>
-                                <span>&rarr;</span>
-                            </span>
-                            <span x-show="isProcessing" class="inline-flex items-center gap-1.5">
-                                <svg class="animate-spin h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                <span>Memproses...</span>
-                            </span>
-                        </button>
+                        {{-- Active Method Summary Bar --}}
+                        <div x-show="selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)" class="p-2 bg-amber-50/90 rounded-xl border border-amber-200/80 flex items-center justify-between text-xs text-amber-950">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-sm shrink-0">🔒</span>
+                                <span class="text-[11px] font-medium text-stone-600 shrink-0">Saluran:</span>
+                                <strong class="text-[11px] text-amber-900 font-bold truncate" x-text="selectedPaymentMethodName || 'Belum dipilih'"></strong>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-white px-2 py-0.5 rounded-md border border-amber-300/80 shrink-0">Instan 24/7</span>
+                        </div>
+
+                        {{-- Action Buttons --}}
+                        <div class="flex items-center gap-3">
+                            <button type="button" @click="checkoutModalOpen = false; stopPolling();"
+                                    class="w-1/3 min-h-[44px] py-2.5 px-4 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors text-center cursor-pointer shadow-xs">
+                                Batal
+                            </button>
+                            
+                            <button type="button"
+                                    @click="submitCheckout()"
+                                    :disabled="!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))"
+                                    :class="(!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))) 
+                                        ? 'bg-stone-200 text-stone-400 border border-stone-300 cursor-not-allowed' 
+                                        : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md hover:shadow-lg ring-2 ring-amber-600/30 cursor-pointer'"
+                                    class="w-2/3 min-h-[44px] py-2.5 px-5 rounded-xl font-bold text-xs transition-all text-center flex items-center justify-center gap-2">
+                                <span x-show="!isProcessing" class="inline-flex items-center gap-1.5">
+                                    <span x-text="(appliedCoupon && appliedCoupon.is_free) ? 'Aktifkan Paket Sekarang' : 'Bayar Sekarang'"></span>
+                                    <span>&rarr;</span>
+                                </span>
+                                <span x-show="isProcessing" class="inline-flex items-center gap-1.5">
+                                    <svg class="animate-spin h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <span>Memproses...</span>
+                                </span>
+                            </button>
+                        </div>
                     </div>
 
                 </div>
 
                 {{-- STEP 2: 100% NATIVE DIRECT PAYMENT DETAILS & INSTRUCTIONS UI --}}
-                <div x-show="step === 'instructions'" class="space-y-4 flex flex-col h-full animate-fadeIn">
+                <div x-show="step === 'instructions'" class="flex flex-col h-full min-h-0 animate-fadeIn">
                     
                     {{-- Modal Header --}}
-                    <div class="flex items-center justify-between border-b border-stone-100 pb-3.5 shrink-0">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-stone-100 shrink-0">
+                        <div class="flex items-center gap-3">
                             <img src="{{ asset('assets/brand/logo.png') }}" alt="{{ $brandSetting->brand_name ?? 'TemanHidup' }}" class="h-7 w-auto object-contain">
                             <div>
-                                <h3 class="text-sm sm:text-base font-bold text-stone-900">Menunggu Pembayaran</h3>
+                                <h3 class="text-sm sm:text-base font-bold text-stone-900 leading-tight">Menunggu Pembayaran</h3>
                                 <p class="text-[11px] font-mono text-stone-500" x-text="'#' + checkoutData.order_number"></p>
                             </div>
                         </div>
@@ -866,14 +1035,16 @@
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                 <span>Menunggu Transfer</span>
                             </span>
-                            <button @click="checkoutModalOpen = false; stopPolling(); window.location.reload();" type="button" class="text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer text-base">
+                            <button @click="checkoutModalOpen = false; stopPolling(); window.location.reload();" type="button"
+                                    class="w-8 h-8 flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer text-base"
+                                    aria-label="Tutup modal">
                                 ✕
                             </button>
                         </div>
                     </div>
 
                     {{-- Success Notification Overlay --}}
-                    <div x-show="isPaidSuccess" class="p-6 bg-emerald-50 border-2 border-emerald-500 rounded-2xl text-center space-y-3 animate-fadeIn">
+                    <div x-show="isPaidSuccess" class="p-6 bg-emerald-50 border-2 border-emerald-500 rounded-3xl m-5 text-center space-y-3 animate-fadeIn">
                         <div class="w-12 h-12 rounded-full bg-emerald-500 text-white text-2xl flex items-center justify-center mx-auto shadow-md">
                             ✓
                         </div>
@@ -882,12 +1053,12 @@
                     </div>
 
                     {{-- Scrollable Details & Instructions (When not yet paid) --}}
-                    <div x-show="!isPaidSuccess" class="overflow-y-auto space-y-4 pr-1 scrollbar-thin">
+                    <div x-show="!isPaidSuccess" class="flex-1 overflow-y-auto overscroll-contain min-h-0 px-5 sm:px-6 py-4 space-y-4">
 
                         {{-- Payment Method Header Card --}}
-                        <div class="flex items-center justify-between p-3 bg-stone-50 rounded-2xl border border-stone-200">
+                        <div class="flex items-center justify-between p-3.5 bg-stone-50 rounded-2xl border border-stone-200">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-8 rounded-lg bg-white border border-stone-200 p-1 flex items-center justify-center shrink-0">
+                                <div class="w-11 h-8 rounded-xl bg-white border border-stone-200 p-1 flex items-center justify-center shrink-0">
                                     <template x-if="checkoutData.payment_image">
                                         <img :src="checkoutData.payment_image" :alt="checkoutData.payment_name" class="max-h-6 max-w-full object-contain">
                                     </template>
@@ -913,7 +1084,7 @@
                                 <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-amber-200">
                                     <span class="font-mono text-base sm:text-xl font-extrabold text-stone-900 tracking-wider select-all" x-text="checkoutData.va_number"></span>
                                     <button type="button" @click="copyToClipboard(checkoutData.va_number, 'va')"
-                                            class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer">
+                                            class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer">
                                         <span x-show="!copiedVa">📋 Salin VA</span>
                                         <span x-show="copiedVa">✓ Tersalin!</span>
                                     </button>
@@ -930,7 +1101,7 @@
                                          alt="QRIS Code" class="w-full h-full object-contain">
                                 </div>
                                 <p class="text-[11px] text-stone-500 leading-relaxed max-w-xs mx-auto">
-                                    Buka aplikasi BCA, BRImo, Livin, GoPay, OVO, DANA, atau ShopeePay lalu scan kode QR di atas.
+                                    Buka aplikasi BCA, BRImo, Livin' Mandiri, GoPay, OVO, DANA, atau ShopeePay lalu scan kode QR di atas.
                                 </p>
                             </div>
                         </template>
@@ -953,9 +1124,9 @@
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-sm sm:text-base text-amber-800 font-mono" x-text="checkoutData.amount_formatted"></span>
                                     <button type="button" @click="copyToClipboard(checkoutData.amount, 'amount')"
-                                            class="text-[10px] text-stone-600 hover:text-stone-900 font-bold underline cursor-pointer">
+                                            class="text-[10px] text-stone-600 hover:text-stone-900 font-bold underline cursor-pointer p-1">
                                         <span x-show="!copiedAmount">Salin</span>
-                                        <span x-show="copiedAmount" class="text-emerald-600">✓ Tersalin</span>
+                                        <span x-show="copiedAmount" class="text-emerald-600 font-bold">✓ Tersalin</span>
                                     </button>
                                 </div>
                             </div>
@@ -995,15 +1166,15 @@
 
                     </div>
 
-                    {{-- Actions Bar (When not yet paid) --}}
-                    <div x-show="!isPaidSuccess" class="flex items-center gap-3 pt-3 border-t border-stone-100 shrink-0">
+                    {{-- Sticky Action Footer (When not yet paid) --}}
+                    <div x-show="!isPaidSuccess" class="shrink-0 border-t border-stone-100 bg-stone-50/90 backdrop-blur-md px-5 sm:px-6 py-3.5 flex items-center gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
                         <button type="button" @click="checkoutModalOpen = false; stopPolling(); window.location.reload();"
-                                class="w-1/3 py-3 px-4 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors text-center cursor-pointer shadow-xs">
+                                class="w-1/3 min-h-[44px] py-2.5 px-4 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs transition-colors text-center cursor-pointer shadow-xs">
                             Tutup
                         </button>
                         
                         <button type="button" @click="manualCheckStatus()" :disabled="isSyncing"
-                                class="w-2/3 py-3 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                                class="w-2/3 min-h-[44px] py-2.5 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
                             <svg :class="isSyncing ? 'animate-spin' : ''" class="h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>

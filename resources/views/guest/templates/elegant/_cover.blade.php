@@ -63,6 +63,23 @@
             <h2 class="text-base sm:text-lg font-bold text-[#2d2d2d] font-serif capitalize">
                 {{ $guestName ?? 'Tamu Undangan' }}
             </h2>
+            @if(!empty($guest))
+                @if($guest->category === 'vip')
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                        Tamu Kehormatan (VIP)
+                    </span>
+                @elseif($guest->category === 'family')
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800 border border-blue-300">
+                        Keluarga Besar
+                    </span>
+                @endif
+                @if($guest->table_number)
+                    <p class="text-xs font-semibold text-[#8b6f47] mt-1">Meja: {{ $guest->table_number }}</p>
+                @endif
+                @if($guest->custom_greeting)
+                    <p class="text-xs text-[#8b6f47] italic mt-1">&ldquo;{{ $guest->custom_greeting }}&rdquo;</p>
+                @endif
+            @endif
             <p class="text-[10px] text-[#8b6f47]/80 mt-1 italic">
                 *Mohon maaf bila ada kesalahan penulisan nama/gelar
             </p>

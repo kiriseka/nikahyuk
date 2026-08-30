@@ -44,6 +44,7 @@ class AllTemplatesVisualBuilderTest extends TestCase
             'Oceanic Glamour' => ['oceanic-glamour'],
             'Sunda Blue' => ['sunda-blue'],
             'Serenity Blossom' => ['serenity-blossom'],
+            'Royal Emerald' => ['royal-emerald'],
         ];
     }
 

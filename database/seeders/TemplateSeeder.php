@@ -133,6 +133,14 @@ class TemplateSeeder extends Seeder
                 'tier' => 'gold',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Royal Emerald',
+                'slug' => 'royal-emerald',
+                'description' => 'Kemewahan botanical malam hari bernuansa Velvet Emerald & Lavish Gold Foil dengan pengalaman membaca manga per-halaman pada layar ponsel dan bottom navigation dock eksklusif.',
+                'preview_image_path' => null,
+                'tier' => 'gold',
+                'is_active' => true,
+            ],
         ];
 
         foreach ($templates as $template) {

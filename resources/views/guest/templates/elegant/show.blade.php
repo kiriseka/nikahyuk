@@ -128,8 +128,12 @@
                 isFinished: false,
 
                 init() {
+                    this.updateCountdown();
+                    setInterval(() => this.updateCountdown(), 1000);
+                },
+
+                updateCountdown() {
                     this.update();
-                    setInterval(() => this.update(), 1000);
                 },
 
                 update() {
