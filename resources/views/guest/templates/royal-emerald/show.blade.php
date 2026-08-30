@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="overflow-hidden h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $couple->bride_name }} &amp; {{ $couple->groom_name }} — Undangan Pernikahan</title>
     <meta name="description" content="Undangan Pernikahan {{ $couple->bride_name }} &amp; {{ $couple->groom_name }} - {{ $couple->wedding_date?->translatedFormat('d F Y') }}">
@@ -35,14 +35,17 @@
             --font-script: 'Great Vibes', 'Alex Brush', cursive;
         }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
             background-color: var(--re-noir);
             background-image: radial-gradient(circle at 50% 0%, #0a382c 0%, #021511 75%);
             color: var(--re-cream);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            touch-action: pan-y;
         }
 
         .font-garamond {
@@ -63,16 +66,16 @@
 
         /* Glassmorphic Emerald Card */
         .re-card {
-            background: linear-gradient(180deg, rgba(6, 43, 34, 0.85) 0%, rgba(2, 21, 17, 0.95) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.7), 0 0 20px rgba(212, 175, 55, 0.08);
+            background: linear-gradient(180deg, rgba(6, 43, 34, 0.88) 0%, rgba(2, 21, 17, 0.96) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.75), 0 0 20px rgba(212, 175, 55, 0.08);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
         }
 
         .re-card:hover {
             border-color: rgba(212, 175, 55, 0.55);
-            box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px rgba(212, 175, 55, 0.15);
+            box-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.15);
         }
 
         /* Gold Foil Border Highlight */
@@ -116,39 +119,95 @@
             }
         }
 
-        /* ─── MOBILE MANGA-STYLE PER-PAGE SNAPPING ─── */
-        @media (max-width: 768px) {
-            html.re-snap-enabled, body.re-snap-enabled {
-                scroll-snap-type: y mandatory;
-                scroll-behavior: smooth;
-            }
-
-            .re-manga-page {
-                scroll-snap-align: start;
-                scroll-snap-stop: always;
-                min-height: 100vh;
-                min-height: 100dvh;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                position: relative;
-                padding-top: 1.5rem;
-                padding-bottom: 5.5rem;
-                box-sizing: border-box;
-            }
+        /* ─── MANGA DECK / DISCRETE PAGE-FLIP ENGINE ─── */
+        #manga-viewport {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
         }
 
-        @media (min-width: 769px) {
-            .re-manga-page {
-                min-height: auto;
-                padding-top: 4rem;
-                padding-bottom: 4rem;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-            }
+        #builder-sections-main-container {
+            position: relative;
+            width: 100%;
+            max-width: 32rem; /* max-w-lg */
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Individual Manga Page - Default Disappeared State */
+        .re-manga-page {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem 1rem 6.5rem 1rem;
+            box-sizing: border-box;
+
+            /* Hide scrollbar for pristine look */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+
+            /* Transitions for Appear & Disappear */
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(45px) scale(0.92) rotateX(-5deg);
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility 0.55s;
+            will-change: opacity, transform;
+            z-index: 1;
+        }
+
+        .re-manga-page::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Active Page (Appeared State) */
+        .re-manga-page.re-page-active {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            transform: translateY(0) scale(1) rotateX(0deg) !important;
+            z-index: 10 !important;
+        }
+
+        /* Previous Page (Disappeared Upwards) */
+        .re-manga-page.re-page-prev {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: translateY(-45px) scale(0.92) rotateX(5deg) !important;
+            z-index: 5 !important;
+        }
+
+        /* Next Page (Disappeared Downwards) */
+        .re-manga-page.re-page-next {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: translateY(45px) scale(0.92) rotateX(-5deg) !important;
+            z-index: 5 !important;
+        }
+
+        /* Builder Hidden State */
+        .builder-section-hidden {
+            display: none !important;
         }
     </style>
 
@@ -164,57 +223,194 @@
                 lightboxImg: '',
                 copiedAccount: null,
 
-                init() {
-                    if (this.opened) {
-                        document.documentElement.classList.add('re-snap-enabled');
-                        document.body.classList.add('re-snap-enabled');
-                    }
+                // Manga Deck Navigation State
+                pages: [],
+                currentPageIndex: 0,
+                isAnimating: false,
+                touchStartY: 0,
+                touchStartX: 0,
+                touchStartTime: 0,
+                wheelTimeout: null,
 
+                init() {
                     this.$nextTick(() => {
                         this.audioElement = document.getElementById('bg-music');
                         this.initParticles();
+                        this.initPages();
+                        this.setupGestures();
                     });
+                },
 
-                    // Track active section for bottom navbar
-                    window.addEventListener('scroll', () => {
-                        const sections = ['hero', 'profile', 'events', 'location', 'rsvp'];
-                        for (const sec of sections) {
-                            const el = document.getElementById(sec);
-                            if (el) {
-                                const rect = el.getBoundingClientRect();
-                                if (rect.top <= window.innerHeight * 0.5 && rect.bottom >= window.innerHeight * 0.2) {
-                                    this.activeSection = sec;
-                                    break;
-                                }
-                            }
+                initPages() {
+                    const pageElements = document.querySelectorAll('#builder-sections-main-container .re-manga-page');
+                    this.pages = Array.from(pageElements)
+                        .filter(el => !el.classList.contains('builder-section-hidden'))
+                        .map(el => el.id);
+
+                    if (this.pages.length > 0) {
+                        this.updateActivePageClasses();
+                    }
+                },
+
+                updateActivePageClasses() {
+                    const currentId = this.pages[this.currentPageIndex] || 'hero';
+                    this.activeSection = currentId;
+
+                    const allPages = document.querySelectorAll('#builder-sections-main-container .re-manga-page');
+                    allPages.forEach((pageEl) => {
+                        const pageId = pageEl.id;
+                        const pagePosIndex = this.pages.indexOf(pageId);
+
+                        pageEl.classList.remove('re-page-active', 're-page-prev', 're-page-next');
+
+                        if (pagePosIndex === this.currentPageIndex) {
+                            pageEl.classList.add('re-page-active');
+                            // Reset internal scroll to top when page enters
+                            pageEl.scrollTop = 0;
+                        } else if (pagePosIndex < this.currentPageIndex) {
+                            pageEl.classList.add('re-page-prev');
+                        } else {
+                            pageEl.classList.add('re-page-next');
                         }
-                    }, { passive: true });
+                    });
+                },
+
+                goToPage(index) {
+                    if (this.isAnimating) return;
+                    if (index < 0 || index >= this.pages.length) return;
+                    if (index === this.currentPageIndex) return;
+
+                    this.isAnimating = true;
+                    this.currentPageIndex = index;
+                    this.updateActivePageClasses();
+
+                    setTimeout(() => {
+                        this.isAnimating = false;
+                    }, 550);
+                },
+
+                nextPage() {
+                    if (this.currentPageIndex < this.pages.length - 1) {
+                        this.goToPage(this.currentPageIndex + 1);
+                    }
+                },
+
+                prevPage() {
+                    if (this.currentPageIndex > 0) {
+                        this.goToPage(this.currentPageIndex - 1);
+                    }
                 },
 
                 scrollToSection(sectionId) {
-                    this.activeSection = sectionId;
-                    const target = document.getElementById(sectionId);
-                    if (target) {
-                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    this.goToSection(sectionId);
+                },
+
+                goToSection(sectionId) {
+                    let idx = this.pages.indexOf(sectionId);
+                    if (idx === -1) {
+                        const el = document.getElementById(sectionId);
+                        if (el) {
+                            const parentPage = el.closest('.re-manga-page');
+                            if (parentPage) {
+                                idx = this.pages.indexOf(parentPage.id);
+                            }
+                        }
                     }
+
+                    if (idx !== -1) {
+                        this.goToPage(idx);
+                    }
+                },
+
+                setupGestures() {
+                    // Touch Gestures for Mobile
+                    window.addEventListener('touchstart', (e) => {
+                        if (!this.opened) return;
+                        this.touchStartY = e.touches[0].clientY;
+                        this.touchStartX = e.touches[0].clientX;
+                        this.touchStartTime = Date.now();
+                    }, { passive: true });
+
+                    window.addEventListener('touchend', (e) => {
+                        if (!this.opened || this.isAnimating) return;
+                        const endY = e.changedTouches[0].clientY;
+                        const endX = e.changedTouches[0].clientX;
+                        const deltaY = endY - this.touchStartY;
+                        const deltaX = endX - this.touchStartX;
+                        const elapsedTime = Date.now() - this.touchStartTime;
+
+                        // Check if vertical swipe is dominant
+                        if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 30 && elapsedTime < 700) {
+                            const activePage = document.querySelector('.re-manga-page.re-page-active');
+                            if (activePage) {
+                                const isAtTop = activePage.scrollTop <= 8;
+                                const isAtBottom = (activePage.scrollHeight - activePage.scrollTop - activePage.clientHeight) <= 8;
+
+                                if (deltaY < 0) {
+                                    // Swiped UP -> Next Page
+                                    if (isAtBottom || activePage.scrollHeight <= activePage.clientHeight + 15) {
+                                        this.nextPage();
+                                    }
+                                } else if (deltaY > 0) {
+                                    // Swiped DOWN -> Previous Page
+                                    if (isAtTop || activePage.scrollHeight <= activePage.clientHeight + 15) {
+                                        this.prevPage();
+                                    }
+                                }
+                            } else {
+                                if (deltaY < 0) this.nextPage();
+                                else if (deltaY > 0) this.prevPage();
+                            }
+                        }
+                    }, { passive: true });
+
+                    // Mouse Wheel Gestures (Desktop / Trackpad)
+                    window.addEventListener('wheel', (e) => {
+                        if (!this.opened || this.isAnimating) return;
+                        if (Math.abs(e.deltaY) < 20) return;
+
+                        const activePage = document.querySelector('.re-manga-page.re-page-active');
+                        if (activePage) {
+                            const isAtTop = activePage.scrollTop <= 8;
+                            const isAtBottom = (activePage.scrollHeight - activePage.scrollTop - activePage.clientHeight) <= 8;
+
+                            if (e.deltaY > 0 && (isAtBottom || activePage.scrollHeight <= activePage.clientHeight + 15)) {
+                                clearTimeout(this.wheelTimeout);
+                                this.wheelTimeout = setTimeout(() => this.nextPage(), 60);
+                            } else if (e.deltaY < 0 && (isAtTop || activePage.scrollHeight <= activePage.clientHeight + 15)) {
+                                clearTimeout(this.wheelTimeout);
+                                this.wheelTimeout = setTimeout(() => this.prevPage(), 60);
+                            }
+                        }
+                    }, { passive: true });
+
+                    // Keyboard Arrows
+                    window.addEventListener('keydown', (e) => {
+                        if (!this.opened || this.isAnimating) return;
+                        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+                        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+                            e.preventDefault();
+                            this.nextPage();
+                        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                            e.preventDefault();
+                            this.prevPage();
+                        }
+                    });
                 },
 
                 openInvitation() {
                     this.opened = true;
-                    document.documentElement.classList.add('re-snap-enabled');
-                    document.body.classList.add('re-snap-enabled');
-
                     this.$nextTick(() => {
+                        this.initPages();
+                        this.goToPage(0);
+
                         if (this.audioElement && this.audioElement.src) {
                             this.audioElement.play().then(() => {
                                 this.audioPlaying = true;
                             }).catch(() => {
                                 this.audioPlaying = false;
                             });
-                        }
-                        const heroEl = document.getElementById('hero');
-                        if (heroEl) {
-                            heroEl.scrollIntoView({ behavior: 'smooth' });
                         }
                     });
                 },
@@ -292,7 +488,7 @@
         };
     </script>
 </head>
-<body x-data="royalEmerald()" class="antialiased min-h-screen text-[#f9f6f0] selection:bg-[#d4af37] selection:text-[#021511] relative @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
+<body x-data="royalEmerald()" class="antialiased h-full overflow-hidden text-[#f9f6f0] selection:bg-[#d4af37] selection:text-[#021511] relative @if(!empty($isBuilder)) pt-16 sm:pt-20 @endif">
 
     {{-- Live Visual Builder Floating Bar --}}
     @if(!empty($isBuilder))
@@ -311,42 +507,77 @@
     {{-- 1. Fullscreen Opening Cover (Envelope) --}}
     @include('guest.templates.royal-emerald._cover')
 
-    {{-- Main Invitation Content Container --}}
-    <main id="builder-sections-main-container" class="w-full max-w-xl mx-auto min-h-screen relative z-10 px-3 sm:px-4">
+    {{-- Top Floating Manga Page Counter Indicator --}}
+    <div x-show="opened && pages.length > 0"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         class="fixed top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none select-none">
+        <div class="px-3 py-1 rounded-full bg-[#021511]/80 border border-[#d4af37]/30 backdrop-blur-md text-[10px] font-garamond text-[#d4af37] flex items-center gap-1.5 shadow-lg">
+            <span>✦</span>
+            <span x-text="(currentPageIndex + 1) + ' / ' + pages.length"></span>
+            <span>✦</span>
+        </div>
+    </div>
 
-        {{-- 2. Hero Section --}}
-        @include('guest.templates.royal-emerald._hero')
+    {{-- Desktop Side Page Switchers --}}
+    <div x-show="opened && pages.length > 0" class="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col gap-2 pointer-events-auto">
+        <button type="button"
+                @click="prevPage()"
+                :disabled="currentPageIndex === 0"
+                :class="currentPageIndex === 0 ? 'opacity-30 cursor-not-allowed' : 'opacity-80 hover:opacity-100 hover:scale-110 cursor-pointer'"
+                class="w-10 h-10 rounded-full bg-[#062b22]/90 border border-[#d4af37]/40 text-[#d4af37] flex items-center justify-center shadow-xl transition-all"
+                title="Halaman Sebelumnya (Panah Atas)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+        </button>
+        <button type="button"
+                @click="nextPage()"
+                :disabled="currentPageIndex === pages.length - 1"
+                :class="currentPageIndex === pages.length - 1 ? 'opacity-30 cursor-not-allowed' : 'opacity-80 hover:opacity-100 hover:scale-110 cursor-pointer'"
+                class="w-10 h-10 rounded-full bg-[#062b22]/90 border border-[#d4af37]/40 text-[#d4af37] flex items-center justify-center shadow-xl transition-all"
+                title="Halaman Berikutnya (Panah Bawah)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+    </div>
 
-        {{-- Modular Sections Rendered in Dynamic Custom Order --}}
-        @foreach($couple->getOrderedSections() as $sectionKey)
-            @if($sectionKey === 'quote' && (!empty($isBuilder) || $couple->hasSection('quote')))
-                @include('guest.templates.royal-emerald._quote')
-            @elseif($sectionKey === 'profile')
-                @include('guest.templates.royal-emerald._profile')
-            @elseif($sectionKey === 'countdown' && (!empty($isBuilder) || $couple->hasSection('countdown')))
-                @include('guest.templates.royal-emerald._countdown')
-            @elseif($sectionKey === 'events' && (!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty())))
-                @include('guest.templates.royal-emerald._events')
-            @elseif($sectionKey === 'location' && (!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))))
-                @include('guest.templates.royal-emerald._map')
-            @elseif($sectionKey === 'story' && (!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))))
-                @include('guest.templates.royal-emerald._story')
-            @elseif($sectionKey === 'gallery' && (!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())))
-                @include('guest.templates.royal-emerald._gallery')
-            @elseif($sectionKey === 'video' && (!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())))
-                @include('guest.templates.royal-emerald._video')
-            @elseif($sectionKey === 'gift' && (!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())))
-                @include('guest.templates.royal-emerald._gift')
-            @elseif($sectionKey === 'rsvp' && (!empty($isBuilder) || $couple->hasSection('rsvp')))
-                @include('guest.templates.royal-emerald._rsvp')
-            @elseif($sectionKey === 'guestbook' && (!empty($isBuilder) || $couple->hasSection('guestbook')))
-                @include('guest.templates.royal-emerald._guestbook')
-            @elseif($sectionKey === 'footer' && (!empty($isBuilder) || $couple->hasSection('footer')))
-                @include('guest.templates.royal-emerald._footer')
-            @endif
-        @endforeach
+    {{-- Main Manga Viewport Container --}}
+    <div id="manga-viewport">
+        <main id="builder-sections-main-container">
 
-    </main>
+            {{-- 2. Hero Section (Page 1) --}}
+            @include('guest.templates.royal-emerald._hero')
+
+            {{-- Modular Sections Rendered in Dynamic Custom Order --}}
+            @foreach($couple->getOrderedSections() as $sectionKey)
+                @if($sectionKey === 'quote' && (!empty($isBuilder) || $couple->hasSection('quote')))
+                    @include('guest.templates.royal-emerald._quote')
+                @elseif($sectionKey === 'profile')
+                    @include('guest.templates.royal-emerald._profile')
+                @elseif($sectionKey === 'countdown' && (!empty($isBuilder) || $couple->hasSection('countdown')))
+                    @include('guest.templates.royal-emerald._countdown')
+                @elseif($sectionKey === 'events' && (!empty($isBuilder) || ($couple->hasSection('events') && $couple->events->isNotEmpty())))
+                    @include('guest.templates.royal-emerald._events')
+                @elseif($sectionKey === 'location' && (!empty($isBuilder) || ($couple->hasSection('location') && ($couple->venue_name || $couple->venue_address || $couple->maps_url || ($couple->venue_lat && $couple->venue_lng)))))
+                    @include('guest.templates.royal-emerald._map')
+                @elseif($sectionKey === 'story' && (!empty($isBuilder) || ($couple->hasSection('story') && ($couple->loveStories->isNotEmpty() || !empty($couple->story)))))
+                    @include('guest.templates.royal-emerald._story')
+                @elseif($sectionKey === 'gallery' && (!empty($isBuilder) || ($couple->hasSection('gallery') && $couple->galleryPhotos->isNotEmpty())))
+                    @include('guest.templates.royal-emerald._gallery')
+                @elseif($sectionKey === 'video' && (!empty($isBuilder) || ($couple->hasSection('video') && $couple->coupleVideos->isNotEmpty())))
+                    @include('guest.templates.royal-emerald._video')
+                @elseif($sectionKey === 'gift' && (!empty($isBuilder) || ($couple->hasSection('gift') && $couple->giftAccounts->isNotEmpty())))
+                    @include('guest.templates.royal-emerald._gift')
+                @elseif($sectionKey === 'rsvp' && (!empty($isBuilder) || $couple->hasSection('rsvp')))
+                    @include('guest.templates.royal-emerald._rsvp')
+                @elseif($sectionKey === 'guestbook' && (!empty($isBuilder) || $couple->hasSection('guestbook')))
+                    @include('guest.templates.royal-emerald._guestbook')
+                @elseif($sectionKey === 'footer' && (!empty($isBuilder) || $couple->hasSection('footer')))
+                    @include('guest.templates.royal-emerald._footer')
+                @endif
+            @endforeach
+
+        </main>
+    </div>
 
     {{-- 15. Fixed Floating Bottom Navbar --}}
     @include('guest.templates.royal-emerald._floating_dock')
