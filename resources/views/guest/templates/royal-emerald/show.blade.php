@@ -133,6 +133,18 @@
             perspective: 1200px;
         }
 
+        @if(!empty($isBuilder))
+        #manga-viewport {
+            top: 3.5rem !important; /* 56px live toolbar height */
+            height: calc(100vh - 3.5rem) !important;
+            height: calc(100dvh - 3.5rem) !important;
+        }
+        #builder-sections-main-container {
+            height: calc(100vh - 3.5rem) !important;
+            height: calc(100dvh - 3.5rem) !important;
+        }
+        @endif
+
         #builder-sections-main-container {
             position: relative;
             width: 100%;
@@ -144,10 +156,10 @@
 
         /* Individual Manga Page - Default Disappeared State */
         .re-manga-page {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
@@ -205,8 +217,39 @@
             z-index: 5 !important;
         }
 
-        /* Builder Hidden State */
-        .builder-section-hidden {
+        /* Builder Mode Overrides: Ensure absolute positioning is never broken */
+        body.builder-mode-edit .re-manga-page,
+        body.builder-mode-preview .re-manga-page {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        body.builder-mode-edit .re-manga-page:not(.re-page-active),
+        body.builder-mode-preview .re-manga-page:not(.re-page-active) {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: translateY(45px) scale(0.92) !important;
+            z-index: 1 !important;
+        }
+
+        body.builder-mode-edit .re-manga-page.re-page-active {
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            transform: translateY(0) scale(1) !important;
+            z-index: 10 !important;
+        }
+
+        body.builder-mode-edit .re-manga-page.re-page-active.builder-section-hidden {
+            opacity: 0.65 !important;
+            filter: grayscale(30%) !important;
+        }
+
+        /* In Guest Mode (Public), hidden sections stay display none */
+        body:not(.builder-mode-edit) .builder-section-hidden {
             display: none !important;
         }
     </style>
@@ -233,22 +276,34 @@
                 wheelTimeout: null,
 
                 init() {
+                    window.royalEmeraldInstance = this;
+
                     this.$nextTick(() => {
                         this.audioElement = document.getElementById('bg-music');
                         this.initParticles();
                         this.initPages();
                         this.setupGestures();
+                        this.setupBuilderSync();
                     });
                 },
 
                 initPages() {
                     const pageElements = document.querySelectorAll('#builder-sections-main-container .re-manga-page');
-                    this.pages = Array.from(pageElements)
-                        .filter(el => !el.classList.contains('builder-section-hidden'))
-                        .map(el => el.id);
+                    // Register all pages so every section is indexed and directly editable
+                    this.pages = Array.from(pageElements).map(el => el.id);
 
                     if (this.pages.length > 0) {
                         this.updateActivePageClasses();
+                    }
+                },
+
+                setupBuilderSync() {
+                    const container = document.getElementById('builder-sections-main-container');
+                    if (container && window.MutationObserver) {
+                        const observer = new MutationObserver(() => {
+                            this.initPages();
+                        });
+                        observer.observe(container, { childList: true, subtree: false });
                     }
                 },
 
@@ -265,7 +320,6 @@
 
                         if (pagePosIndex === this.currentPageIndex) {
                             pageEl.classList.add('re-page-active');
-                            // Reset internal scroll to top when page enters
                             pageEl.scrollTop = 0;
                         } else if (pagePosIndex < this.currentPageIndex) {
                             pageEl.classList.add('re-page-prev');
@@ -387,7 +441,7 @@
                     // Keyboard Arrows
                     window.addEventListener('keydown', (e) => {
                         if (!this.opened || this.isAnimating) return;
-                        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+                        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
 
                         if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
                             e.preventDefault();

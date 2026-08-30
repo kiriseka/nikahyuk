@@ -24,7 +24,7 @@
         <div class="re-card rounded-[2.5rem] p-6 sm:p-8 text-center relative overflow-hidden">
             
             {{-- Groom Photo Arch --}}
-            <div class="relative mx-auto mb-4 w-36 h-48 sm:w-40 sm:h-52" data-builder-photo="groom_photo">
+            <div class="relative mx-auto mb-4 w-36 h-48 sm:w-40 sm:h-52 builder-photo-container" data-builder-photo="groom_photo">
                 @if($couple->groom_photo_url)
                 <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#021511]">
                     <img src="{{ $couple->groom_photo_url }}"
@@ -46,25 +46,25 @@
                 {{ $couple->groom_name }}
             </h3>
             
-            @if($couple->groom_nickname)
+            @if(!empty($isBuilder) || $couple->groom_nickname)
             <p class="text-xs uppercase tracking-widest text-[#d4af37] font-garamond mt-0.5"
                data-builder-field="groom_nickname">
-                ({{ $couple->groom_nickname }})
+                ({{ $couple->groom_nickname ?: 'Nama Panggilan' }})
             </p>
             @endif
 
             {{-- Groom Parents --}}
-            @if($couple->groom_parents)
+            @if(!empty($isBuilder) || $couple->groom_parents)
             <div class="mt-4 pt-3 border-t border-[#d4af37]/20 text-xs text-[#8fa39e] leading-relaxed">
                 <p class="text-[11px] uppercase tracking-wider text-[#d4af37]/90 mb-1 font-garamond">Putra dari Pasangan</p>
                 <p class="text-[#f9f6f0]/90 font-garamond text-sm" data-builder-field="groom_parents">
-                    {{ $couple->groom_parents }}
+                    {{ $couple->groom_parents ?: 'Bpk. Nama Ayah & Ibu Nama Ibu' }}
                 </p>
             </div>
             @endif
 
             {{-- Groom Instagram --}}
-            @if($couple->groom_instagram)
+            @if(!empty($isBuilder) || $couple->groom_instagram)
             <div class="mt-4">
                 <a id="groom-instagram-link"
                    href="https://instagram.com/{{ $couple->groom_instagram_clean }}"
@@ -88,7 +88,7 @@
         <div class="re-card rounded-[2.5rem] p-6 sm:p-8 text-center relative overflow-hidden">
             
             {{-- Bride Photo Arch --}}
-            <div class="relative mx-auto mb-4 w-36 h-48 sm:w-40 sm:h-52" data-builder-photo="bride_photo">
+            <div class="relative mx-auto mb-4 w-36 h-48 sm:w-40 sm:h-52 builder-photo-container" data-builder-photo="bride_photo">
                 @if($couple->bride_photo_url)
                 <div class="w-full h-full rounded-t-full rounded-b-2xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-[#021511]">
                     <img src="{{ $couple->bride_photo_url }}"
@@ -110,25 +110,25 @@
                 {{ $couple->bride_name }}
             </h3>
             
-            @if($couple->bride_nickname)
+            @if(!empty($isBuilder) || $couple->bride_nickname)
             <p class="text-xs uppercase tracking-widest text-[#d4af37] font-garamond mt-0.5"
                data-builder-field="bride_nickname">
-                ({{ $couple->bride_nickname }})
+                ({{ $couple->bride_nickname ?: 'Nama Panggilan' }})
             </p>
             @endif
 
             {{-- Bride Parents --}}
-            @if($couple->bride_parents)
+            @if(!empty($isBuilder) || $couple->bride_parents)
             <div class="mt-4 pt-3 border-t border-[#d4af37]/20 text-xs text-[#8fa39e] leading-relaxed">
                 <p class="text-[11px] uppercase tracking-wider text-[#d4af37]/90 mb-1 font-garamond">Putri dari Pasangan</p>
                 <p class="text-[#f9f6f0]/90 font-garamond text-sm" data-builder-field="bride_parents">
-                    {{ $couple->bride_parents }}
+                    {{ $couple->bride_parents ?: 'Bpk. Nama Ayah & Ibu Nama Ibu' }}
                 </p>
             </div>
             @endif
 
             {{-- Bride Instagram --}}
-            @if($couple->bride_instagram)
+            @if(!empty($isBuilder) || $couple->bride_instagram)
             <div class="mt-4">
                 <a id="bride-instagram-link"
                    href="https://instagram.com/{{ $couple->bride_instagram_clean }}"

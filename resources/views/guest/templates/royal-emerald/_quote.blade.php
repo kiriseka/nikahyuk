@@ -21,11 +21,11 @@
         </p>
 
         {{-- Arabic Text --}}
-        @if($couple->quote_arabic_text)
+        @if(!empty($isBuilder) || $couple->quote_arabic_text)
         <div class="p-4 rounded-2xl bg-[#021511]/80 border border-[#d4af37]/20 mb-6">
             <p class="font-arabic text-xl sm:text-2xl text-[#fef08a] leading-loose text-center"
                data-builder-field="quote_arabic">
-                {{ $couple->quote_arabic_text }}
+                {{ $couple->quote_arabic_text ?: 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا' }}
             </p>
         </div>
         @endif
@@ -37,9 +37,9 @@
         </div>
 
         {{-- Source Badge --}}
-        @if($couple->quote_source_text)
+        @if(!empty($isBuilder) || $couple->quote_source_text)
         <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#d4af37]/40 bg-[#021511]/90 text-xs text-[#d4af37] font-garamond">
-            <span data-builder-field="quote_source">{{ $couple->quote_source_text }}</span>
+            <span data-builder-field="quote_source">{{ $couple->quote_source_text ?: 'QS. Ar-Rum: 21' }}</span>
         </div>
         @endif
 

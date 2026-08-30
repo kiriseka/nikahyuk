@@ -37,7 +37,7 @@
             <p class="text-xs uppercase tracking-[0.3em] text-[#8fa39e] font-garamond mb-1" data-builder-field="cover_title">
                 {{ $couple->cover_title_text }}
             </p>
-            <h1 class="font-garamond text-3xl sm:text-5xl text-[#f9f6f0] leading-tight font-normal">
+            <h1 class="font-garamond text-3xl sm:text-5xl text-[#f9f6f0] leading-tight font-normal" data-builder-field="bride_name">
                 {{ $couple->bride_name }}
             </h1>
             <div class="flex items-center justify-center gap-3 my-1">
@@ -45,7 +45,7 @@
                 <span class="font-playfair italic text-2xl text-[#d4af37]">&amp;</span>
                 <span class="h-px w-10 bg-[#d4af37]/60"></span>
             </div>
-            <h1 class="font-garamond text-3xl sm:text-5xl text-[#f9f6f0] leading-tight font-normal">
+            <h1 class="font-garamond text-3xl sm:text-5xl text-[#f9f6f0] leading-tight font-normal" data-builder-field="groom_name">
                 {{ $couple->groom_name }}
             </h1>
         </div>

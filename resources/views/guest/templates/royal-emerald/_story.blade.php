@@ -47,10 +47,10 @@
                 </div>
                 @endforeach
             </div>
-            @elseif(!empty($couple->story))
+            @else
             <div class="text-sm sm:text-base text-[#f9f6f0]/90 font-garamond leading-relaxed italic text-center p-2"
                  data-builder-section="story" data-builder-part="content" data-multiline="true">
-                {{ $couple->getSectionContent('story', $couple->story) }}
+                {{ $couple->getSectionContent('story', !empty($couple->story) ? $couple->story : 'Tuliskan kisah perjalanan cinta Anda di sini...') }}
             </div>
             @endif
         </div>

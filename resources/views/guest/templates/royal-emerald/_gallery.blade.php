@@ -22,6 +22,7 @@
 
         {{-- Gallery Grid Card --}}
         <div class="re-card rounded-[2.5rem] p-4 sm:p-6 relative">
+            @if($couple->galleryPhotos && $couple->galleryPhotos->isNotEmpty())
             <div class="grid grid-cols-2 gap-3">
                 @foreach($couple->galleryPhotos as $index => $photo)
                 <div class="relative group cursor-pointer aspect-square rounded-2xl overflow-hidden border border-[#d4af37]/30 bg-[#021511] shadow-md"
@@ -38,6 +39,12 @@
                 </div>
                 @endforeach
             </div>
+            @else
+            <div class="p-8 text-center border-2 border-dashed border-[#d4af37]/30 rounded-2xl bg-[#021511]/60">
+                <span class="text-3xl block mb-2">📸</span>
+                <p class="text-xs text-[#8fa39e] font-garamond">Foto galeri pre-wedding akan ditampilkan di sini.</p>
+            </div>
+            @endif
         </div>
 
     </div>
