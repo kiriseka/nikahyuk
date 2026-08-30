@@ -9,6 +9,8 @@
     selectedPlanName: '',
     selectedPlanPrice: 0,
     selectedPlanPriceFormatted: '',
+    originalPlanPrice: 0,
+    originalPlanPriceFormatted: '',
     selectedPaymentMethod: '',
     selectedPaymentMethodName: '',
     selectedCategory: 'all',
@@ -22,11 +24,24 @@
     activeAccordion: 0,
     pollingInterval: null,
     activeMethods: {{ Js::from($activePaymentMethods) }},
+    
+    // Coupon State
+    couponInput: '',
+    appliedCoupon: null,
+    isCheckingCoupon: false,
+    couponError: '',
+    couponSuccess: '',
+
     checkoutData: {
         order_id: null,
         order_number: '',
         amount: 0,
         amount_formatted: '',
+        original_amount: 0,
+        original_amount_formatted: '',
+        discount_amount: 0,
+        discount_amount_formatted: '',
+        coupon_code: null,
         plan_name: '',
         reference: '',
         va_number: null,
@@ -43,18 +58,29 @@
     openCheckout(code, name, price, priceFormatted) {
         this.selectedPlan = code;
         this.selectedPlanName = name;
+        this.originalPlanPrice = price;
+        this.originalPlanPriceFormatted = priceFormatted;
         this.selectedPlanPrice = price;
         this.selectedPlanPriceFormatted = priceFormatted;
         this.termsAccepted = false;
         this.selectedCategory = 'all';
         this.step = 'select';
         this.isPaidSuccess = false;
+        this.couponInput = '';
+        this.appliedCoupon = null;
+        this.couponError = '';
+        this.couponSuccess = '';
         this.isLoadingMethods = true;
         this.checkoutModalOpen = true;
         this.stopPolling();
 
         // Fetch live active payment methods from Duitku in realtime
-        fetch('{{ route('couple.upgrade.payment-methods', $couple) }}?amount=' + price)
+        this.fetchPaymentMethods(price);
+    },
+
+    fetchPaymentMethods(amount) {
+        this.isLoadingMethods = true;
+        fetch('{{ route('couple.upgrade.payment-methods', $couple) }}?amount=' + amount)
             .then(res => res.json())
             .then(data => {
                 this.isLoadingMethods = false;
@@ -77,6 +103,62 @@
                     this.selectedPaymentMethodName = this.activeMethods[0].paymentName;
                 }
             });
+    },
+
+    applyCoupon() {
+        if (!this.couponInput.trim()) {
+            this.couponError = 'Silakan masukkan kode kupon.';
+            return;
+        }
+
+        this.isCheckingCoupon = true;
+        this.couponError = '';
+        this.couponSuccess = '';
+
+        fetch('{{ route('couple.upgrade.validate-coupon', $couple) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                code: this.couponInput.trim(),
+                plan: this.selectedPlan
+            })
+        })
+        .then(res => res.json().then(data => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+            this.isCheckingCoupon = false;
+            if (ok && data.valid) {
+                this.appliedCoupon = data;
+                this.couponSuccess = data.message;
+                this.couponError = '';
+                this.selectedPlanPrice = data.final_amount;
+                this.selectedPlanPriceFormatted = data.final_amount_formatted;
+
+                if (data.final_amount > 0) {
+                    this.fetchPaymentMethods(data.final_amount);
+                }
+            } else {
+                this.couponError = data.message || 'Kode kupon tidak valid atau tidak dapat digunakan.';
+                this.couponSuccess = '';
+            }
+        })
+        .catch(err => {
+            this.isCheckingCoupon = false;
+            this.couponError = 'Gagal memeriksa kupon. Silakan coba lagi.';
+        });
+    },
+
+    removeCoupon() {
+        this.appliedCoupon = null;
+        this.couponInput = '';
+        this.couponError = '';
+        this.couponSuccess = '';
+        this.selectedPlanPrice = this.originalPlanPrice;
+        this.selectedPlanPriceFormatted = this.originalPlanPriceFormatted;
+        this.fetchPaymentMethods(this.originalPlanPrice);
     },
 
     selectMethod(method) {
@@ -118,7 +200,10 @@
     },
 
     submitCheckout() {
-        if (!this.selectedPaymentMethod) {
+        // If not free, require payment method
+        const isFree = this.appliedCoupon ? this.appliedCoupon.is_free : (this.selectedPlanPrice <= 0);
+
+        if (!isFree && !this.selectedPaymentMethod) {
             alert('Silakan pilih salah satu saluran metode pembayaran yang tersedia terlebih dahulu.');
             return;
         }
@@ -140,6 +225,7 @@
             body: JSON.stringify({
                 plan: this.selectedPlan,
                 payment_method: this.selectedPaymentMethod,
+                coupon_code: this.appliedCoupon ? this.appliedCoupon.coupon_code : null,
                 terms_accepted: 1
             })
         })
@@ -457,6 +543,7 @@
                         <th class="py-2.5 font-semibold">No. Faktur</th>
                         <th class="py-2.5 font-semibold">Paket</th>
                         <th class="py-2.5 font-semibold">Total Tagihan</th>
+                        <th class="py-2.5 font-semibold">Kupon</th>
                         <th class="py-2.5 font-semibold">Metode</th>
                         <th class="py-2.5 font-semibold">Status</th>
                         <th class="py-2.5 font-semibold">Tanggal</th>
@@ -468,7 +555,21 @@
                     <tr>
                         <td class="py-3 font-mono font-bold text-stone-900">#{{ $order->order_number }}</td>
                         <td class="py-3 font-semibold">{{ $order->planTier()?->name ?? ucfirst($order->plan_tier_code) }}</td>
-                        <td class="py-3 font-bold text-amber-800">{{ $order->amount_formatted }}</td>
+                        <td class="py-3 font-bold text-amber-800">
+                            {{ $order->amount_formatted }}
+                            @if($order->hasDiscount())
+                            <span class="text-[10px] text-emerald-700 font-normal block line-through text-stone-400">{{ $order->original_amount_formatted }}</span>
+                            @endif
+                        </td>
+                        <td class="py-3">
+                            @if($order->coupon_code)
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                {{ $order->coupon_code }} (-{{ $order->discount_amount_formatted }})
+                            </span>
+                            @else
+                            <span class="text-stone-300">-</span>
+                            @endif
+                        </td>
                         <td class="py-3 uppercase text-[11px] text-stone-500">{{ $order->payment_type ?: 'Duitku Gateway' }}</td>
                         <td class="py-3">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border {{ $order->status_badge_color }}">
@@ -494,7 +595,7 @@
         @endif
     </div>
 
-    {{-- 100% Native Custom UI Modal: Step 1 (Select Method) & Step 2 (Direct Payment Instructions) --}}
+    {{-- 100% Native Custom UI Modal: Step 1 (Select Method & Apply Coupon) & Step 2 (Direct Payment Instructions) --}}
     <template x-teleport="body">
         <div x-show="checkoutModalOpen" x-cloak
              class="fixed inset-0 z-[99999] w-screen h-screen min-h-screen bg-stone-950/85 backdrop-blur-md overflow-y-auto flex items-center justify-center p-3 sm:p-6"
@@ -503,7 +604,7 @@
             <div @click.outside="if(!isPaidSuccess) checkoutModalOpen = false; stopPolling();"
                  class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-stone-200 space-y-5 animate-fadeIn relative my-auto max-h-[92vh] flex flex-col justify-between">
                 
-                {{-- STEP 1: PAYMENT METHOD SELECTOR --}}
+                {{-- STEP 1: PAYMENT METHOD SELECTOR & COUPON INPUT --}}
                 <div x-show="step === 'select'" class="space-y-4 flex flex-col h-full">
                     
                     {{-- Modal Header --}}
@@ -523,7 +624,7 @@
                     {{-- Scrollable Content --}}
                     <div class="overflow-y-auto space-y-4 pr-1 scrollbar-thin">
 
-                        {{-- Order Summary Details Box --}}
+                        {{-- Order Summary Details Box with Coupon Breakdown --}}
                         <div class="bg-stone-50 p-3.5 sm:p-4 rounded-2xl border border-stone-200/80 text-xs space-y-2">
                             <div class="flex items-center justify-between text-stone-600">
                                 <span>Item Pesanan:</span>
@@ -533,97 +634,176 @@
                                 <span>Masa Aktif:</span>
                                 <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-[11px]">Aktif Selamanya (Lifetime)</span>
                             </div>
+
+                            <template x-if="appliedCoupon">
+                                <div class="space-y-1.5 pt-1.5 border-t border-stone-200/60">
+                                    <div class="flex items-center justify-between text-stone-500">
+                                        <span>Harga Normal:</span>
+                                        <span class="line-through font-mono" x-text="originalPlanPriceFormatted"></span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-emerald-700 font-semibold">
+                                        <span class="flex items-center gap-1">
+                                            <span>🏷️ Diskon Kupon (</span><span x-text="appliedCoupon.coupon_code"></span><span>):</span>
+                                        </span>
+                                        <span class="font-mono" x-text="'-' + appliedCoupon.discount_amount_formatted"></span>
+                                    </div>
+                                </div>
+                            </template>
+
                             <div class="pt-2 border-t border-stone-200 flex items-center justify-between">
                                 <span class="text-xs font-bold text-stone-900">Total Tagihan:</span>
                                 <span class="text-base sm:text-lg font-black text-amber-800 font-mono" x-text="selectedPlanPriceFormatted"></span>
                             </div>
                         </div>
 
-                        {{-- Payment Method Selection Section --}}
-                        <div class="space-y-3">
+                        {{-- COUPON / PROMO CODE FORM SECTION --}}
+                        <div class="p-3.5 bg-gradient-to-r from-amber-50/50 via-white to-amber-50/50 rounded-2xl border border-amber-200/70 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-bold text-stone-900 flex items-center gap-1.5">
-                                    <span>💳</span>
-                                    <span>Pilih Saluran Pembayaran</span>
+                                    <span>🎟️</span>
+                                    <span>Punya Kode Kupon / Promo?</span>
                                 </label>
-                                <span x-show="!isLoadingMethods" class="text-[10px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full" x-text="activeMethods.length + ' Saluran Aktif'"></span>
                             </div>
 
-                            {{-- Realtime Loading Shimmer / Spinner --}}
-                            <div x-show="isLoadingMethods" class="py-8 px-4 text-center bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2">
-                                <svg class="animate-spin h-5 w-5 text-amber-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                <p class="text-xs text-stone-500 font-medium">Memeriksa metode pembayaran aktif...</p>
-                            </div>
-
-                            {{-- Category Filter Tabs --}}
-                            <div x-show="!isLoadingMethods && activeMethods.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
-                                <button type="button"
-                                        @click="selectedCategory = 'all'"
-                                        :class="selectedCategory === 'all' ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
-                                        class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
-                                    Semua (<span x-text="countInCategory('all')"></span>)
-                                </button>
-                                <template x-for="cat in availableCategories" :key="cat">
-                                    <button type="button"
-                                            @click="selectedCategory = cat"
-                                            :class="selectedCategory === cat ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
-                                            class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
-                                        <span x-text="cat"></span> (<span x-text="countInCategory(cat)"></span>)
-                                    </button>
-                                </template>
-                            </div>
-
-                            {{-- Payment Methods Grid --}}
-                            <div x-show="!isLoadingMethods && activeMethods.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto p-0.5">
-                                <template x-for="method in filteredMethods" :key="method.paymentMethod">
-                                    <div @click="selectMethod(method)"
-                                         :class="selectedPaymentMethod === method.paymentMethod 
-                                            ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-500/40 shadow-xs' 
-                                            : 'border-stone-200 bg-white hover:border-amber-300 hover:bg-stone-50/50'"
-                                         class="p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 text-left group">
+                            {{-- Coupon Input Form (If not applied) --}}
+                            <template x-if="!appliedCoupon">
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" x-model="couponInput"
+                                               @keydown.enter.prevent="applyCoupon()"
+                                               placeholder="Ketik kode promo (misal: TEMANHIDUP50)"
+                                               class="flex-1 px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs font-mono font-bold uppercase text-stone-900 focus:ring-amber-500 focus:border-amber-500"
+                                               oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
                                         
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            <div class="w-11 h-8 rounded-lg bg-white border border-stone-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
-                                                <template x-if="method.paymentImage">
-                                                    <img :src="method.paymentImage" :alt="method.paymentName" class="max-h-6 max-w-full object-contain">
-                                                </template>
-                                                <template x-if="!method.paymentImage">
-                                                    <span class="text-[10px] font-bold text-stone-500" x-text="method.paymentMethod"></span>
-                                                </template>
-                                            </div>
+                                        <button type="button" @click="applyCoupon()"
+                                                :disabled="isCheckingCoupon || !couponInput.trim()"
+                                                class="px-4 py-2 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer">
+                                            <span x-show="!isCheckingCoupon">Terapkan</span>
+                                            <span x-show="isCheckingCoupon">Cek...</span>
+                                        </button>
+                                    </div>
 
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-bold text-stone-900 truncate group-hover:text-amber-900" x-text="method.paymentName"></p>
-                                                <div class="flex items-center gap-1 mt-0.5">
-                                                    <span class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200/60" x-text="method.feeFormatted || 'Bebas Biaya'"></span>
+                                    <template x-if="couponError">
+                                        <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1" x-text="'⚠️ ' + couponError"></p>
+                                    </template>
+                                </div>
+                            </template>
+
+                            {{-- Applied Coupon Success Badge (If applied) --}}
+                            <template x-if="appliedCoupon">
+                                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-300 p-2.5 rounded-xl text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-emerald-700 text-base">✓</span>
+                                        <div>
+                                            <p class="font-bold text-emerald-900" x-text="'Kupon ' + appliedCoupon.coupon_code + ' Aktif'"></p>
+                                            <p class="text-[10px] text-emerald-700" x-text="'Potongan ' + appliedCoupon.discount_label"></p>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" @click="removeCoupon()"
+                                            class="text-[11px] text-rose-600 hover:text-rose-800 font-bold underline cursor-pointer">
+                                        ✕ Hapus
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        {{-- Payment Method Selection Section (Only if final amount > 0) --}}
+                        <template x-if="!appliedCoupon || !appliedCoupon.is_free">
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-bold text-stone-900 flex items-center gap-1.5">
+                                        <span>💳</span>
+                                        <span>Pilih Saluran Pembayaran</span>
+                                    </label>
+                                    <span x-show="!isLoadingMethods" class="text-[10px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full" x-text="activeMethods.length + ' Saluran Aktif'"></span>
+                                </div>
+
+                                {{-- Realtime Loading Shimmer / Spinner --}}
+                                <div x-show="isLoadingMethods" class="py-8 px-4 text-center bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2">
+                                    <svg class="animate-spin h-5 w-5 text-amber-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <p class="text-xs text-stone-500 font-medium">Memeriksa metode pembayaran aktif...</p>
+                                </div>
+
+                                {{-- Category Filter Tabs --}}
+                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+                                    <button type="button"
+                                            @click="selectedCategory = 'all'"
+                                            :class="selectedCategory === 'all' ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
+                                            class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
+                                        Semua (<span x-text="countInCategory('all')"></span>)
+                                    </button>
+                                    <template x-for="cat in availableCategories" :key="cat">
+                                        <button type="button"
+                                                @click="selectedCategory = cat"
+                                                :class="selectedCategory === cat ? 'bg-amber-600 text-white font-bold shadow-2xs' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'"
+                                                class="px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap cursor-pointer">
+                                            <span x-text="cat"></span> (<span x-text="countInCategory(cat)"></span>)
+                                        </button>
+                                    </template>
+                                </div>
+
+                                {{-- Payment Methods Grid --}}
+                                <div x-show="!isLoadingMethods && activeMethods.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto p-0.5">
+                                    <template x-for="method in filteredMethods" :key="method.paymentMethod">
+                                        <div @click="selectMethod(method)"
+                                             :class="selectedPaymentMethod === method.paymentMethod 
+                                                ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-500/40 shadow-xs' 
+                                                : 'border-stone-200 bg-white hover:border-amber-300 hover:bg-stone-50/50'"
+                                             class="p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 text-left group">
+                                            
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <div class="w-11 h-8 rounded-lg bg-white border border-stone-200/80 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+                                                    <template x-if="method.paymentImage">
+                                                        <img :src="method.paymentImage" :alt="method.paymentName" class="max-h-6 max-w-full object-contain">
+                                                    </template>
+                                                    <template x-if="!method.paymentImage">
+                                                        <span class="text-[10px] font-bold text-stone-500" x-text="method.paymentMethod"></span>
+                                                    </template>
+                                                </div>
+
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-stone-900 truncate group-hover:text-amber-900" x-text="method.paymentName"></p>
+                                                    <div class="flex items-center gap-1 mt-0.5">
+                                                        <span class="text-[9px] font-semibold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200/60" x-text="method.feeFormatted || 'Bebas Biaya'"></span>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <div class="shrink-0">
-                                            <div :class="selectedPaymentMethod === method.paymentMethod ? 'border-amber-600 bg-amber-600 text-white' : 'border-stone-300 bg-white'"
-                                                 class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors">
-                                                <span x-show="selectedPaymentMethod === method.paymentMethod" class="text-[9px] font-bold">✓</span>
+                                            <div class="shrink-0">
+                                                <div :class="selectedPaymentMethod === method.paymentMethod ? 'border-amber-600 bg-amber-600 text-white' : 'border-stone-300 bg-white'"
+                                                     class="w-4 h-4 rounded-full border flex items-center justify-center transition-colors">
+                                                    <span x-show="selectedPaymentMethod === method.paymentMethod" class="text-[9px] font-bold">✓</span>
+                                                </div>
                                             </div>
+
                                         </div>
-
-                                    </div>
-                                </template>
-                            </div>
-
-                            {{-- Active Method Summary Bar --}}
-                            <div x-show="selectedPaymentMethod" class="p-2.5 bg-amber-50/80 rounded-xl border border-amber-200/80 flex items-center justify-between text-xs text-amber-950">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-sm">🔒</span>
-                                    <span class="text-[11px] font-medium">Saluran Dipilih:</span>
-                                    <strong class="text-[11px] text-amber-900 font-bold" x-text="selectedPaymentMethodName || 'Belum dipilih'"></strong>
+                                    </template>
                                 </div>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-white px-2 py-0.5 rounded-md border border-amber-300/80">Instan 24/7</span>
+
+                                {{-- Active Method Summary Bar --}}
+                                <div x-show="selectedPaymentMethod" class="p-2.5 bg-amber-50/80 rounded-xl border border-amber-200/80 flex items-center justify-between text-xs text-amber-950">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-sm">🔒</span>
+                                        <span class="text-[11px] font-medium">Saluran Dipilih:</span>
+                                        <strong class="text-[11px] text-amber-900 font-bold" x-text="selectedPaymentMethodName || 'Belum dipilih'"></strong>
+                                    </div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-white px-2 py-0.5 rounded-md border border-amber-300/80">Instan 24/7</span>
+                                </div>
                             </div>
-                        </div>
+                        </template>
+
+                        {{-- 100% Free Coupon Notice (If is_free) --}}
+                        <template x-if="appliedCoupon && appliedCoupon.is_free">
+                            <div class="p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-300 text-center space-y-1.5">
+                                <span class="text-xl">🎉</span>
+                                <h4 class="text-xs font-bold text-emerald-900">Potongan 100% Gratis!</h4>
+                                <p class="text-[11px] text-emerald-700">Kupon ini membebaskan seluruh biaya. Paket akan langsung aktif secara instan tanpa perlu pembayaran.</p>
+                            </div>
+                        </template>
 
                         {{-- Terms & Privacy Consent Checkbox --}}
                         <div class="pt-1">
@@ -647,13 +827,13 @@
                         
                         <button type="button"
                                 @click="submitCheckout()"
-                                :disabled="!termsAccepted || !selectedPaymentMethod || isProcessing || isLoadingMethods"
-                                :class="(!termsAccepted || !selectedPaymentMethod || isProcessing || isLoadingMethods) 
+                                :disabled="!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))"
+                                :class="(!termsAccepted || (!selectedPaymentMethod && (!appliedCoupon || !appliedCoupon.is_free)) || isProcessing || (isLoadingMethods && (!appliedCoupon || !appliedCoupon.is_free))) 
                                     ? 'bg-stone-200 text-stone-400 border border-stone-300 cursor-not-allowed' 
                                     : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md hover:shadow-lg ring-2 ring-amber-600/30 cursor-pointer'"
                                 class="w-2/3 py-3 px-5 rounded-xl font-bold text-xs transition-all text-center flex items-center justify-center gap-2">
                             <span x-show="!isProcessing" class="inline-flex items-center gap-1.5">
-                                <span>Bayar Sekarang</span>
+                                <span x-text="(appliedCoupon && appliedCoupon.is_free) ? 'Aktifkan Paket Sekarang' : 'Bayar Sekarang'"></span>
                                 <span>&rarr;</span>
                             </span>
                             <span x-show="isProcessing" class="inline-flex items-center gap-1.5">
@@ -661,7 +841,7 @@
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <span>Menghubungkan...</span>
+                                <span>Memproses...</span>
                             </span>
                         </button>
                     </div>

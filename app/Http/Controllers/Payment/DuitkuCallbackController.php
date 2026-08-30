@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Payment;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\PlanTier;
+use App\Services\CouponService;
 use App\Services\DuitkuService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -75,6 +76,14 @@ class DuitkuCallbackController extends Controller
                 $couple->update($updateData);
 
                 Log::info("Couple #{$couple->id} successfully upgraded to '{$targetTier->name}' via Duitku Order #{$order->order_number}");
+            }
+
+            // Record coupon usage if not yet recorded
+            if ($order->coupon_id && $order->coupon) {
+                $alreadyRecorded = $order->coupon->usages()->where('order_id', $order->id)->exists();
+                if (! $alreadyRecorded) {
+                    app(CouponService::class)->recordUsage($order->coupon, $order, $order->couple, $order->user);
+                }
             }
         }
 

@@ -19,7 +19,7 @@
                     Selamat Datang di Admin TemanHidup
                 </h1>
                 <p class="text-xs text-stone-400 max-w-xl leading-relaxed">
-                    Pantau metrik pertumbuhan platform SaaS, kelola akun mempelai, atur durasi langganan, serta moderasi ucapan tamu secara terpusat.
+                    Pantau metrik pertumbuhan platform SaaS, kelola akun mempelai, atur durasi langganan, diskon kupon promo, serta moderasi ucapan tamu secara terpusat.
                 </p>
             </div>
 
@@ -30,6 +30,14 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
                     <span>Buat Akun Pasangan</span>
+                </a>
+
+                <a href="{{ route('admin.coupons.index') }}"
+                   class="px-4 py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-200 hover:text-white rounded-xl text-xs font-semibold border border-stone-700 transition-all flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                    <span>Kupon &amp; Diskon</span>
                 </a>
 
                 <a href="{{ route('admin.templates.create') }}"
@@ -68,10 +76,10 @@
             </div>
         </div>
 
-        {{-- Paket Premium --}}
+        {{-- Paket Premium & Revenue --}}
         <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">Akun Premium</span>
+                <span class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">Akun Berbayar</span>
                 <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -83,7 +91,27 @@
                     {{ $stats['premiumCouples'] }}
                 </p>
                 <p class="text-[11px] text-stone-500 mt-1">
-                    {{ $stats['totalCouples'] > 0 ? round(($stats['premiumCouples'] / $stats['totalCouples']) * 100) : 0 }}% dari seluruh pengguna
+                    {{ $stats['totalPaidOrders'] ?? 0 }} Transaksi Lunas Duitku
+                </p>
+            </div>
+        </div>
+
+        {{-- Total Kupon & Promo --}}
+        <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">Kupon &amp; Promo</span>
+                <span class="p-2 rounded-xl bg-blue-50 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                </span>
+            </div>
+            <div class="mt-4">
+                <p class="text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
+                    {{ $stats['activeCoupons'] ?? 0 }}
+                </p>
+                <p class="text-[11px] text-blue-700 font-medium mt-1">
+                    Dari {{ $stats['totalCoupons'] ?? 0 }} Total Kupon Dibuat
                 </p>
             </div>
         </div>
@@ -104,26 +132,6 @@
                 </p>
                 <p class="text-[11px] text-emerald-700 font-medium mt-1">
                     {{ $stats['attendingGuests'] }} Konfirmasi Hadir
-                </p>
-            </div>
-        </div>
-
-        {{-- Total Doa & Ucapan --}}
-        <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold tracking-wider uppercase text-stone-400">Doa & Ucapan</span>
-                <span class="p-2 rounded-xl bg-stone-100 text-stone-700">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="mt-4">
-                <p class="text-3xl font-light text-stone-900" style="font-family: 'Cormorant Garamond', serif;">
-                    {{ $stats['totalMessages'] }}
-                </p>
-                <p class="text-[11px] text-stone-500 mt-1">
-                    {{ $stats['pendingMessages'] }} Menunggu Moderasi
                 </p>
             </div>
         </div>
@@ -163,7 +171,7 @@
                                 <div class="text-[11px] text-stone-400 font-mono">/{{ $couple->slug }}</div>
                             </td>
                             <td class="px-4 py-3.5">
-                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full uppercase tracking-wider {{ $couple->plan === 'premium' ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-600' }}">
+                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full uppercase tracking-wider {{ $couple->plan === 'premium' || $couple->plan === 'gold' ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-stone-600' }}">
                                     {{ $couple->plan }}
                                 </span>
                             </td>
@@ -206,9 +214,44 @@
             </div>
         </div>
 
-        {{-- Right: Template Popularity & Upcoming Events (4 cols) --}}
+        {{-- Right: Coupons, Template Popularity & Upcoming Events (4 cols) --}}
         <div class="lg:col-span-4 space-y-6">
             
+            {{-- Quick Kupon & Promo Widget --}}
+            <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm">🏷️</span>
+                        <h3 class="text-sm font-semibold text-stone-900">Kupon &amp; Promo Aktif</h3>
+                    </div>
+                    <a href="{{ route('admin.coupons.index') }}" class="text-[11px] text-amber-600 hover:underline font-bold">Semua &rarr;</a>
+                </div>
+
+                @if($activeCoupons->isNotEmpty())
+                <div class="space-y-2.5">
+                    @foreach($activeCoupons as $ac)
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-200/70 flex items-center justify-between">
+                        <div>
+                            <span class="font-mono font-bold text-xs text-stone-900 bg-white px-2 py-0.5 rounded border border-stone-200">
+                                {{ $ac->code }}
+                            </span>
+                            <p class="text-[11px] text-stone-500 mt-1 font-medium">{{ $ac->name }}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-amber-700 block">{{ $ac->discount_label }}</span>
+                            <span class="text-[10px] text-stone-400 font-mono">{{ $ac->used_count }}/{{ $ac->max_uses_total ?: '∞' }}x</span>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+                @else
+                <div class="p-4 text-center text-stone-400 text-xs bg-stone-50 rounded-xl">
+                    Belum ada kupon aktif.
+                    <a href="{{ route('admin.coupons.create') }}" class="text-amber-600 font-bold block mt-1 hover:underline">+ Buat Kupon Baru</a>
+                </div>
+                @endif
+            </div>
+
             {{-- Template Popularity --}}
             <div class="bg-white border border-stone-200/80 rounded-2xl p-5 shadow-xs">
                 <div class="flex items-center justify-between mb-4">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Couple;
 use App\Models\Order;
 use App\Models\PlanTier;
+use App\Services\CouponService;
 use App\Services\DuitkuService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -76,13 +77,34 @@ class UpgradeController extends Controller
     }
 
     /**
-     * Initiate Duitku Checkout for Subscription Plan.
+     * Validate a coupon code in real-time before checkout.
      */
-    public function checkout(Request $request, Couple $couple, DuitkuService $duitkuService): JsonResponse|RedirectResponse
+    public function validateCoupon(Request $request, Couple $couple, CouponService $couponService): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'plan' => ['required', 'string', 'in:free,bronze,silver,gold'],
+        ]);
+
+        $tier = PlanTier::getFor($validated['plan']);
+        if (! $tier) {
+            return response()->json(['valid' => false, 'message' => 'Paket yang dipilih tidak valid.'], 422);
+        }
+
+        $result = $couponService->validateCoupon($validated['code'], $couple, $tier, $request->user());
+
+        return response()->json($result, $result['valid'] ? 200 : 422);
+    }
+
+    /**
+     * Initiate Duitku Checkout for Subscription Plan with optional Coupon Discount.
+     */
+    public function checkout(Request $request, Couple $couple, DuitkuService $duitkuService, CouponService $couponService): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'plan' => ['required', 'string', 'in:free,bronze,silver,gold'],
             'payment_method' => ['nullable', 'string', 'max:10'],
+            'coupon_code' => ['nullable', 'string', 'max:50'],
             'terms_accepted' => ['required', 'accepted'],
         ], [
             'terms_accepted.accepted' => 'Anda wajib menyetujui Syarat & Ketentuan serta Kebijakan Privasi untuk melanjutkan pembayaran.',
@@ -98,7 +120,7 @@ class UpgradeController extends Controller
             return back()->with('error', 'Paket yang dipilih tidak valid.');
         }
 
-        // Rule 1 & 2: Highest tier cannot buy other plans, and couples can only upgrade to higher tiers
+        // Highest tier cannot buy other plans, and couples can only upgrade to higher tiers
         if ($couple->isHighestTier()) {
             $currentName = $couple->tierSetting()->name;
             if ($request->wantsJson() || $request->ajax()) {
@@ -123,14 +145,61 @@ class UpgradeController extends Controller
             return back()->with('error', "Anda saat ini berada pada paket '{$currentName}'. Anda hanya dapat melakukan upgrade ke paket yang lebih tinggi.");
         }
 
-        // If tier is Free (Rp 0), activate directly
-        if ($tier->price <= 0) {
+        // Validate Coupon if provided
+        $coupon = null;
+        $discountAmount = 0;
+        $originalAmount = (int) $tier->price;
+        $finalAmount = $originalAmount;
+
+        if (! empty($validated['coupon_code'])) {
+            $couponValidation = $couponService->validateCoupon($validated['coupon_code'], $couple, $tier, $request->user());
+
+            if (! $couponValidation['valid']) {
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => $couponValidation['message'],
+                    ], 422);
+                }
+
+                return back()->with('error', $couponValidation['message']);
+            }
+
+            $coupon = $couponValidation['coupon'];
+            $discountAmount = $couponValidation['discount_amount'];
+            $finalAmount = $couponValidation['final_amount'];
+        }
+
+        // Case 1: 100% Free Discount or Free Tier (Rp 0) -> Instant Plan Activation!
+        if ($finalAmount <= 0) {
+            $order = Order::create([
+                'order_number' => Order::generateOrderNumber(),
+                'couple_id' => $couple->id,
+                'user_id' => $request->user()?->id,
+                'plan_tier_code' => $tier->code,
+                'coupon_id' => $coupon?->id,
+                'coupon_code' => $coupon?->code,
+                'amount' => 0,
+                'original_amount' => $originalAmount,
+                'discount_amount' => $discountAmount,
+                'status' => Order::STATUS_PAID,
+                'paid_at' => now(),
+                'payment_type' => $coupon ? 'coupon_100' : 'free',
+            ]);
+
+            // Elevate couple plan
             $couple->update(['plan' => $tier->code]);
+
+            if ($coupon) {
+                $couponService->recordUsage($coupon, $order, $couple, $request->user());
+            }
 
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'status' => 'free_activated',
-                    'message' => "Selamat! Akun Anda aktif pada paket '{$tier->name}'.",
+                    'message' => $coupon
+                        ? "Kupon '{$coupon->code}' 100% aktif! Paket '{$tier->name}' berhasil diaktifkan secara instan."
+                        : "Selamat! Akun Anda aktif pada paket '{$tier->name}'.",
                 ]);
             }
 
@@ -138,18 +207,22 @@ class UpgradeController extends Controller
                 ->with('success', "Selamat! Akun Anda aktif pada paket '{$tier->name}'.");
         }
 
-        // Create Order transaction record
+        // Case 2: Paid Transaction via Duitku Gateway with Discount
         $order = Order::create([
             'order_number' => Order::generateOrderNumber(),
             'couple_id' => $couple->id,
             'user_id' => $request->user()?->id,
             'plan_tier_code' => $tier->code,
-            'amount' => $tier->price,
+            'coupon_id' => $coupon?->id,
+            'coupon_code' => $coupon?->code,
+            'amount' => $finalAmount,
+            'original_amount' => $originalAmount,
+            'discount_amount' => $discountAmount,
             'status' => Order::STATUS_PENDING,
             'payment_type' => $validated['payment_method'] ?? null,
         ]);
 
-        // Generate Duitku transaction inquiry
+        // Generate Duitku transaction inquiry with discounted amount
         try {
             $transactionData = $duitkuService->createTransaction(
                 $order,
@@ -180,6 +253,11 @@ class UpgradeController extends Controller
                 'order_number' => $order->order_number,
                 'amount' => $transactionData['amount'],
                 'amount_formatted' => 'Rp '.number_format($transactionData['amount'], 0, ',', '.'),
+                'original_amount' => $originalAmount,
+                'original_amount_formatted' => 'Rp '.number_format($originalAmount, 0, ',', '.'),
+                'discount_amount' => $discountAmount,
+                'discount_amount_formatted' => 'Rp '.number_format($discountAmount, 0, ',', '.'),
+                'coupon_code' => $coupon?->code,
                 'plan_name' => $tier->name,
                 'reference' => $transactionData['reference'] ?? '',
                 'va_number' => $transactionData['vaNumber'] ?? null,
@@ -236,7 +314,7 @@ class UpgradeController extends Controller
     /**
      * Synchronize live order status directly from Duitku API.
      */
-    public function syncOrder(Request $request, Couple $couple, Order $order, DuitkuService $duitkuService): JsonResponse|RedirectResponse
+    public function syncOrder(Request $request, Couple $couple, Order $order, DuitkuService $duitkuService, CouponService $couponService): JsonResponse|RedirectResponse
     {
         if ($order->couple_id !== $couple->id) {
             abort(403, 'Akses ditolak.');
@@ -244,6 +322,14 @@ class UpgradeController extends Controller
 
         $isPaid = $duitkuService->syncOrderStatus($order);
         $order->refresh();
+
+        if ($isPaid && $order->coupon_id && $order->coupon) {
+            // Ensure coupon usage record exists
+            $alreadyRecorded = $order->coupon->usages()->where('order_id', $order->id)->exists();
+            if (! $alreadyRecorded) {
+                $couponService->recordUsage($order->coupon, $order, $couple, $order->user);
+            }
+        }
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

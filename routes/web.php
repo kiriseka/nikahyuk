@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BrandSettingController;
 use App\Http\Controllers\Admin\CoupleController as AdminCoupleController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GuestbookController as AdminGuestbookController;
 use App\Http\Controllers\Admin\ImpersonationController;
@@ -126,6 +127,10 @@ Route::prefix('admin')
         // Dynamic Plan Tiers & Limits Management
         Route::resource('plan-tiers', AdminPlanTierController::class)->only(['index', 'update']);
 
+        // Coupons & Promo Management
+        Route::post('coupons/{coupon}/toggle-active', [AdminCouponController::class, 'toggleActive'])->name('coupons.toggle-active');
+        Route::resource('coupons', AdminCouponController::class);
+
         // Brand, Contact & Legal Settings
         Route::get('brand-settings', [BrandSettingController::class, 'edit'])->name('brand-settings.edit');
         Route::put('brand-settings', [BrandSettingController::class, 'update'])->name('brand-settings.update');
@@ -205,6 +210,7 @@ Route::prefix('{couple:slug}')
         // Subscription Upgrade, Duitku Checkout & Plans
         Route::get('upgrade', [UpgradeController::class, 'show'])->name('upgrade.show');
         Route::get('upgrade/payment-methods', [UpgradeController::class, 'paymentMethods'])->name('upgrade.payment-methods');
+        Route::post('upgrade/validate-coupon', [UpgradeController::class, 'validateCoupon'])->name('upgrade.validate-coupon');
         Route::post('upgrade', [UpgradeController::class, 'upgrade'])->name('upgrade.process');
         Route::post('upgrade/checkout', [UpgradeController::class, 'checkout'])->name('upgrade.checkout');
         Route::get('upgrade/orders/{order}', [UpgradeController::class, 'showOrder'])->name('upgrade.order');

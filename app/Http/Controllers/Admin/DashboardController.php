@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Couple;
+use App\Models\Coupon;
 use App\Models\Guest;
 use App\Models\GuestbookMessage;
+use App\Models\Order;
 use App\Models\Template;
 use Illuminate\View\View;
 
@@ -26,11 +28,15 @@ class DashboardController extends Controller
             'expiredCouples' => Couple::whereNotNull('subscription_expires_at')
                 ->where('subscription_expires_at', '<=', now())
                 ->count(),
-            'premiumCouples' => Couple::where('plan', 'premium')->count(),
+            'premiumCouples' => Couple::whereIn('plan', ['bronze', 'silver', 'gold', 'premium'])->count(),
             'totalGuests' => Guest::count(),
             'attendingGuests' => Guest::where('rsvp_status', 'attending')->count(),
             'totalMessages' => GuestbookMessage::count(),
             'pendingMessages' => GuestbookMessage::where('is_approved', false)->count(),
+            'activeCoupons' => Coupon::active()->count(),
+            'totalCoupons' => Coupon::count(),
+            'totalPaidOrders' => Order::where('status', Order::STATUS_PAID)->count(),
+            'totalRevenue' => Order::where('status', Order::STATUS_PAID)->sum('amount'),
         ];
 
         $recentCouples = Couple::with(['user', 'template'])
@@ -48,6 +54,11 @@ class DashboardController extends Controller
             ->orderByDesc('couples_count')
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'recentCouples', 'upcomingWeddings', 'templates'));
+        $activeCoupons = Coupon::active()
+            ->latest()
+            ->limit(4)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'recentCouples', 'upcomingWeddings', 'templates', 'activeCoupons'));
     }
 }

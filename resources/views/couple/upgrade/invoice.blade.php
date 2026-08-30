@@ -203,8 +203,20 @@
                             </p>
                         </td>
                         <td class="py-4 text-center text-stone-600">Aktif Selamanya</td>
-                        <td class="py-4 text-right font-semibold text-stone-900">{{ $order->amount_formatted }}</td>
+                        <td class="py-4 text-right font-semibold text-stone-900">{{ $order->original_amount_formatted }}</td>
                     </tr>
+                    @if($order->hasDiscount())
+                    <tr class="bg-emerald-50/50 text-emerald-800">
+                        <td class="py-3">
+                            <p class="font-bold flex items-center gap-1.5">
+                                <span>🏷️</span>
+                                <span>Potongan Kupon Promo ({{ $order->coupon_code }})</span>
+                            </p>
+                        </td>
+                        <td class="py-3 text-center">-</td>
+                        <td class="py-3 text-right font-bold font-mono">-{{ $order->discount_amount_formatted }}</td>
+                    </tr>
+                    @endif
                 </tbody>
                 <tfoot>
                     <tr class="border-t-2 border-stone-900 text-stone-900 font-bold">

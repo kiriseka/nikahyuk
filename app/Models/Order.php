@@ -7,13 +7,18 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'order_number',
     'couple_id',
     'user_id',
     'plan_tier_code',
+    'coupon_id',
+    'coupon_code',
     'amount',
+    'original_amount',
+    'discount_amount',
     'status',
     'reference',
     'payment_url',
@@ -43,6 +48,8 @@ class Order extends Model
     {
         return [
             'amount' => 'integer',
+            'original_amount' => 'integer',
+            'discount_amount' => 'integer',
             'payment_payload' => 'array',
             'paid_at' => 'datetime',
         ];
@@ -58,19 +65,9 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function planTier(): ?PlanTier
+    public function coupon(): BelongsTo
     {
-        return PlanTier::getFor($this->plan_tier_code);
-    }
-
-    public function getAmountFormattedAttribute(): string
-    {
-        return 'Rp '.number_format($this->amount, 0, ',', '.');
-    }
-
-    public function isPaid(): bool
-    {
-        return $this->status === self::STATUS_PAID;
+        return $this->belongsTo(Coupon::class);
     }
 
     public function isPending(): bool
@@ -78,38 +75,67 @@ class Order extends Model
         return $this->status === self::STATUS_PENDING;
     }
 
+    public function isPaid(): bool
+    {
+        return $this->status === self::STATUS_PAID;
+    }
+
+    public function isFailed(): bool
+    {
+        return in_array($this->status, [self::STATUS_FAILED, self::STATUS_EXPIRED, self::STATUS_CANCELLED]);
+    }
+
+    public function hasDiscount(): bool
+    {
+        return $this->discount_amount > 0;
+    }
+
+    public function getAmountFormattedAttribute(): string
+    {
+        return 'Rp '.number_format($this->amount, 0, ',', '.');
+    }
+
+    public function getOriginalAmountFormattedAttribute(): string
+    {
+        $orig = $this->original_amount ?: $this->amount;
+
+        return 'Rp '.number_format($orig, 0, ',', '.');
+    }
+
+    public function getDiscountAmountFormattedAttribute(): string
+    {
+        return 'Rp '.number_format($this->discount_amount, 0, ',', '.');
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
             self::STATUS_PAID => 'Lunas / Sukses',
             self::STATUS_PENDING => 'Menunggu Pembayaran',
-            self::STATUS_EXPIRED => 'Kadaluarsa',
-            self::STATUS_FAILED => 'Gagal',
+            self::STATUS_EXPIRED => 'Kedaluwarsa',
             self::STATUS_CANCELLED => 'Dibatalkan',
-            default => ucfirst($this->status),
+            default => 'Gagal',
         };
     }
 
     public function getStatusBadgeColorAttribute(): string
     {
         return match ($this->status) {
-            self::STATUS_PAID => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-            self::STATUS_PENDING => 'bg-amber-100 text-amber-800 border-amber-300',
-            self::STATUS_EXPIRED => 'bg-stone-100 text-stone-600 border-stone-300',
-            self::STATUS_FAILED => 'bg-rose-100 text-rose-800 border-rose-300',
-            self::STATUS_CANCELLED => 'bg-stone-100 text-stone-600 border-stone-300',
-            default => 'bg-stone-100 text-stone-600 border-stone-300',
+            self::STATUS_PAID => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            self::STATUS_PENDING => 'bg-amber-50 text-amber-700 border-amber-200',
+            self::STATUS_EXPIRED => 'bg-stone-100 text-stone-600 border-stone-200',
+            self::STATUS_CANCELLED => 'bg-rose-50 text-rose-700 border-rose-200',
+            default => 'bg-rose-50 text-rose-700 border-rose-200',
         };
     }
 
-    /**
-     * Generate unique human-readable invoice order number.
-     */
+    public function planTier(): ?PlanTier
+    {
+        return PlanTier::where('code', $this->plan_tier_code)->first();
+    }
+
     public static function generateOrderNumber(): string
     {
-        $prefix = 'INV-TH-'.date('Ymd');
-        $random = strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-
-        return $prefix.'-'.$random;
+        return 'INV-TH-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
     }
 }
